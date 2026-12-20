@@ -1,0 +1,160 @@
+"use client";
+
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import { FormTextarea } from "@/components/Form";
+import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
+import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/Card";
+import { FieldGroup } from "@/components/ui/Field";
+import {
+  useAdminCourseQuestionsQuery,
+  useCreateInstructorAnswerMutation,
+  useDeleteInstructorAnswerMutation,
+} from "@/features/admin/api/adminApi";
+import {
+  instructorReplySchema,
+  type InstructorReplyFormValues,
+} from "@/features/admin/schemas/adminSchemas";
+import { ADMIN_ROUTES } from "@/utils/constants";
+import { formatDate } from "@/utils/format";
+
+function InstructorReplyForm({
+  courseId,
+  questionId,
+}: {
+  courseId: number;
+  questionId: number;
+}) {
+  const replyMutation = useCreateInstructorAnswerMutation(courseId);
+  const { control, handleSubmit, reset } = useForm<InstructorReplyFormValues>(
+    {
+      resolver: zodResolver(instructorReplySchema),
+      defaultValues: { content: "" },
+    }
+  );
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) =>
+        replyMutation.mutate(
+          { questionLectureId: questionId, content: values.content },
+          { onSuccess: () => reset({ content: "" }) }
+        )
+      )}
+      noValidate
+    >
+      <FieldGroup className="gap-2">
+        <FormTextarea
+          control={control}
+          name="content"
+          rows={2}
+          placeholder="Write an instructor reply..."
+          aria-label="Instructor reply"
+        />
+        <div className="flex justify-end">
+          <Button type="submit" size="sm" disabled={replyMutation.isPending}>
+            {replyMutation.isPending && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            )}
+            Reply
+          </Button>
+        </div>
+      </FieldGroup>
+    </form>
+  );
+}
+
+export function CourseQuestionsView({ courseId }: { courseId: number }) {
+  const questionsQuery = useAdminCourseQuestionsQuery(courseId);
+  const deleteAnswerMutation = useDeleteInstructorAnswerMutation(courseId);
+
+  if (questionsQuery.isLoading) {
+    return (
+      <div className="max-w-4xl space-y-6">
+        <ListCardsSkeleton count={3} />
+      </div>
+    );
+  }
+
+  const questions = questionsQuery.data ?? [];
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <div className="space-y-1">
+        <Link
+          href={ADMIN_ROUTES.COURSES}
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to courses
+        </Link>
+        <h1 className="text-2xl font-bold tracking-tight">Course Q&amp;A</h1>
+      </div>
+
+      {questions.length === 0 ? (
+        <p className="rounded-xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
+          No student questions for this course yet.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {questions.map((question) => (
+            <Card key={question.id}>
+              <CardContent className="space-y-4 p-5">
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-primary">
+                    Lecture: {question.lecture.title}
+                  </p>
+                  <h2 className="text-base font-semibold">{question.title}</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Asked by {question.student.firstName}{" "}
+                    {question.student.lastName} &bull;{" "}
+                    {formatDate(question.createdAt)}
+                  </p>
+                  <p className="whitespace-pre-line pt-1 text-sm text-muted-foreground">
+                    {question.description}
+                  </p>
+                </div>
+
+                <div className="space-y-2 border-t pt-3">
+                  {question.answers.map((answer) => (
+                    <div
+                      key={answer.id}
+                      className="flex items-start justify-between gap-3 rounded-lg bg-muted/40 p-3 text-sm"
+                    >
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-medium">
+                          {answer.user.firstName} {answer.user.lastName} &bull;{" "}
+                          <span className="font-normal text-muted-foreground">
+                            {formatDate(answer.createdAt)}
+                          </span>
+                        </p>
+                        <p className="whitespace-pre-line">{answer.content}</p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-destructive"
+                        onClick={() => deleteAnswerMutation.mutate(answer.id)}
+                        aria-label="Delete reply"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                  <InstructorReplyForm
+                    courseId={courseId}
+                    questionId={question.id}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

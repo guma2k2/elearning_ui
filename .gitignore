@@ -7,9 +7,18 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & Build
 node_modules
+.next/
+out/
 dist
 dist-ssr
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment
+.env
+.env*.local
 *.local
 
 # Editor directories and files
