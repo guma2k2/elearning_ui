@@ -1,29 +1,19 @@
 import { VnPayCallbackView } from "@/features/commerce/components/VnPayCallbackView";
 
-type SearchParamValue = string | string[] | undefined;
-
 interface VnPayCallbackPageProps {
-  searchParams: Promise<Record<string, SearchParamValue>>;
-}
-
-function getParam(value: SearchParamValue): string {
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function VnPayCallbackPage({
   searchParams,
 }: VnPayCallbackPageProps) {
-  const params = await searchParams;
-  const payment = {
-    amount: getParam(params.vnp_Amount),
-    bankCode: getParam(params.vnp_BankCode),
-    bankTranNo: getParam(params.vnp_BankTranNo),
-    cartType: getParam(params.vnp_CardType),
-    payDate: getParam(params.vnp_PayDate),
-    orderId: getParam(params.vnp_OrderInfo),
-  };
-  const responseCode = getParam(params.vnp_ResponseCode);
+  // VNPay signs its parameters, so every one must reach the backend unchanged.
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    for (const item of [value ?? []].flat()) {
+      query.append(key, item);
+    }
+  }
 
-  return <VnPayCallbackView payment={payment} responseCode={responseCode} />;
+  return <VnPayCallbackView queryString={query.toString()} />;
 }

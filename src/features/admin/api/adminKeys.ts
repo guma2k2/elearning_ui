@@ -1,3 +1,5 @@
+import type { OrderFilters } from "@/types/admin";
+
 export const adminKeys = {
   all: ["admin"] as const,
   dashboard: () => [...adminKeys.all, "dashboard"] as const,
@@ -26,8 +28,8 @@ export const adminKeys = {
     [...adminKeys.all, "promotions", page, size] as const,
   promotionCourses: (id: number) =>
     [...adminKeys.all, "promotion-courses", id] as const,
-  orders: (page: number, size: number, keyword: string, status: string) =>
-    [...adminKeys.all, "orders", page, size, keyword, status] as const,
+  orders: (page: number, size: number, filters: OrderFilters) =>
+    [...adminKeys.all, "orders", page, size, filters] as const,
   reviews: (page: number, size: number, keyword: string, status: string) =>
     [...adminKeys.all, "reviews", page, size, keyword, status] as const,
 };

@@ -27,7 +27,7 @@ import {
   type StatusReasonFormValues,
   type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
-import type { Review } from "@/types/review";
+import type { AdminReview } from "@/types/review";
 import { REVIEW_STATUSES } from "@/utils/constants";
 
 const PAGE_SIZE = 10;
@@ -39,7 +39,7 @@ export function ReviewsView() {
   const [pageNum, setPageNum] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [targetReview, setTargetReview] = useState<Review | null>(null);
+  const [targetReview, setTargetReview] = useState<AdminReview | null>(null);
 
   const reviewsQuery = useAdminReviewsQuery(
     pageNum,
@@ -58,7 +58,7 @@ export function ReviewsView() {
     resolver: zodResolver(statusReasonSchema),
     values: {
       status: targetReview?.status ?? "PUBLISHED",
-      reason: targetReview?.reason ?? "",
+      reason: "",
     },
   });
 
@@ -109,6 +109,10 @@ export function ReviewsView() {
 
       {reviewsQuery.isLoading ? (
         <TableSkeleton columns={7} rows={6} />
+      ) : reviewsQuery.isError ? (
+        <p className="rounded-xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
+          The review list is unavailable because the backend could not load it.
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-left text-sm">
@@ -178,7 +182,7 @@ export function ReviewsView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}

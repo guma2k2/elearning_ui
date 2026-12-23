@@ -21,14 +21,17 @@ import {
   type AnswerLectureFormValues,
   type QuestionLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useIsStudent } from "@/store/authStore";
+import { ROLES } from "@/utils/constants";
 import { formatDate } from "@/utils/format";
+import { isSameUser } from "@/utils/user";
 
 interface ReplyFormProps {
   questionId: number;
+  role: string;
 }
 
-function ReplyForm({ questionId }: ReplyFormProps) {
+function ReplyForm({ questionId, role }: ReplyFormProps) {
   const createAnswerMutation = useCreateAnswerMutation();
   const { control, handleSubmit, reset } = useForm<AnswerLectureFormValues>({
     resolver: zodResolver(answerLectureSchema),
@@ -37,7 +40,7 @@ function ReplyForm({ questionId }: ReplyFormProps) {
 
   const onSubmit = (values: AnswerLectureFormValues) => {
     createAnswerMutation.mutate(
-      { questionLectureId: questionId, content: values.content },
+      { role, questionLectureId: questionId, content: values.content },
       { onSuccess: () => reset({ content: "" }) }
     );
   };
@@ -81,6 +84,8 @@ export function QuestionsTab({
   lectureId,
 }: QuestionsTabProps) {
   const user = useAuthStore((state) => state.user);
+  const isStudent = useIsStudent();
+  const isAdmin = user?.role === ROLES.ADMIN;
   const [scope, setScope] = useState<"lecture" | "section" | "course">(
     lectureId ? "lecture" : "course"
   );
@@ -155,7 +160,7 @@ export function QuestionsTab({
         </div>
       </div>
 
-      {lectureId && (
+      {lectureId && isStudent && (
         <form
           onSubmit={handleSubmit(onAsk)}
           className="rounded-lg border bg-card p-4"
@@ -201,7 +206,8 @@ export function QuestionsTab({
         <div className="space-y-4">
           {questions.map((question) => {
             const isExpanded = expandedQuestionId === question.id;
-            const canDeleteQuestion = user?.id === question.student.id;
+            const canDeleteQuestion =
+              isAdmin || isSameUser(user, question.student);
 
             return (
               <div
@@ -253,7 +259,7 @@ export function QuestionsTab({
                   <div className="space-y-3 border-t pt-3">
                     {question.answers.map((answer) => (
                       <div
-                        key={answer.id}
+                        key={`${answer.user.role}-${answer.id}`}
                         className="flex items-start justify-between gap-3 rounded-md bg-muted/40 p-3 text-sm"
                       >
                         <div className="space-y-1">
@@ -265,13 +271,13 @@ export function QuestionsTab({
                           </p>
                           <p className="whitespace-pre-line">{answer.content}</p>
                         </div>
-                        {user?.id === answer.user.id && (
+                        {(isAdmin || isSameUser(user, answer.user)) && (
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 text-destructive hover:text-destructive"
-                            onClick={() => deleteAnswerMutation.mutate(answer.id)}
+                            onClick={() => deleteAnswerMutation.mutate(answer)}
                             aria-label="Delete reply"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -280,7 +286,9 @@ export function QuestionsTab({
                       </div>
                     ))}
 
-                    <ReplyForm questionId={question.id} />
+                    {user && (
+                      <ReplyForm questionId={question.id} role={user.role} />
+                    )}
                   </div>
                 )}
               </div>

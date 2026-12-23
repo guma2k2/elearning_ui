@@ -1,24 +1,31 @@
 import { z } from "zod";
 
 export const reviewSchema = z.object({
-  ratingStar: z.number().min(0.5, "Please select a rating.").max(5),
-  content: z.string().trim().min(1, "Please write your review."),
+  ratingStar: z.number().int().min(1, "Please select a rating.").max(5),
+  content: z
+    .string()
+    .trim()
+    .max(255, "Your review cannot exceed 255 characters."),
 });
 
 export type ReviewFormValues = z.infer<typeof reviewSchema>;
 
 export const profileSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required."),
-  lastName: z.string().trim().min(1, "Last name is required."),
-  email: z.email("Please enter a valid email address."),
-  gender: z.enum(["MALE", "FEMALE"]),
-  day: z.string().min(1, "Day is required."),
-  month: z.string().min(1, "Month is required."),
-  year: z
-    .number()
-    .int("Year must be a whole number.")
-    .min(1900, "Enter a valid year.")
-    .max(2100, "Enter a valid year."),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required.")
+    .max(20, "First name cannot exceed 20 characters."),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required.")
+    .max(20, "Last name cannot exceed 20 characters."),
+  email: z
+    .email("Please enter a valid email address.")
+    .max(50, "Email cannot exceed 50 characters."),
+  gender: z.enum(["", "MALE", "FEMALE"]),
+  dateOfBirth: z.string(),
   password: z
     .string()
     .refine(

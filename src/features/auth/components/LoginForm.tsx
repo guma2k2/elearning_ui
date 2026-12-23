@@ -16,12 +16,14 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
-import { useLoginMutation } from "@/features/auth/api/authApi";
+import {
+  useLoginMutation,
+  useSocialLoginMutation,
+} from "@/features/auth/api/authApi";
 import {
   loginSchema,
   type LoginFormValues,
 } from "@/features/auth/schemas/authSchemas";
-import { publicEnv } from "@/lib/env";
 import { ROUTES } from "@/utils/constants";
 
 interface LoginFormProps {
@@ -30,6 +32,7 @@ interface LoginFormProps {
 
 export function LoginForm({ redirectTo }: LoginFormProps) {
   const loginMutation = useLoginMutation(redirectTo);
+  const socialLoginMutation = useSocialLoginMutation();
 
   const { control, handleSubmit } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -38,16 +41,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 
   const onSubmit = (values: LoginFormValues) => {
     loginMutation.mutate(values);
-  };
-
-  const handleGoogleLogin = () => {
-    const targetUrl =
-      `${publicEnv.NEXT_PUBLIC_GOOGLE_AUTH_URI}` +
-      `?redirect_uri=${encodeURIComponent(publicEnv.NEXT_PUBLIC_GOOGLE_REDIRECT_URI)}` +
-      `&response_type=code` +
-      `&client_id=${encodeURIComponent(publicEnv.NEXT_PUBLIC_GOOGLE_CLIENT_ID)}` +
-      `&scope=openid%20email%20profile`;
-    window.location.href = targetUrl;
   };
 
   return (
@@ -111,21 +104,25 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={handleGoogleLogin}
-          disabled={!publicEnv.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
-        >
-          <Image
-            src="/images/search.png"
-            alt="Google"
-            width={16}
-            height={16}
-          />
-          Google
-        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => socialLoginMutation.mutate("google")}
+            disabled={socialLoginMutation.isPending}
+          >
+            <Image src="/images/search.png" alt="" width={16} height={16} />
+            Google
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => socialLoginMutation.mutate("github")}
+            disabled={socialLoginMutation.isPending}
+          >
+            GitHub
+          </Button>
+        </div>
       </CardContent>
 
       <CardFooter className="justify-center text-sm text-muted-foreground">

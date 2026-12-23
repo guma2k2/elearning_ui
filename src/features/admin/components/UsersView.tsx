@@ -30,6 +30,7 @@ import {
 } from "@/features/admin/schemas/adminSchemas";
 import type { AdminUser } from "@/types/admin";
 import { GENDERS, ROLES, USER_ROLE_OPTIONS } from "@/utils/constants";
+import { splitDate } from "@/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -60,6 +61,7 @@ export function UsersView() {
           gender: editingUser.gender === "FEMALE" ? "FEMALE" : "MALE",
           role: editingUser.role,
           active: editingUser.active,
+          dateOfBirth: editingUser.dateOfBirth,
           password: "",
         }
       : {
@@ -69,6 +71,7 @@ export function UsersView() {
           gender: "MALE",
           role: ROLES.INSTRUCTOR,
           active: true,
+          dateOfBirth: "",
           password: "",
         },
   });
@@ -90,15 +93,16 @@ export function UsersView() {
     setKeyword(values.keyword.trim());
   };
 
-  const onSave = (values: AdminUserFormValues) => {
+  const onSave = ({ dateOfBirth, ...values }: AdminUserFormValues) => {
+    if (!editingUser && !values.password) {
+      userForm.setError("password", { message: "Password is required." });
+      return;
+    }
     saveMutation.mutate(
       {
         id: editingUser?.id,
         avatarFile,
-        payload: {
-          id: editingUser?.id,
-          ...values,
-        },
+        payload: { ...values, ...splitDate(dateOfBirth) },
       },
       {
         onSuccess: () => {
@@ -234,7 +238,7 @@ export function UsersView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -279,6 +283,12 @@ export function UsersView() {
                 options={USER_ROLE_OPTIONS}
               />
             </div>
+            <FormInput
+              control={userForm.control}
+              name="dateOfBirth"
+              label="Date of birth"
+              type="date"
+            />
             <FormInput
               control={userForm.control}
               name="password"

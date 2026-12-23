@@ -1,5 +1,3 @@
-import type { InstructorProfile } from "@/types/instructor";
-
 export interface Answer {
   id?: number;
   answerText: string;
@@ -47,6 +45,12 @@ export interface Section {
   curriculums: CurriculumItem[];
 }
 
+export interface CourseInstructor {
+  id: number;
+  fullName: string;
+  photo: string;
+}
+
 export interface CourseListItem {
   id: number;
   title: string;
@@ -54,24 +58,20 @@ export interface CourseListItem {
   headline?: string;
   slug: string;
   image?: string;
-  isPublish?: boolean;
-  free?: boolean;
+  free: boolean;
   price: number;
   totalDurationCourse: string;
   totalLectures: number;
-  averageRating: number;
-  ratingCount: number;
   createdBy: string;
-  discountedPrice: number;
 }
 
-export interface CourseSummary {
+export interface CourseBrief {
   id: number;
   title: string;
-  free: boolean;
-  image: string;
-  price: number;
-  discountedPrice: number;
+  headline?: string;
+  description?: string;
+  level: string;
+  image?: string;
 }
 
 export interface Course {
@@ -85,24 +85,18 @@ export interface Course {
   requirements?: string[];
   targetAudiences?: string[];
   description?: string;
-  imageURL?: string;
   image?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  free?: boolean;
-  isPublish?: boolean;
-  status?: string;
+  createdAt: string;
+  updatedAt: string;
+  free: boolean;
+  status: string;
   price: number;
-  ratingCount: number;
-  averageRating: number;
   totalLectureCourse: number;
   totalDurationCourse: string;
   createdBy: string;
   sections: Section[];
-  user?: InstructorProfile;
-  learning?: boolean;
+  user: CourseInstructor | null;
   slug: string;
   breadcrumb: string;
-  discountedPrice: number;
   reason?: string;
 }

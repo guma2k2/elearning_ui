@@ -16,9 +16,7 @@ import {
   HelpCircle,
   Loader2,
   PlayCircle,
-  Star,
   Tag,
-  Users,
   Video,
   X,
 } from "lucide-react";
@@ -37,20 +35,20 @@ import {
   useCourseDetailQuery,
   useCourseReviewsInfiniteQuery,
   useEnrollFreeCourseMutation,
+  useMyLearningPreviewQuery,
 } from "@/features/catalog/api/catalogApi";
 import {
   couponSchema,
   type CouponFormValues,
 } from "@/features/catalog/schemas/catalogSchemas";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useIsStudent } from "@/store/authStore";
 import { getApiErrorMessage } from "@/types/api";
 import type { Coupon } from "@/types/cart";
-import type { ReviewPercentages } from "@/types/review";
+import type { PageReviewResponse, ReviewPercentages } from "@/types/review";
 import {
   ROUTES,
   courseDetailRoute,
   courseLearningRoute,
-  instructorProfileRoute,
 } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -70,12 +68,24 @@ const RATING_BREAKDOWN_ROWS: ReadonlyArray<{
   { star: 1, key: "percentOneStar" },
 ];
 
+function getAverageRating(page: PageReviewResponse): number {
+  let weighted = 0;
+  let total = 0;
+  for (const { star, key } of RATING_BREAKDOWN_ROWS) {
+    weighted += star * page[key];
+    total += page[key];
+  }
+  return total > 0 ? weighted / total : 0;
+}
+
 export function CourseDetailView({ courseId }: CourseDetailViewProps) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isStudent = useIsStudent();
 
   const courseQuery = useCourseDetailQuery(courseId);
-  const cartQuery = useCartItemsQuery(isAuthenticated);
+  const cartQuery = useCartItemsQuery(isStudent);
+  const myLearningQuery = useMyLearningPreviewQuery(isStudent);
   const addToCartMutation = useAddToCartMutation();
   const enrollFreeMutation = useEnrollFreeCourseMutation();
   const applyCouponMutation = useApplyCouponMutation();
@@ -88,6 +98,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
   const [couponError, setCouponError] = useState<string | null>(null);
 
   const reviewsQuery = useCourseReviewsInfiniteQuery(courseId, selectedRating);
+  const allRatingsQuery = useCourseReviewsInfiniteQuery(courseId);
 
   const { control, handleSubmit, reset } = useForm<CouponFormValues>({
     resolver: zodResolver(couponSchema),
@@ -119,29 +130,24 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
   const breadcrumbs = course.breadcrumb
     ? course.breadcrumb.split("-").map((item) => item.trim()).filter(Boolean)
     : [];
-  const basePrice =
-    course.discountedPrice > 0 && course.discountedPrice < course.price
-      ? course.discountedPrice
-      : course.price;
   const finalPrice = appliedCoupon
-    ? Math.max(
-        0,
-        Math.round(basePrice * (1 - appliedCoupon.discountPercent / 100))
-      )
-    : basePrice;
-  const hasBaseDiscount =
-    !course.free &&
-    course.discountedPrice > 0 &&
-    course.discountedPrice < course.price;
-  const isInCart = Boolean(
-    isAuthenticated &&
-      cartQuery.data?.some((item) => item.course.id === course.id)
-  );
-  const coverImage = course.imageURL || course.image || "/images/banner-udemy.jpg";
+    ? Math.round(course.price * (1 - appliedCoupon.discountPercent / 100))
+    : course.price;
+  const isInCart =
+    isStudent &&
+    cartQuery.data?.some((item) => item.course.id === course.id);
+  const isEnrolled =
+    isStudent &&
+    myLearningQuery.data?.some((item) => item.course.id === course.id);
+  const coverImage = course.image || "/images/banner-udemy.jpg";
 
-  const firstReviewPage = reviewsQuery.data?.pages[0];
-  const allReviews =
-    reviewsQuery.data?.pages.flatMap((page) => page.content) ?? [];
+  const ratingSummary = allRatingsQuery.data?.pages[0];
+  const averageRating = ratingSummary ? getAverageRating(ratingSummary) : 0;
+  const reviewCount = ratingSummary?.totalElements ?? 0;
+  // The star filter also returns reviews that are not published.
+  const publishedReviews = (reviewsQuery.data?.pages ?? [])
+    .flatMap((page) => page.content)
+    .filter((review) => review.status === "PUBLISHED");
 
   const toggleSection = (sectionId: number) => {
     setExpandedSections((prev) => {
@@ -235,8 +241,8 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
 
             <div className="flex flex-wrap items-center gap-4 text-sm">
               <StarRating
-                rating={course.averageRating}
-                count={course.ratingCount}
+                rating={averageRating}
+                count={reviewCount}
                 size="md"
               />
               {course.level && (
@@ -249,22 +255,11 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-300">
               <span>
                 Created by{" "}
-                {course.user ? (
-                  <Link
-                    href={instructorProfileRoute(course.user.id)}
-                    className="font-medium text-indigo-300 underline underline-offset-2 hover:text-indigo-200"
-                  >
-                    {course.createdBy}
-                  </Link>
-                ) : (
-                  <span className="font-medium text-slate-100">
-                    {course.createdBy}
-                  </span>
-                )}
+                <span className="font-medium text-slate-100">
+                  {course.createdBy}
+                </span>
               </span>
-              {course.updatedAt && (
-                <span>Last updated {formatDate(course.updatedAt)}</span>
-              )}
+              <span>Last updated {formatDate(course.updatedAt)}</span>
             </div>
           </div>
         </div>
@@ -394,7 +389,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
             <section className="space-y-4">
               <h2 className="text-xl font-bold">Instructor</h2>
               <Card>
-                <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start">
+                <CardContent className="flex items-center gap-4 p-6">
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border bg-muted">
                     <Image
                       src={
@@ -407,31 +402,9 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                       className="object-cover"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Link
-                      href={instructorProfileRoute(course.user.id)}
-                      className="text-lg font-semibold text-primary hover:underline"
-                    >
-                      {course.user.fullName}
-                    </Link>
-                    {course.user.headline && (
-                      <p className="text-sm text-muted-foreground">
-                        {course.user.headline}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 text-amber-500" />
-                        {course.user.averageRating.toFixed(1)} rating
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5" />
-                        {course.user.numberOfStudent} students
-                      </span>
-                      <span>{course.user.numberOfReview} reviews</span>
-                      <span>{course.user.numberOfCourse} courses</span>
-                    </div>
-                  </div>
+                  <p className="text-lg font-semibold">
+                    {course.user.fullName}
+                  </p>
                 </CardContent>
               </Card>
             </section>
@@ -453,25 +426,25 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
               )}
             </div>
 
-            {firstReviewPage && (
+            {ratingSummary && (
               <div className="grid gap-6 rounded-xl border bg-card p-5 sm:grid-cols-3">
                 <div className="flex flex-col items-center justify-center gap-1 text-center">
                   <span className="text-4xl font-bold text-amber-600">
-                    {course.averageRating.toFixed(1)}
+                    {averageRating.toFixed(1)}
                   </span>
                   <StarRating
-                    rating={course.averageRating}
+                    rating={averageRating}
                     showValue={false}
                     size="md"
                   />
                   <span className="text-xs text-muted-foreground">
-                    {course.ratingCount} ratings
+                    {reviewCount} reviews
                   </span>
                 </div>
 
                 <div className="space-y-2 sm:col-span-2">
                   {RATING_BREAKDOWN_ROWS.map(({ star, key }) => {
-                    const percent = firstReviewPage[key];
+                    const percent = ratingSummary[key];
                     const isActive = selectedRating === star;
                     return (
                       <button
@@ -506,13 +479,13 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
 
             {reviewsQuery.isLoading ? (
               <ListCardsSkeleton count={2} showRating />
-            ) : allReviews.length === 0 ? (
+            ) : publishedReviews.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No reviews yet for this filter.
               </p>
             ) : (
               <div className="space-y-4">
-                {allReviews.map((review) => (
+                {publishedReviews.map((review) => (
                   <Card key={review.id}>
                     <CardContent className="space-y-2 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -575,7 +548,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                     <span className="text-2xl font-bold">
                       {formatCurrency(finalPrice)}
                     </span>
-                    {(hasBaseDiscount || appliedCoupon) && (
+                    {appliedCoupon && (
                       <span className="text-sm text-muted-foreground line-through">
                         {formatCurrency(course.price)}
                       </span>
@@ -585,7 +558,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
               </div>
 
               <div className="space-y-2.5">
-                {course.learning ? (
+                {isEnrolled ? (
                   <Button className="w-full" size="lg" asChild>
                     <Link href={courseLearningRoute(course.slug)}>
                       <PlayCircle className="h-4 w-4" />
@@ -653,7 +626,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                 </div>
               </div>
 
-              {!course.free && !course.learning && (
+              {!course.free && !isEnrolled && (
                 <div className="space-y-3 border-t pt-4">
                   {appliedCoupon && (
                     <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-xs">

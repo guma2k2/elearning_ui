@@ -260,7 +260,7 @@ export function DashboardView() {
                   {courseStats.map((row, idx) => (
                     <tr key={`${row.course}-${idx}`}>
                       <td className="px-4 py-2.5 text-muted-foreground">
-                        {row.stt ?? idx + 1}
+                        {idx + 1}
                       </td>
                       <td className="px-4 py-2.5 font-medium">{row.course}</td>
                       <td className="px-4 py-2.5 text-right">{row.quantity}</td>

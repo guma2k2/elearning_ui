@@ -16,11 +16,12 @@ import {
   useBestSellerCoursesQuery,
   useCoursesByCategoryQuery,
   useMyLearningPreviewQuery,
+  useParentCategoriesQuery,
 } from "@/features/catalog/api/catalogApi";
 import { CategoryBar } from "@/features/catalog/components/CategoryBar";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useIsStudent } from "@/store/authStore";
 import type { CourseListItem } from "@/types/course";
-import { DEFAULT_FEATURED_CATEGORY_ID, ROUTES } from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 
 interface CourseCarouselSectionProps {
   title: string;
@@ -105,8 +106,11 @@ function CourseCarouselSection({
 
 export function CatalogHome() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const myLearningQuery = useMyLearningPreviewQuery(isAuthenticated);
-  const webDevQuery = useCoursesByCategoryQuery(DEFAULT_FEATURED_CATEGORY_ID);
+  const isStudent = useIsStudent();
+  const myLearningQuery = useMyLearningPreviewQuery(isStudent);
+  const { data: categories } = useParentCategoriesQuery();
+  const featuredCategory = categories?.[0]?.name;
+  const featuredQuery = useCoursesByCategoryQuery(featuredCategory);
   const bestSellersQuery = useBestSellerCoursesQuery();
 
   const enrolledPreview = myLearningQuery.data?.slice(0, 5) ?? [];
@@ -156,7 +160,7 @@ export function CatalogHome() {
           </div>
         </section>
 
-        {isAuthenticated && enrolledPreview.length > 0 && (
+        {isStudent && enrolledPreview.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight">My learning</h2>
@@ -172,12 +176,14 @@ export function CatalogHome() {
           </section>
         )}
 
-        <CourseCarouselSection
-          title="Web development courses"
-          courses={webDevQuery.data}
-          isLoading={webDevQuery.isLoading}
-          isError={webDevQuery.isError}
-        />
+        {featuredCategory && (
+          <CourseCarouselSection
+            title={`${featuredCategory} courses`}
+            courses={featuredQuery.data}
+            isLoading={featuredQuery.isLoading}
+            isError={featuredQuery.isError}
+          />
+        )}
 
         <CourseCarouselSection
           title="Best seller courses"

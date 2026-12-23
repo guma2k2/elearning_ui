@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AuthUser } from "@/types/auth";
+import { ROLES } from "@/utils/constants";
 
 interface AuthState {
   user: AuthUser | null;
@@ -18,3 +19,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   clearAuth: () => set({ user: null, isAuthenticated: false }),
   setHydrated: (isHydrated) => set({ isHydrated }),
 }));
+
+export function useIsStudent(): boolean {
+  return useAuthStore((state) => state.user?.role === ROLES.STUDENT);
+}

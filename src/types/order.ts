@@ -1,30 +1,23 @@
-import type { CourseSummary } from "@/types/course";
+import type { CourseBrief } from "@/types/course";
 
 export type OrderStatus =
   | "SUCCESS"
   | "PENDING"
-  | "CANCEL"
   | "FAILURE"
   | (string & {});
 
 export interface OrderDetailPost {
   courseId: number;
-  price: number;
 }
 
 export interface OrderPost {
-  couponCode?: string | null;
+  couponCode?: string;
   orderDetails: OrderDetailPost[];
-}
-
-export interface OrderStatusPost {
-  status: OrderStatus;
-  reason: string;
 }
 
 export interface OrderDetail {
   id: number;
-  course: CourseSummary;
+  course: CourseBrief;
   price: number;
 }
 
@@ -35,6 +28,5 @@ export interface Order {
   createdAt: string;
   status: OrderStatus;
   totalPrice: number;
-  reason: string;
   orderDetails: OrderDetail[];
 }

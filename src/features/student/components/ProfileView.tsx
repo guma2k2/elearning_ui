@@ -25,39 +25,12 @@ import {
 } from "@/features/student/schemas/studentSchemas";
 import { useAuthStore } from "@/store/authStore";
 import { GENDERS } from "@/utils/constants";
+import { splitDate } from "@/utils/format";
 
-const DAY_OPTIONS: readonly SelectOption[] = Array.from(
-  { length: 31 },
-  (_, i) => {
-    const val = String(i + 1).padStart(2, "0");
-    return { label: val, value: val };
-  }
-);
-
-const MONTH_OPTIONS: readonly SelectOption[] = Array.from(
-  { length: 12 },
-  (_, i) => {
-    const val = String(i + 1).padStart(2, "0");
-    return { label: `Month ${i + 1}`, value: val };
-  }
-);
-
-function parseDateParts(dateOfBirth: string): {
-  year: number;
-  month: string;
-  day: string;
-} {
-  const parts = dateOfBirth.split("-");
-  if (parts.length === 3) {
-    const yearNum = Number(parts[0]);
-    return {
-      year: Number.isFinite(yearNum) && yearNum > 1900 ? yearNum : 2000,
-      month: parts[1].padStart(2, "0"),
-      day: parts[2].padStart(2, "0"),
-    };
-  }
-  return { year: 2000, month: "01", day: "01" };
-}
+const GENDER_OPTIONS: readonly SelectOption[] = [
+  { value: "", label: "Not specified" },
+  ...GENDERS,
+];
 
 export function ProfileView() {
   const user = useAuthStore((state) => state.user);
@@ -67,10 +40,6 @@ export function ProfileView() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const dateParts = user
-    ? parseDateParts(user.dateOfBirth)
-    : { year: 2000, month: "01", day: "01" };
-
   const { control, handleSubmit } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     values: user
@@ -78,20 +47,16 @@ export function ProfileView() {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
-          gender: user.gender === "FEMALE" ? "FEMALE" : "MALE",
-          day: dateParts.day,
-          month: dateParts.month,
-          year: dateParts.year,
+          gender: user.gender,
+          dateOfBirth: user.dateOfBirth,
           password: "",
         }
       : {
           firstName: "",
           lastName: "",
           email: "",
-          gender: "MALE",
-          day: "01",
-          month: "01",
-          year: 2000,
+          gender: "",
+          dateOfBirth: "",
           password: "",
         },
   });
@@ -105,7 +70,7 @@ export function ProfileView() {
     );
   }
 
-  const displayedAvatar = previewUrl || user.photoURL || user.photo || "";
+  const displayedAvatar = previewUrl || user.photoUrl;
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -122,10 +87,8 @@ export function ProfileView() {
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
-        gender: values.gender,
-        day: Number(values.day),
-        month: Number(values.month),
-        year: values.year,
+        ...(values.gender && { gender: values.gender }),
+        ...(values.dateOfBirth && splitDate(values.dateOfBirth)),
         password: values.password,
       },
     });
@@ -210,29 +173,15 @@ export function ProfileView() {
                 control={control}
                 name="gender"
                 label="Gender"
-                options={GENDERS}
+                options={GENDER_OPTIONS}
               />
 
-              <div className="grid gap-4 sm:grid-cols-3">
-                <FormSelect
-                  control={control}
-                  name="day"
-                  label="Day"
-                  options={DAY_OPTIONS}
-                />
-                <FormSelect
-                  control={control}
-                  name="month"
-                  label="Month"
-                  options={MONTH_OPTIONS}
-                />
-                <FormInput
-                  control={control}
-                  name="year"
-                  label="Year"
-                  type="number"
-                />
-              </div>
+              <FormInput
+                control={control}
+                name="dateOfBirth"
+                label="Date of birth"
+                type="date"
+              />
 
               <FormInput
                 control={control}

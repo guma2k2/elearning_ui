@@ -58,6 +58,9 @@ interface CourseEditViewProps {
   courseId: number;
 }
 
+// The API returns an empty level until one is saved.
+const DEFAULT_LEVEL = "AllLevel";
+
 const CORRECT_ANSWER_OPTIONS = [
   { value: "0", label: "Answer A" },
   { value: "1", label: "Answer B" },
@@ -112,6 +115,12 @@ export function CourseEditView({ courseId }: CourseEditViewProps) {
           Back to courses
         </Link>
         <h1 className="text-2xl font-bold tracking-tight">{course.title}</h1>
+        {course.status === "PUBLISHED" && (
+          <p className="text-sm text-muted-foreground">
+            This course is published. Saving Intended Learners or the Landing
+            Page unpublishes it until an admin publishes it again.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2 border-b pb-3">
@@ -163,17 +172,15 @@ function IntendedLearnersTab({ course }: { course: Course }) {
   const handleSave = () => {
     updateMutation.mutate({
       payload: {
-        id: course.id,
         title: course.title,
         headline: course.headline,
         description: course.description,
-        level: course.level,
+        level: course.level || DEFAULT_LEVEL,
         categoryId: course.categoryId,
         topicId: course.topicId,
         price: course.price,
-        free: Boolean(course.free),
-        isPublish: course.isPublish,
-        image: course.imageURL || course.image,
+        free: course.free,
+        image: course.image ?? "",
         objectives: objectives.map((s) => s.trim()).filter(Boolean),
         requirements: requirements.map((s) => s.trim()).filter(Boolean),
         targetAudiences: targetAudiences.map((s) => s.trim()).filter(Boolean),
@@ -743,12 +750,11 @@ function LandingPageTab({ course }: { course: Course }) {
       title: course.title,
       headline: course.headline ?? "",
       description: course.description ?? "",
-      level: course.level ?? "AllLevel",
+      level: course.level || DEFAULT_LEVEL,
       categoryId: String(course.categoryId || ""),
       topicId: String(course.topicId || ""),
       price: course.price,
-      free: Boolean(course.free),
-      isPublish: Boolean(course.isPublish),
+      free: course.free,
     },
   });
 
@@ -777,7 +783,6 @@ function LandingPageTab({ course }: { course: Course }) {
     updateMutation.mutate({
       imageFile,
       payload: {
-        id: course.id,
         title: values.title,
         headline: values.headline,
         description: values.description,
@@ -786,8 +791,7 @@ function LandingPageTab({ course }: { course: Course }) {
         topicId: Number(values.topicId),
         price: values.free ? 0 : values.price,
         free: values.free,
-        isPublish: values.isPublish,
-        image: course.imageURL || course.image,
+        image: course.image ?? "",
         objectives: course.objectives,
         requirements: course.requirements,
         targetAudiences: course.targetAudiences,
@@ -839,18 +843,11 @@ function LandingPageTab({ course }: { course: Course }) {
                 options={topicOptions}
               />
             </div>
-            <div className="flex flex-wrap gap-6">
-              <FormCheckbox
-                control={form.control}
-                name="free"
-                label="Free course"
-              />
-              <FormCheckbox
-                control={form.control}
-                name="isPublish"
-                label="Published"
-              />
-            </div>
+            <FormCheckbox
+              control={form.control}
+              name="free"
+              label="Free course"
+            />
             <div className="space-y-1.5">
               <label className="text-sm font-medium">
                 Cover image (optional)

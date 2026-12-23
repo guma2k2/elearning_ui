@@ -25,6 +25,7 @@ import {
   type CouponFormValues,
 } from "@/features/admin/schemas/adminSchemas";
 import type { Coupon } from "@/types/cart";
+import { toApiTimestamp, toDateTimeLocal } from "@/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -43,15 +44,22 @@ export function CouponsView() {
       ? {
           code: editing.code,
           discountPercent: editing.discountPercent,
-          startTime: editing.startTime.slice(0, 16),
-          endTime: editing.endTime.slice(0, 16),
+          startTime: toDateTimeLocal(editing.startTime),
+          endTime: toDateTimeLocal(editing.endTime),
         }
       : { code: "", discountPercent: 10, startTime: "", endTime: "" },
   });
 
   const onSave = (values: CouponFormValues) => {
     saveMutation.mutate(
-      { id: editing?.id, payload: values },
+      {
+        id: editing?.id,
+        payload: {
+          ...values,
+          startTime: toApiTimestamp(values.startTime),
+          endTime: toApiTimestamp(values.endTime),
+        },
+      },
       {
         onSuccess: () => {
           setDialogOpen(false);
@@ -158,7 +166,7 @@ export function CouponsView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -183,12 +191,14 @@ export function CouponsView() {
               name="startTime"
               label="Start time"
               type="datetime-local"
+              step={1}
             />
             <FormInput
               control={form.control}
               name="endTime"
               label="End time"
               type="datetime-local"
+              step={1}
             />
           </FieldGroup>
           <DialogFooter>

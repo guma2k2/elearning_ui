@@ -19,7 +19,6 @@ import {
   checkoutSchema,
   type CheckoutFormValues,
 } from "@/features/commerce/schemas/commerceSchemas";
-import type { OrderDetailPost } from "@/types/order";
 import { BANK_OPTIONS } from "@/utils/bankData";
 import { ROUTES } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
@@ -34,8 +33,7 @@ interface CheckoutLineItem {
   id: number;
   title: string;
   image: string;
-  originalPrice: number;
-  finalPrice: number;
+  price: number;
 }
 
 export function CheckoutView({
@@ -94,38 +92,29 @@ export function CheckoutView({
     );
   }
 
+  const activeCartItems = (cartsQuery.data ?? []).filter(
+    (item) => !item.buyLater
+  );
   const lineItems: CheckoutLineItem[] = isSingleCourse
     ? courseQuery.data
       ? [
           {
             id: courseQuery.data.id,
             title: courseQuery.data.title,
-            image:
-              courseQuery.data.imageURL ||
-              courseQuery.data.image ||
-              "/images/banner-udemy.jpg",
-            originalPrice: courseQuery.data.price,
-            finalPrice:
-              courseQuery.data.discountedPrice > 0 &&
-              courseQuery.data.discountedPrice < courseQuery.data.price
-                ? courseQuery.data.discountedPrice
-                : courseQuery.data.price,
+            image: courseQuery.data.image || "/images/banner-udemy.jpg",
+            price: courseQuery.data.price,
           },
         ]
       : []
-    : (cartsQuery.data ?? [])
-        .filter((item) => !item.buyLater)
-        .map((item) => ({
+    : activeCartItems.map((item) => ({
           id: item.course.id,
           title: item.course.title,
           image: item.course.image || "/images/banner-udemy.jpg",
-          originalPrice: item.course.price,
-          finalPrice:
-            item.course.discountedPrice > 0 &&
-            item.course.discountedPrice < item.course.price
-              ? item.course.discountedPrice
-              : item.course.price,
+          price: item.course.price,
         }));
+  const clearsOtherCartItems =
+    isSingleCourse &&
+    activeCartItems.some((item) => item.course.id !== courseId);
 
   if (lineItems.length === 0) {
     return (
@@ -141,7 +130,7 @@ export function CheckoutView({
     );
   }
 
-  const subtotal = lineItems.reduce((sum, item) => sum + item.finalPrice, 0);
+  const subtotal = lineItems.reduce((sum, item) => sum + item.price, 0);
   const validDiscount =
     discountPercent !== undefined &&
     Number.isFinite(discountPercent) &&
@@ -153,17 +142,13 @@ export function CheckoutView({
   const total = Math.max(0, subtotal - discountAmount);
 
   const onSubmit = (values: CheckoutFormValues) => {
-    const orderDetails: OrderDetailPost[] = lineItems.map((item) => ({
-      courseId: item.id,
-      price: item.finalPrice,
-    }));
+    const orderDetails = lineItems.map((item) => ({ courseId: item.id }));
 
     payMutation.mutate(
       {
         orderPost: couponCode
           ? { couponCode, orderDetails }
           : { orderDetails },
-        amount: total,
         bankCode: values.bankCode,
       },
       {
@@ -219,16 +204,9 @@ export function CheckoutView({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.title}</p>
                   </div>
-                  <div className="shrink-0 text-right text-sm">
-                    <p className="font-semibold">
-                      {formatCurrency(item.finalPrice)}
-                    </p>
-                    {item.finalPrice < item.originalPrice && (
-                      <p className="text-xs text-muted-foreground line-through">
-                        {formatCurrency(item.originalPrice)}
-                      </p>
-                    )}
-                  </div>
+                  <p className="shrink-0 text-sm font-semibold">
+                    {formatCurrency(item.price)}
+                  </p>
                 </div>
               ))}
             </CardContent>
@@ -260,6 +238,13 @@ export function CheckoutView({
                   <span>{formatCurrency(total)}</span>
                 </div>
               </div>
+
+              {clearsOtherCartItems && (
+                <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+                  Placing this order also removes the other courses from your
+                  cart. Use &quot;Save for later&quot; in the cart to keep them.
+                </p>
+              )}
 
               <Button
                 type="submit"

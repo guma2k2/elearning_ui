@@ -11,21 +11,22 @@ import {
   HelpCircle,
   PanelRightClose,
   PanelRightOpen,
-  Users,
   Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   useCourseLearnQuery,
+  useCourseProgressQuery,
   useSaveLectureProgressMutation,
   useSaveQuizProgressMutation,
 } from "@/features/learning/api/learningApi";
 import { NotesTab } from "@/features/learning/components/NotesTab";
 import { QuestionsTab } from "@/features/learning/components/QuestionsTab";
 import { QuizPlayer } from "@/features/learning/components/QuizPlayer";
+import { useIsStudent } from "@/store/authStore";
 import type { CurriculumItem, Section } from "@/types/course";
-import { ROUTES, classroomCourseRoute } from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 
 interface FlatLesson {
@@ -40,8 +41,10 @@ interface CourseLearningViewProps {
 
 export function CourseLearningView({ slug }: CourseLearningViewProps) {
   const courseQuery = useCourseLearnQuery(slug);
-  const saveLectureMutation = useSaveLectureProgressMutation(slug);
-  const saveQuizMutation = useSaveQuizProgressMutation(slug);
+  const isStudent = useIsStudent();
+  const { data: progressPercent = 0 } = useCourseProgressQuery(slug, isStudent);
+  const saveLectureMutation = useSaveLectureProgressMutation();
+  const saveQuizMutation = useSaveQuizProgressMutation();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -50,6 +53,10 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
     "overview"
   );
   const [currentSecond, setCurrentSecond] = useState(0);
+  // The API does not return which lessons are finished, only the percentage.
+  const [finishedKeys, setFinishedKeys] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
 
   if (courseQuery.isLoading) {
     return (
@@ -117,11 +124,14 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
 
   const course = courseQuery.data;
   const flatLessons: FlatLesson[] = course.sections.flatMap((section) =>
-    section.curriculums.map((item) => ({
-      section,
-      item,
-      key: `${item.type}-${item.id ?? item.number}-${section.id}`,
-    }))
+    section.curriculums.map((item) => {
+      const key = `${item.type}-${item.id ?? item.number}-${section.id}`;
+      return {
+        section,
+        item: { ...item, finished: finishedKeys.has(key) },
+        key,
+      };
+    })
   );
 
   const activeIndex = selectedKey
@@ -131,32 +141,41 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
       )
     : 0;
   const activeLesson = flatLessons[activeIndex];
-  const finishedCount = flatLessons.filter(
-    (entry) => entry.item.finished
-  ).length;
-  const progressPercent =
-    flatLessons.length > 0
-      ? Math.round((finishedCount / flatLessons.length) * 100)
-      : 0;
 
   const currentLectureId =
     activeLesson?.item.type === "lecture" ? activeLesson.item.id : undefined;
 
-  const handleToggleComplete = () => {
-    if (!activeLesson?.item.id) return;
-    if (activeLesson.item.type === "lecture") {
-      saveLectureMutation.mutate({
-        lectureId: activeLesson.item.id,
-        watchingSecond: Math.floor(
-          videoRef.current?.currentTime ?? currentSecond
-        ),
-        finished: !activeLesson.item.finished,
+  const saveProgress = (finished: boolean) => {
+    if (!isStudent || !activeLesson?.item.id) return;
+    const { item, key } = activeLesson;
+    const onSuccess = () => {
+      setFinishedKeys((prev) => {
+        const next = new Set(prev);
+        if (finished) {
+          next.add(key);
+        } else {
+          next.delete(key);
+        }
+        return next;
       });
+    };
+
+    if (item.type === "lecture") {
+      saveLectureMutation.mutate(
+        {
+          lectureId: activeLesson.item.id,
+          watchingSecond: Math.floor(
+            videoRef.current?.currentTime ?? currentSecond
+          ),
+          finished,
+        },
+        { onSuccess }
+      );
     } else {
-      saveQuizMutation.mutate({
-        quizId: activeLesson.item.id,
-        finished: true,
-      });
+      saveQuizMutation.mutate(
+        { quizId: activeLesson.item.id, finished },
+        { onSuccess }
+      );
     }
   };
 
@@ -195,21 +214,9 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
               />
             </div>
             <span className="text-xs text-slate-300">
-              {progressPercent}% ({finishedCount}/{flatLessons.length})
+              {progressPercent}% complete
             </span>
           </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            className="hidden text-slate-100 hover:bg-slate-800 hover:text-white md:inline-flex"
-            asChild
-          >
-            <Link href={classroomCourseRoute(course.id)}>
-              <Users className="h-4 w-4" />
-              Classrooms
-            </Link>
-          </Button>
 
           <Button
             type="button"
@@ -247,17 +254,7 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
                     onTimeUpdate={(event) =>
                       setCurrentSecond(event.currentTarget.currentTime)
                     }
-                    onEnded={() => {
-                      if (activeLesson.item.id) {
-                        saveLectureMutation.mutate({
-                          lectureId: activeLesson.item.id,
-                          watchingSecond: Math.floor(
-                            videoRef.current?.currentTime ?? 0
-                          ),
-                          finished: true,
-                        });
-                      }
-                    }}
+                    onEnded={() => saveProgress(true)}
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-300">
@@ -271,14 +268,7 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
                   key={activeLesson.key}
                   quiz={activeLesson.item}
                   isSaving={saveQuizMutation.isPending}
-                  onComplete={() => {
-                    if (activeLesson.item.id) {
-                      saveQuizMutation.mutate({
-                        quizId: activeLesson.item.id,
-                        finished: true,
-                      });
-                    }
-                  }}
+                  onComplete={() => saveProgress(true)}
                 />
               </div>
             )}
@@ -296,18 +286,23 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={activeLesson.item.finished ? "secondary" : "default"}
-                  onClick={handleToggleComplete}
-                  disabled={
-                    saveLectureMutation.isPending || saveQuizMutation.isPending
-                  }
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  {activeLesson.item.finished ? "Completed" : "Mark complete"}
-                </Button>
+                {isStudent && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={
+                      activeLesson.item.finished ? "secondary" : "default"
+                    }
+                    onClick={() => saveProgress(!activeLesson.item.finished)}
+                    disabled={
+                      saveLectureMutation.isPending ||
+                      saveQuizMutation.isPending
+                    }
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {activeLesson.item.finished ? "Completed" : "Mark complete"}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   size="icon"
@@ -346,14 +341,16 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
               >
                 Overview
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={activeTab === "notes" ? "default" : "ghost"}
-                onClick={() => setActiveTab("notes")}
-              >
-                Notes
-              </Button>
+              {isStudent && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={activeTab === "notes" ? "default" : "ghost"}
+                  onClick={() => setActiveTab("notes")}
+                >
+                  Notes
+                </Button>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -426,7 +423,7 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
                               isActive && "bg-accent font-medium text-primary"
                             )}
                           >
-                            {item.finished ? (
+                            {finishedKeys.has(key) ? (
                               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                             ) : (
                               <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { StarRating } from "@/components/ui/StarRating";
 import type { CourseListItem } from "@/types/course";
 import { courseDetailRoute } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
@@ -12,10 +11,6 @@ interface CourseCardProps {
 
 export function CourseCard({ course }: CourseCardProps) {
   const imageSrc = course.image || "/images/banner-udemy.jpg";
-  const hasDiscount =
-    !course.free &&
-    course.discountedPrice > 0 &&
-    course.discountedPrice < course.price;
 
   return (
     <Link
@@ -47,23 +42,9 @@ export function CourseCard({ course }: CourseCardProps) {
         <p className="truncate text-xs text-muted-foreground">
           {course.createdBy}
         </p>
-        <StarRating
-          rating={course.averageRating}
-          count={course.ratingCount}
-          size="sm"
-        />
         <div className="mt-auto flex items-center gap-2 pt-1">
           {course.free ? (
             <Badge variant="default">Free</Badge>
-          ) : hasDiscount ? (
-            <>
-              <span className="text-sm font-bold">
-                {formatCurrency(course.discountedPrice)}
-              </span>
-              <span className="text-xs text-muted-foreground line-through">
-                {formatCurrency(course.price)}
-              </span>
-            </>
           ) : (
             <span className="text-sm font-bold">
               {formatCurrency(course.price)}

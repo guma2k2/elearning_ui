@@ -8,9 +8,19 @@ export const loginSchema = z.object({
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const registerSchema = z.object({
-  firstName: z.string().min(1, "First name is required."),
-  lastName: z.string().min(1, "Last name is required."),
-  email: z.email("Please enter a valid email address."),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required.")
+    .max(20, "First name cannot exceed 20 characters."),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required.")
+    .max(20, "Last name cannot exceed 20 characters."),
+  email: z
+    .email("Please enter a valid email address.")
+    .max(50, "Email cannot exceed 50 characters."),
   password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
@@ -23,7 +33,10 @@ export const forgotPasswordSchema = z.object({
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 
 export const verifyEmailSchema = z.object({
-  verificationCode: z.string().min(1, "Verification code is required."),
+  verificationCode: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit verification code."),
 });
 
 export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>;

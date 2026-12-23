@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { setAuthCookies } from "@/lib/authCookies";
+import { readBackendResponse, toClientResponse } from "@/lib/backendResponse";
 import { getServerEnv } from "@/lib/env";
+import { API_ERROR_CODES } from "@/types/api";
 import type { LoginResponse } from "@/types/auth";
 
 const loginBodySchema = z.object({
@@ -10,17 +12,15 @@ const loginBodySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ details: "Invalid JSON body" }, { status: 400 });
-  }
-
-  const parsed = loginBodySchema.safeParse(body);
+  const parsed = loginBodySchema.safeParse(
+    await request.json().catch(() => null)
+  );
   if (!parsed.success) {
     return NextResponse.json(
-      { details: "Please provide a valid email and password." },
+      {
+        code: API_ERROR_CODES.BAD_REQUEST,
+        message: "Please provide a valid email and password.",
+      },
       { status: 400 }
     );
   }
@@ -33,17 +33,12 @@ export async function POST(request: NextRequest) {
     cache: "no-store",
   });
 
-  if (!upstream.ok) {
-    const text = await upstream.text();
-    const contentType =
-      upstream.headers.get("content-type") ?? "application/json";
-    return new NextResponse(text, {
-      status: upstream.status,
-      headers: { "content-type": contentType },
-    });
+  const result = await readBackendResponse(upstream);
+  if (!result.ok) {
+    return toClientResponse(result);
   }
 
-  const data = (await upstream.json()) as LoginResponse;
-  await setAuthCookies(data.token, data.user);
-  return NextResponse.json({ user: data.user });
+  const { token, user } = result.data as LoginResponse;
+  await setAuthCookies(token, user);
+  return NextResponse.json({ user });
 }

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -23,7 +22,11 @@ import {
   registerSchema,
   type RegisterFormValues,
 } from "@/features/auth/schemas/authSchemas";
-import { getApiErrorMessage } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
 import { ROUTES } from "@/utils/constants";
 
 export function RegisterForm() {
@@ -44,8 +47,7 @@ export function RegisterForm() {
       },
       onError: (error) => {
         toast.error(getApiErrorMessage(error, "Unable to create account."));
-        // The backend returns 400 when an account already exists awaiting email verification.
-        if (axios.isAxiosError(error) && error.response?.status === 400) {
+        if (getApiErrorCode(error) === API_ERROR_CODES.ACCOUNT_NOT_VERIFIED) {
           reset();
           router.push(`/verify/${encodeURIComponent(values.email)}/register`);
         }

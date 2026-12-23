@@ -1,18 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthToken } from "@/lib/authCookies";
+import {
+  isJsonContentType,
+  readBackendResponse,
+  toClientResponse,
+  toSnakeCase,
+} from "@/lib/backendResponse";
 import { getServerEnv } from "@/lib/env";
 
-interface RouteContext {
-  params: Promise<{ path: string[] }>;
+const PROXY_PREFIX = "/api/proxy";
+
+async function readRequestBody(
+  request: NextRequest
+): Promise<BodyInit | undefined> {
+  if (request.method === "GET" || request.method === "HEAD") {
+    return undefined;
+  }
+  if (isJsonContentType(request.headers.get("content-type"))) {
+    const text = await request.text();
+    return text ? JSON.stringify(toSnakeCase(JSON.parse(text))) : undefined;
+  }
+  const buffer = await request.arrayBuffer();
+  return buffer.byteLength > 0 ? buffer : undefined;
 }
 
-async function forwardRequest(
-  request: NextRequest,
-  context: RouteContext
-): Promise<Response> {
-  const { path } = await context.params;
+async function forwardRequest(request: NextRequest): Promise<Response> {
   const { BACKEND_URL } = getServerEnv();
-  const targetUrl = `${BACKEND_URL}/${path.join("/")}${request.nextUrl.search}`;
+  const { pathname, search } = request.nextUrl;
+  const targetUrl = `${BACKEND_URL}${pathname.slice(PROXY_PREFIX.length)}${search}`;
 
   const headers = new Headers();
   const contentType = request.headers.get("content-type");
@@ -29,48 +44,38 @@ async function forwardRequest(
     headers.set("authorization", `Bearer ${token}`);
   }
 
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.arrayBuffer() : undefined;
+  let body: BodyInit | undefined;
+  try {
+    body = await readRequestBody(request);
+  } catch {
+    return NextResponse.json(
+      { code: "bad_request", message: "Invalid JSON body" },
+      { status: 400 }
+    );
+  }
 
   const upstream = await fetch(targetUrl, {
     method: request.method,
     headers,
-    body: body && body.byteLength > 0 ? body : undefined,
+    body,
     cache: "no-store",
   });
 
-  if (upstream.status === 204 || upstream.status === 304) {
-    return new NextResponse(null, { status: upstream.status });
-  }
-
-  const responseHeaders = new Headers();
   const upstreamContentType = upstream.headers.get("content-type");
-  if (upstreamContentType) {
-    responseHeaders.set("content-type", upstreamContentType);
+  if (upstreamContentType && !isJsonContentType(upstreamContentType)) {
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: { "content-type": upstreamContentType },
+    });
   }
 
-  return new NextResponse(upstream.body, {
-    status: upstream.status,
-    headers: responseHeaders,
-  });
+  return toClientResponse(await readBackendResponse(upstream));
 }
 
-export async function GET(request: NextRequest, context: RouteContext) {
-  return forwardRequest(request, context);
-}
-
-export async function POST(request: NextRequest, context: RouteContext) {
-  return forwardRequest(request, context);
-}
-
-export async function PUT(request: NextRequest, context: RouteContext) {
-  return forwardRequest(request, context);
-}
-
-export async function PATCH(request: NextRequest, context: RouteContext) {
-  return forwardRequest(request, context);
-}
-
-export async function DELETE(request: NextRequest, context: RouteContext) {
-  return forwardRequest(request, context);
-}
+export {
+  forwardRequest as GET,
+  forwardRequest as POST,
+  forwardRequest as PUT,
+  forwardRequest as PATCH,
+  forwardRequest as DELETE,
+};

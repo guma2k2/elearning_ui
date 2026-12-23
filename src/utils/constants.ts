@@ -14,13 +14,18 @@ export const AUTH_COOKIES = {
   USER: "auth_user",
 } as const;
 
+export const OAUTH_STATE_COOKIE = "oauth2_state";
+
+export const SOCIAL_PROVIDERS = ["google", "github"] as const;
+
+export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
+
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgotpassword",
   PASSWORD_CONFIRM: "/password-confirm",
-  AUTHENTICATE: "/authenticate",
   FORBIDDEN: "/forbidden",
   ADMIN: "/admin",
   MY_LEARNING: "/my-learning",
@@ -29,7 +34,6 @@ export const ROUTES = {
   PURCHASE_HISTORY: "/purchase-history",
   PAYMENT: "/payment",
   COURSES_SEARCH: "/courses/search",
-  WHITEBOARD: "/whiteboard",
 } as const;
 
 export const PROTECTED_PREFIXES = [
@@ -38,9 +42,6 @@ export const PROTECTED_PREFIXES = [
   ROUTES.PROFILE,
   ROUTES.PURCHASE_HISTORY,
   ROUTES.PAYMENT,
-  "/meeting",
-  "/classrooms",
-  "/exercise",
   ROUTES.ADMIN,
 ] as const;
 
@@ -55,7 +56,6 @@ export const MY_LEARNING_QUERY_KEY = ["student", "my-learning"] as const;
 export const ORDER_STATUS = {
   SUCCESS: "SUCCESS",
   PENDING: "PENDING",
-  CANCEL: "CANCEL",
   FAILURE: "FAILURE",
 } as const;
 
@@ -83,7 +83,6 @@ export const COURSE_STATUSES = [
   { value: "PUBLISHED", label: "Published" },
   { value: "UNDER_REVIEW", label: "Under Review" },
   { value: "UNPUBLISHED", label: "Unpublished" },
-  { value: "DRAFT", label: "Draft" },
 ] as const;
 
 export const REVIEW_STATUSES = [
@@ -97,7 +96,6 @@ export const ADMIN_ORDER_STATUSES = [
   { value: "ALL", label: "All Statuses" },
   { value: "SUCCESS", label: "Success" },
   { value: "PENDING", label: "Pending" },
-  { value: "CANCEL", label: "Cancel" },
   { value: "FAILURE", label: "Failure" },
 ] as const;
 
@@ -105,8 +103,6 @@ export const USER_ROLE_OPTIONS = [
   { value: ROLES.ADMIN, label: "Admin" },
   { value: ROLES.INSTRUCTOR, label: "Instructor" },
 ] as const;
-
-export const DEFAULT_FEATURED_CATEGORY_ID = 14;
 
 export const COURSE_LEVELS = [
   { value: "AllLevel", label: "All Levels" },
@@ -123,46 +119,16 @@ export const RATING_FILTER_OPTIONS = [
 ] as const;
 
 export const PRICE_FILTER_OPTIONS = [
-  { value: "0", label: "Paid" },
-  { value: "1", label: "Free" },
+  { value: "false", label: "Paid" },
+  { value: "true", label: "Free" },
 ] as const;
 
 export function courseDetailRoute(id: number | string): string {
   return `/courses/${id}`;
 }
 
-export function instructorProfileRoute(id: number | string): string {
-  return `/user/${id}`;
-}
-
 export function courseLearningRoute(slug: string): string {
   return `/course/${encodeURIComponent(slug)}/learning`;
-}
-
-export function classroomCourseRoute(courseId: number | string): string {
-  return `/classrooms/course/${courseId}`;
-}
-
-export function classroomDetailRoute(
-  classroomId: number | string,
-  courseId: number | string
-): string {
-  return `/classrooms/${classroomId}/c/${courseId}`;
-}
-
-export function exerciseDetailRoute(
-  exerciseId: number | string,
-  courseId: number | string
-): string {
-  return `/exercise/${exerciseId}/detail/c/${courseId}`;
-}
-
-export function meetingRoute(meetingId: string): string {
-  return `/meeting/${encodeURIComponent(meetingId)}`;
-}
-
-export function chatRoomRoute(roomId: string): string {
-  return `/chat/${encodeURIComponent(roomId)}`;
 }
 
 export function adminCourseEditRoute(courseId: number | string): string {

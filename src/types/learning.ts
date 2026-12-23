@@ -1,5 +1,9 @@
-import type { AuthUser } from "@/types/auth";
-import type { ReviewStudent } from "@/types/review";
+import type { UserSummary } from "@/types/auth";
+import type { Course } from "@/types/course";
+
+export interface CourseLearnResponse {
+  course: Course;
+}
 
 export interface LearningLecturePost {
   lectureId: number;
@@ -13,18 +17,15 @@ export interface LearningQuizPost {
 }
 
 export interface Note {
-  id?: number;
+  id: number;
   content: string;
   second: number;
   lectureId: number;
 }
 
-export interface NotePost {
-  id?: number;
-  content: string;
-  second: number;
-  lectureId: number;
-}
+export type NotePost = Omit<Note, "id">;
+
+export type NotePut = Omit<Note, "lectureId">;
 
 export interface LectureRef {
   id: number;
@@ -35,7 +36,7 @@ export interface LectureRef {
 export interface AnswerLecture {
   id: number;
   content: string;
-  user: AuthUser;
+  user: UserSummary;
   createdAt: string;
   updatedAt: string;
 }
@@ -44,7 +45,7 @@ export interface QuestionLecture {
   id: number;
   title: string;
   description: string;
-  student: ReviewStudent;
+  student: UserSummary;
   lecture: LectureRef;
   createdAt: string;
   updatedAt: string;
@@ -52,14 +53,12 @@ export interface QuestionLecture {
 }
 
 export interface QuestionLecturePost {
-  id?: number;
   title: string;
   description: string;
   lectureId: number;
 }
 
 export interface AnswerLecturePost {
-  id?: number;
   content: string;
   questionLectureId: number;
 }

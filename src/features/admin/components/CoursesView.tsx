@@ -12,7 +12,6 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-  Users,
 } from "lucide-react";
 import {
   FormCheckbox,
@@ -50,11 +49,11 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import type { Course } from "@/types/course";
 import {
+  COURSE_LEVELS,
   COURSE_STATUSES,
   ROLES,
   adminCourseEditRoute,
   adminCourseQuestionsRoute,
-  classroomCourseRoute,
 } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
 
@@ -93,6 +92,7 @@ export function CoursesView() {
       title: "",
       categoryId: "",
       topicId: "",
+      level: "AllLevel",
       price: 0,
       free: false,
     },
@@ -133,6 +133,7 @@ export function CoursesView() {
         title: values.title,
         categoryId: Number(values.categoryId),
         topicId: Number(values.topicId),
+        level: values.level,
         price: values.free ? 0 : values.price,
         free: values.free,
       },
@@ -242,7 +243,7 @@ export function CoursesView() {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant="outline">
-                        {course.status ?? "DRAFT"}
+                        {course.status}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -271,19 +272,6 @@ export function CoursesView() {
                             aria-label="Course Q&A"
                           >
                             <MessageSquare className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          asChild
-                        >
-                          <Link
-                            href={classroomCourseRoute(course.id)}
-                            aria-label="Classrooms"
-                          >
-                            <Users className="h-4 w-4" />
                           </Link>
                         </Button>
                         {isAdmin && (
@@ -320,7 +308,7 @@ export function CoursesView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -351,6 +339,12 @@ export function CoursesView() {
               label="Topic"
               placeholder="Select topic"
               options={topicOptions}
+            />
+            <FormSelect
+              control={createForm.control}
+              name="level"
+              label="Level"
+              options={COURSE_LEVELS}
             />
             <FormInput
               control={createForm.control}

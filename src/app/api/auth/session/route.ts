@@ -9,13 +9,12 @@ import type { AuthUser } from "@/types/auth";
 
 const authUserSchema = z.object({
   id: z.number(),
-  photoURL: z.string().optional(),
-  photo: z.string().optional(),
+  photoUrl: z.string(),
   email: z.email(),
   firstName: z.string(),
   active: z.boolean(),
   lastName: z.string(),
-  gender: z.string(),
+  gender: z.enum(["", "MALE", "FEMALE"]),
   role: z.string(),
   dateOfBirth: z.string(),
 });
@@ -28,20 +27,15 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   const token = await getAuthToken();
   if (!token) {
-    return NextResponse.json({ details: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ code: "unauthenticated", message: "Unauthorized" }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ details: "Invalid JSON body" }, { status: 400 });
-  }
-
-  const parsed = authUserSchema.safeParse(body);
+  const parsed = authUserSchema.safeParse(
+    await request.json().catch(() => null)
+  );
   if (!parsed.success) {
     return NextResponse.json(
-      { details: "Invalid user profile payload." },
+      { code: "bad_request", message: "Invalid user profile payload." },
       { status: 400 }
     );
   }

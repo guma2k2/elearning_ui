@@ -56,7 +56,6 @@ export function NotesTab({
       updateMutation.mutate(
         {
           id: editingNote.id,
-          lectureId: editingNote.lectureId,
           second: editingNote.second,
           content: values.content,
         },
@@ -158,7 +157,7 @@ export function NotesTab({
         <div className="space-y-3">
           {notes.map((note) => (
             <div
-              key={note.id ?? `${note.lectureId}-${note.second}`}
+              key={note.id}
               className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4"
             >
               <div className="space-y-1.5">
