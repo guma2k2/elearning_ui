@@ -69,14 +69,14 @@ export function VerifyEmailForm({ email, type }: VerifyEmailFormProps) {
         type,
       },
       {
-        onSuccess: (encryptedEmail) => {
+        onSuccess: (resetToken) => {
           toast.success("Email verified successfully.");
           if (type === "register") {
             router.push(ROUTES.LOGIN);
             return;
           }
           router.push(
-            `${ROUTES.PASSWORD_CONFIRM}?email=${encodeURIComponent(encryptedEmail)}`
+            `${ROUTES.PASSWORD_CONFIRM}?token=${encodeURIComponent(resetToken)}`
           );
         },
         onError: (error) => {

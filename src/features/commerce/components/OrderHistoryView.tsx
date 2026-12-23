@@ -23,9 +23,7 @@ function getStatusVariant(
 ): "default" | "secondary" | "destructive" | "outline" {
   if (status === ORDER_STATUS.SUCCESS) return "default";
   if (status === ORDER_STATUS.PENDING) return "secondary";
-  if (status === ORDER_STATUS.CANCEL || status === ORDER_STATUS.FAILURE) {
-    return "destructive";
-  }
+  if (status === ORDER_STATUS.FAILURE) return "destructive";
   return "outline";
 }
 
@@ -76,7 +74,7 @@ export function OrderHistoryView() {
                 <tr key={order.id} className="hover:bg-muted/30">
                   <td className="px-4 py-3 font-medium">#{order.id}</td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {order.coupon || "—"}
+                    {order.coupon}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {formatDate(order.createdAt)}
@@ -135,7 +133,7 @@ export function OrderHistoryView() {
                 <div>
                   <p className="text-xs text-muted-foreground">Coupon</p>
                   <p className="mt-1 font-medium">
-                    {selectedOrder.coupon || "None"}
+                    {selectedOrder.coupon}
                   </p>
                 </div>
                 <div>
@@ -145,12 +143,6 @@ export function OrderHistoryView() {
                   </p>
                 </div>
               </div>
-
-              {selectedOrder.reason && (
-                <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                  Reason: {selectedOrder.reason}
-                </p>
-              )}
 
               <div className="divide-y rounded-lg border">
                 {selectedOrder.orderDetails.map((detail) => (

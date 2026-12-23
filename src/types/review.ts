@@ -1,13 +1,6 @@
-import type { CourseSummary } from "@/types/course";
-
-export interface ReviewStudent {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-  photo: string;
-  active: boolean;
-}
+import type { PageResponse } from "@/types/api";
+import type { UserSummary } from "@/types/auth";
+import type { CourseBrief } from "@/types/course";
 
 export interface Review {
   id: number;
@@ -17,8 +10,13 @@ export interface Review {
   updatedAt: string;
   status: string;
   reason: string;
-  student: ReviewStudent;
-  course: CourseSummary;
+  student: UserSummary;
+}
+
+export type OwnReview = Omit<Review, "student" | "createdAt">;
+
+export interface AdminReview extends Omit<Review, "reason"> {
+  course: CourseBrief;
 }
 
 export interface ReviewPercentages {
@@ -29,10 +27,4 @@ export interface ReviewPercentages {
   percentOneStar: number;
 }
 
-export interface PageReviewResponse extends ReviewPercentages {
-  pageNum: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  content: Review[];
-}
+export type PageReviewResponse = PageResponse<Review> & ReviewPercentages;

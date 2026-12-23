@@ -5,11 +5,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authBffClient, axiosClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
-import { getApiErrorMessage } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
 import type {
   AuthUser,
   ForgotPasswordRequest,
   LoginRequest,
+  OutboundAuthRequest,
   RegisterRequest,
   UpdatePasswordRequest,
   VerifyRequest,
@@ -18,15 +23,8 @@ import {
   ROUTES,
   getHomeRouteForRole,
   getSafeRedirectPath,
+  type SocialProvider,
 } from "@/utils/constants";
-
-function getLoginErrorMessage(error: unknown): string {
-  const message = getApiErrorMessage(error, "Unable to sign in.");
-  if (message === "User is disabled") {
-    return "Your account has been disabled.";
-  }
-  return message;
-}
 
 export function useLoginMutation(redirectTo?: string) {
   const router = useRouter();
@@ -47,8 +45,39 @@ export function useLoginMutation(redirectTo?: string) {
       router.push(safeRedirect ?? getHomeRouteForRole(user.role));
       router.refresh();
     },
+    onError: (error, { email }) => {
+      // The backend has no specific code for unverified or disabled accounts.
+      if (getApiErrorCode(error) === API_ERROR_CODES.INTERNAL_ERROR) {
+        toast.error(
+          "Unable to sign in. Your account may be unverified or disabled.",
+          {
+            action: {
+              label: "Verify email",
+              onClick: () =>
+                router.push(`/verify/${encodeURIComponent(email)}/register`),
+            },
+          }
+        );
+        return;
+      }
+      toast.error(getApiErrorMessage(error, "Unable to sign in."));
+    },
+  });
+}
+
+export function useSocialLoginMutation() {
+  return useMutation({
+    mutationFn: async (provider: SocialProvider) => {
+      const response = await authBffClient.get<string>(
+        `/social-login/${provider}`
+      );
+      return response.data;
+    },
+    onSuccess: (providerUrl) => {
+      window.location.assign(providerUrl);
+    },
     onError: (error) => {
-      toast.error(getLoginErrorMessage(error));
+      toast.error(getApiErrorMessage(error, "Unable to start social sign in."));
     },
   });
 }
@@ -58,10 +87,10 @@ export function useOutboundAuthMutation() {
   const setUser = useAuthStore((state) => state.setUser);
 
   return useMutation({
-    mutationFn: async (code: string) => {
+    mutationFn: async (data: OutboundAuthRequest) => {
       const response = await authBffClient.post<{ user: AuthUser }>(
         "/outbound",
-        { code }
+        data
       );
       return response.data.user;
     },
@@ -72,7 +101,7 @@ export function useOutboundAuthMutation() {
       router.refresh();
     },
     onError: (error) => {
-      toast.error(getLoginErrorMessage(error));
+      toast.error(getApiErrorMessage(error, "Unable to sign in."));
       router.push(ROUTES.LOGIN);
     },
   });

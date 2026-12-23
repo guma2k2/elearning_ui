@@ -3,10 +3,10 @@ export interface StudentProfileUpdatePayload {
   email: string;
   firstName: string;
   lastName: string;
-  gender: "MALE" | "FEMALE";
-  day: number;
-  month: number;
-  year: number;
+  gender?: "MALE" | "FEMALE";
+  day?: number;
+  month?: number;
+  year?: number;
   photo: string;
   password: string;
 }

@@ -9,11 +9,10 @@ import {
 import { toast } from "sonner";
 import { catalogKeys } from "@/features/catalog/api/catalogKeys";
 import { axiosClient } from "@/services/axiosClient";
-import { getApiErrorMessage } from "@/types/api";
+import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type { CartItem, Coupon, LearningCourseItem } from "@/types/cart";
 import type { CategoryWithChildren } from "@/types/category";
 import type { Course, CourseListItem } from "@/types/course";
-import type { InstructorProfile } from "@/types/instructor";
 import type { PageReviewResponse } from "@/types/review";
 
 export function useParentCategoriesQuery() {
@@ -41,15 +40,16 @@ export function useCategoryByNameQuery(catName?: string) {
   });
 }
 
-export function useCoursesByCategoryQuery(catId: number) {
+export function useCoursesByCategoryQuery(categoryName?: string) {
   return useQuery({
-    queryKey: catalogKeys.coursesByCategory(catId),
+    queryKey: catalogKeys.coursesByCategory(categoryName ?? ""),
     queryFn: async () => {
       const response = await axiosClient.get<CourseListItem[]>(
-        `/courses/category/${catId}`
+        `/courses/category/${encodeURIComponent(categoryName ?? "")}`
       );
       return response.data;
     },
+    enabled: categoryName !== undefined,
   });
 }
 
@@ -72,7 +72,9 @@ export function useCourseSearchQuery(queryString: string) {
       const url = queryString
         ? `/courses/search?${queryString}`
         : "/courses/search";
-      const response = await axiosClient.get<CourseListItem[]>(url);
+      const response = await axiosClient.get<PageResponse<CourseListItem>>(
+        url
+      );
       return response.data;
     },
   });
@@ -108,21 +110,9 @@ export function useCourseReviewsInfiniteQuery(
       return response.data;
     },
     getNextPageParam: (lastPage) =>
-      lastPage.pageNum + 1 < lastPage.totalPages
-        ? lastPage.pageNum + 1
+      lastPage.pageNumber + 1 < lastPage.totalPages
+        ? lastPage.pageNumber + 1
         : undefined,
-  });
-}
-
-export function useInstructorProfileQuery(instructorId: number) {
-  return useQuery({
-    queryKey: catalogKeys.instructor(instructorId),
-    queryFn: async () => {
-      const response = await axiosClient.get<InstructorProfile>(
-        `/users/${instructorId}`
-      );
-      return response.data;
-    },
   });
 }
 
@@ -179,11 +169,8 @@ export function useEnrollFreeCourseMutation() {
         params: { courseId },
       });
     },
-    onSuccess: (_data, courseId) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: catalogKeys.myLearning() });
-      void queryClient.invalidateQueries({
-        queryKey: catalogKeys.courseDetail(courseId),
-      });
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to enroll in this course."));

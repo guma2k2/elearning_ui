@@ -53,13 +53,16 @@ export function CategoriesView() {
     defaultValues: { keyword: "" },
   });
 
+  // The API returns -1 as the parent of a top-level category.
+  const hasParent = editing?.parentId !== undefined && editing.parentId > 0;
+
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
     values: editing
       ? {
           name: editing.name,
           description: editing.description ?? "",
-          parentId: editing.parentId ? String(editing.parentId) : "",
+          parentId: hasParent ? String(editing.parentId) : "",
           isPublish: editing.isPublish,
         }
       : { name: "", description: "", parentId: "", isPublish: true },
@@ -81,7 +84,7 @@ export function CategoriesView() {
           name: values.name,
           description: values.description,
           isPublish: values.isPublish,
-          parentId: values.parentId ? Number(values.parentId) : null,
+          parentId: values.parentId ? Number(values.parentId) : undefined,
         },
       },
       {
@@ -209,7 +212,7 @@ export function CategoriesView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}

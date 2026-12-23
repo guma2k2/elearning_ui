@@ -17,6 +17,7 @@ import {
 } from "@/features/admin/schemas/adminSchemas";
 import { useAuthStore } from "@/store/authStore";
 import { GENDERS } from "@/utils/constants";
+import { splitDate } from "@/utils/format";
 
 export function AdminProfileView() {
   const user = useAuthStore((state) => state.user);
@@ -34,6 +35,7 @@ export function AdminProfileView() {
           lastName: user.lastName,
           email: user.email,
           gender: user.gender === "FEMALE" ? "FEMALE" : "MALE",
+          dateOfBirth: user.dateOfBirth,
           password: "",
         }
       : {
@@ -41,6 +43,7 @@ export function AdminProfileView() {
           lastName: "",
           email: "",
           gender: "MALE",
+          dateOfBirth: "",
           password: "",
         },
   });
@@ -51,7 +54,7 @@ export function AdminProfileView() {
     );
   }
 
-  const displayedAvatar = previewUrl || user.photoURL || user.photo || "";
+  const displayedAvatar = previewUrl || user.photoUrl;
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -65,7 +68,6 @@ export function AdminProfileView() {
       id: user.id,
       avatarFile,
       payload: {
-        id: user.id,
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -73,6 +75,7 @@ export function AdminProfileView() {
         role: user.role,
         active: user.active,
         password: values.password,
+        ...splitDate(values.dateOfBirth),
       },
     });
   };
@@ -138,6 +141,12 @@ export function AdminProfileView() {
                 name="gender"
                 label="Gender"
                 options={GENDERS}
+              />
+              <FormInput
+                control={control}
+                name="dateOfBirth"
+                label="Date of birth"
+                type="date"
               />
               <FormInput
                 control={control}

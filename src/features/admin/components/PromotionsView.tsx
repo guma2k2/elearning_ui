@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ListChecks, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ListChecks, Loader2, Pencil, Plus } from "lucide-react";
 import { FormInput } from "@/components/Form";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { Button } from "@/components/ui/Button";
@@ -18,7 +18,6 @@ import { FieldGroup } from "@/components/ui/Field";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminPromotionsQuery,
-  useDeletePromotionMutation,
   useSavePromotionMutation,
 } from "@/features/admin/api/adminApi";
 import {
@@ -27,6 +26,7 @@ import {
 } from "@/features/admin/schemas/adminSchemas";
 import type { Promotion } from "@/types/admin";
 import { adminPromotionAssignRoute } from "@/utils/constants";
+import { toApiTimestamp, toDateTimeLocal } from "@/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -37,7 +37,6 @@ export function PromotionsView() {
 
   const promotionsQuery = useAdminPromotionsQuery(pageNum, PAGE_SIZE);
   const saveMutation = useSavePromotionMutation();
-  const deleteMutation = useDeletePromotionMutation();
 
   const form = useForm<PromotionFormValues>({
     resolver: zodResolver(promotionSchema),
@@ -45,15 +44,22 @@ export function PromotionsView() {
       ? {
           name: editing.name,
           discountPercent: editing.discountPercent,
-          startTime: editing.startTime.slice(0, 16),
-          endTime: editing.endTime.slice(0, 16),
+          startTime: toDateTimeLocal(editing.startTime),
+          endTime: toDateTimeLocal(editing.endTime),
         }
       : { name: "", discountPercent: 10, startTime: "", endTime: "" },
   });
 
   const onSave = (values: PromotionFormValues) => {
     saveMutation.mutate(
-      { id: editing?.id, payload: values },
+      {
+        id: editing?.id,
+        payload: {
+          ...values,
+          startTime: toApiTimestamp(values.startTime),
+          endTime: toApiTimestamp(values.endTime),
+        },
+      },
       {
         onSuccess: () => {
           setDialogOpen(false);
@@ -149,16 +155,6 @@ export function PromotionsView() {
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive"
-                          onClick={() => deleteMutation.mutate(promo.id)}
-                          aria-label="Delete promotion"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -171,7 +167,7 @@ export function PromotionsView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -202,12 +198,14 @@ export function PromotionsView() {
               name="startTime"
               label="Start time"
               type="datetime-local"
+              step={1}
             />
             <FormInput
               control={form.control}
               name="endTime"
               label="End time"
               type="datetime-local"
+              step={1}
             />
           </FieldGroup>
           <DialogFooter>

@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StarRating } from "@/components/ui/StarRating";
 import {
   useApplyCouponMutation,
   useCartsQuery,
@@ -35,11 +34,6 @@ import { getApiErrorMessage } from "@/types/api";
 import type { CartItem, Coupon } from "@/types/cart";
 import { ROUTES, courseDetailRoute } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
-
-function getEffectiveCoursePrice(item: CartItem): number {
-  const { price, discountedPrice } = item.course;
-  return discountedPrice > 0 && discountedPrice < price ? discountedPrice : price;
-}
 
 export function CartView() {
   const router = useRouter();
@@ -102,7 +96,7 @@ export function CartView() {
   const savedItems = allItems.filter((item) => item.buyLater);
 
   const subtotal = activeItems.reduce(
-    (sum, item) => sum + getEffectiveCoursePrice(item),
+    (sum, item) => sum + item.course.price,
     0
   );
   const finalTotal = appliedCoupon
@@ -137,8 +131,6 @@ export function CartView() {
   };
 
   const renderCartRow = (item: CartItem) => {
-    const effectivePrice = getEffectiveCoursePrice(item);
-    const hasDiscount = effectivePrice < item.course.price;
     const imageSrc = item.course.image || "/images/banner-udemy.jpg";
 
     return (
@@ -169,10 +161,6 @@ export function CartView() {
           <p className="text-xs text-muted-foreground">
             {item.course.createdBy}
           </p>
-          <StarRating
-            rating={item.course.averageRating}
-            count={item.course.ratingCount}
-          />
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
               type="button"
@@ -203,16 +191,9 @@ export function CartView() {
           {item.course.free ? (
             <Badge>Free</Badge>
           ) : (
-            <>
-              <span className="font-bold text-primary">
-                {formatCurrency(effectivePrice)}
-              </span>
-              {hasDiscount && (
-                <span className="text-xs text-muted-foreground line-through">
-                  {formatCurrency(item.course.price)}
-                </span>
-              )}
-            </>
+            <span className="font-bold text-primary">
+              {formatCurrency(item.course.price)}
+            </span>
           )}
         </div>
       </div>

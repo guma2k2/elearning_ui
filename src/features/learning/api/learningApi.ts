@@ -5,39 +5,55 @@ import { toast } from "sonner";
 import { learningKeys } from "@/features/learning/api/learningKeys";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage } from "@/types/api";
-import type { Course } from "@/types/course";
+import type { LearningCourseItem } from "@/types/cart";
 import type {
+  AnswerLecture,
   AnswerLecturePost,
+  CourseLearnResponse,
   LearningLecturePost,
   LearningQuizPost,
   Note,
   NotePost,
+  NotePut,
   QuestionLecture,
   QuestionLecturePost,
 } from "@/types/learning";
+import { answerEndpoint } from "@/utils/user";
 
 export function useCourseLearnQuery(slug: string) {
   return useQuery({
     queryKey: learningKeys.courseBySlug(slug),
     queryFn: async () => {
-      const response = await axiosClient.get<Course>(
+      const response = await axiosClient.get<CourseLearnResponse>(
         `/courses/${encodeURIComponent(slug)}/learn`
       );
-      return response.data;
+      return response.data.course;
     },
   });
 }
 
-export function useSaveLectureProgressMutation(slug: string) {
+export function useCourseProgressQuery(slug: string, enabled: boolean) {
+  return useQuery({
+    queryKey: learningKeys.myLearning(),
+    queryFn: async () => {
+      const response = await axiosClient.get<LearningCourseItem[]>(
+        "/learning-course/student"
+      );
+      return response.data;
+    },
+    select: (items) =>
+      items.find((item) => item.course.slug === slug)?.percentFinished ?? 0,
+    enabled,
+  });
+}
+
+export function useSaveLectureProgressMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: LearningLecturePost) =>
       axiosClient.post("/learning-lectures", payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: learningKeys.courseBySlug(slug),
-      });
       void queryClient.invalidateQueries({
         queryKey: learningKeys.myLearning(),
       });
@@ -48,16 +64,13 @@ export function useSaveLectureProgressMutation(slug: string) {
   });
 }
 
-export function useSaveQuizProgressMutation(slug: string) {
+export function useSaveQuizProgressMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: LearningQuizPost) =>
       axiosClient.post("/learning-quizzes", payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: learningKeys.courseBySlug(slug),
-      });
       void queryClient.invalidateQueries({
         queryKey: learningKeys.myLearning(),
       });
@@ -68,6 +81,9 @@ export function useSaveQuizProgressMutation(slug: string) {
     },
   });
 }
+
+// The API reads "second" as a number but returns it as a string.
+type NoteResponse = Omit<Note, "second"> & { second: string };
 
 export function useNotesQuery(
   scope: "course" | "section",
@@ -80,8 +96,11 @@ export function useNotesQuery(
         scope === "course"
           ? `/notes/course/${targetId}`
           : `/notes/section/${targetId}`;
-      const response = await axiosClient.get<Note[]>(url);
-      return response.data;
+      const response = await axiosClient.get<NoteResponse[]>(url);
+      return response.data.map((note): Note => ({
+        ...note,
+        second: Number(note.second),
+      }));
     },
     enabled: targetId !== undefined,
   });
@@ -108,7 +127,7 @@ export function useUpdateNoteMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: NotePost) => axiosClient.put("/notes", payload),
+    mutationFn: (payload: NotePut) => axiosClient.put("/notes", payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: [...learningKeys.all, "notes"],
@@ -198,8 +217,8 @@ export function useCreateAnswerMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: AnswerLecturePost) =>
-      axiosClient.post("/student-answer", payload),
+    mutationFn: ({ role, ...payload }: AnswerLecturePost & { role: string }) =>
+      axiosClient.post(answerEndpoint(role), payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: [...learningKeys.all, "questions"],
@@ -216,8 +235,8 @@ export function useDeleteAnswerMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (answerId: number) =>
-      axiosClient.delete(`/student-answer/${answerId}`),
+    mutationFn: (answer: AnswerLecture) =>
+      axiosClient.delete(`${answerEndpoint(answer.user.role)}/${answer.id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: [...learningKeys.all, "questions"],

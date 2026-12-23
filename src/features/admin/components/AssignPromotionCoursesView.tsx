@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   usePromotionCoursesQuery,
@@ -22,7 +21,7 @@ export function AssignPromotionCoursesView({
   if (coursesQuery.isLoading) {
     return (
       <div className="max-w-4xl space-y-6">
-        <TableSkeleton columns={4} rows={6} />
+        <TableSkeleton columns={3} rows={6} />
       </div>
     );
   }
@@ -42,6 +41,9 @@ export function AssignPromotionCoursesView({
         <h1 className="text-2xl font-bold tracking-tight">
           Assign Courses (Promotion #{promotionId})
         </h1>
+        <p className="text-sm text-muted-foreground">
+          The API does not report which courses are already in this promotion.
+        </p>
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
@@ -50,7 +52,6 @@ export function AssignPromotionCoursesView({
             <tr>
               <th className="px-4 py-3">Course ID</th>
               <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
@@ -58,7 +59,7 @@ export function AssignPromotionCoursesView({
             {courses.length === 0 ? (
               <tr>
                 <td
-                  colSpan={4}
+                  colSpan={3}
                   className="px-4 py-8 text-center text-muted-foreground"
                 >
                   No courses available.
@@ -69,26 +70,36 @@ export function AssignPromotionCoursesView({
                 <tr key={course.id} className="hover:bg-muted/30">
                   <td className="px-4 py-3">{course.id}</td>
                   <td className="px-4 py-3 font-medium">{course.title}</td>
-                  <td className="px-4 py-3">
-                    <Badge variant={course.assigned ? "default" : "secondary"}>
-                      {course.assigned ? "Assigned" : "Not assigned"}
-                    </Badge>
-                  </td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={course.assigned ? "outline" : "default"}
-                      disabled={toggleMutation.isPending}
-                      onClick={() =>
-                        toggleMutation.mutate({
-                          courseId: course.id,
-                          assign: !course.assigned,
-                        })
-                      }
-                    >
-                      {course.assigned ? "Remove" : "Assign"}
-                    </Button>
+                    <div className="inline-flex gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={toggleMutation.isPending}
+                        onClick={() =>
+                          toggleMutation.mutate({
+                            courseId: course.id,
+                            assign: true,
+                          })
+                        }
+                      >
+                        Assign
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={toggleMutation.isPending}
+                        onClick={() =>
+                          toggleMutation.mutate({
+                            courseId: course.id,
+                            assign: false,
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))

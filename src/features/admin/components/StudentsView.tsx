@@ -128,7 +128,7 @@ export function StudentsView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}

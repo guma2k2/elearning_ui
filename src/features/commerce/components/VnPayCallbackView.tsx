@@ -1,43 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useProcessVnPayCallbackMutation } from "@/features/commerce/api/commerceApi";
-import type { PaymentCallbackPost } from "@/types/payment";
+import { useVnPayCallbackQuery } from "@/features/commerce/api/commerceApi";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
 import { ROUTES } from "@/utils/constants";
 
 interface VnPayCallbackViewProps {
-  payment: PaymentCallbackPost;
-  responseCode: string;
+  queryString: string;
 }
 
-export function VnPayCallbackView({
-  payment,
-  responseCode,
-}: VnPayCallbackViewProps) {
-  const processMutation = useProcessVnPayCallbackMutation();
-  const triggeredRef = useRef(false);
-
-  useEffect(() => {
-    if (triggeredRef.current) return;
-    triggeredRef.current = true;
-    processMutation.mutate({ payment, responseCode });
-  }, [payment, processMutation, responseCode]);
-
-  const isSuccess =
-    responseCode === "00" &&
-    processMutation.isSuccess &&
-    processMutation.data.success;
+export function VnPayCallbackView({ queryString }: VnPayCallbackViewProps) {
+  const callbackQuery = useVnPayCallbackQuery(queryString);
+  const isRefused =
+    getApiErrorCode(callbackQuery.error) === API_ERROR_CODES.PAYMENT_FAILED;
 
   return (
     <div className="mx-auto flex max-w-lg items-center justify-center px-4 py-20">
       <Card className="w-full">
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-          {processMutation.isPending || processMutation.isIdle ? (
+          {callbackQuery.isPending ? (
             <div
               className="flex w-full flex-col items-center gap-4"
               aria-busy="true"
@@ -51,12 +40,12 @@ export function VnPayCallbackView({
                 <Skeleton className="h-10 w-32 rounded-md" />
               </div>
             </div>
-          ) : isSuccess ? (
+          ) : callbackQuery.isSuccess ? (
             <>
               <CheckCircle2 className="h-12 w-12 text-emerald-600" />
               <h1 className="text-2xl font-bold">Payment successful</h1>
               <p className="text-sm text-muted-foreground">
-                Order ID: <strong>#{payment.orderId}</strong>
+                Your course will appear in My learning in a moment.
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-3">
                 <Button asChild>
@@ -70,10 +59,16 @@ export function VnPayCallbackView({
           ) : (
             <>
               <AlertCircle className="h-12 w-12 text-destructive" />
-              <h1 className="text-2xl font-bold">Payment failed</h1>
+              <h1 className="text-2xl font-bold">
+                {isRefused ? "Payment failed" : "Payment not confirmed"}
+              </h1>
               <p className="text-sm text-muted-foreground">
-                We could not complete your transaction for order{" "}
-                <strong>#{payment.orderId}</strong>.
+                {isRefused
+                  ? "The payment was cancelled or refused. To try again, please create a new order."
+                  : getApiErrorMessage(
+                      callbackQuery.error,
+                      "We could not confirm this payment. Check your purchase history before paying again."
+                    )}
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-3">
                 <Button asChild>

@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { authBffClient, axiosClient } from "@/services/axiosClient";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, useIsStudent } from "@/store/authStore";
 import type { CartItem } from "@/types/cart";
 import { CART_QUERY_KEY, ROUTES, isAdminRole } from "@/utils/constants";
 
@@ -38,6 +38,7 @@ export function SiteHeader() {
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
+  const isStudent = useIsStudent();
   const clearAuth = useAuthStore((state) => state.clearAuth);
 
   const { control, handleSubmit } = useForm<SearchFormValues>({
@@ -51,7 +52,7 @@ export function SiteHeader() {
       const response = await axiosClient.get<CartItem[]>("/carts");
       return response.data;
     },
-    enabled: isAuthenticated,
+    enabled: isStudent,
   });
 
   const logoutMutation = useMutation({

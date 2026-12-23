@@ -51,10 +51,11 @@ export function TopicsView() {
     values: editing
       ? {
           name: editing.name,
+          description: editing.description ?? "",
           isPublish: editing.isPublish,
           categoriesText: editing.categories.join(", "),
         }
-      : { name: "", isPublish: true, categoriesText: "" },
+      : { name: "", description: "", isPublish: true, categoriesText: "" },
   });
 
   const onSave = (values: TopicFormValues) => {
@@ -67,6 +68,7 @@ export function TopicsView() {
         id: editing?.id,
         payload: {
           name: values.name,
+          description: values.description,
           isPublish: values.isPublish,
           categories,
         },
@@ -196,7 +198,7 @@ export function TopicsView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -210,6 +212,11 @@ export function TopicsView() {
         <form onSubmit={form.handleSubmit(onSave)} noValidate>
           <FieldGroup className="gap-4">
             <FormInput control={form.control} name="name" label="Topic name" />
+            <FormInput
+              control={form.control}
+              name="description"
+              label="Description (optional)"
+            />
             <FormInput
               control={form.control}
               name="categoriesText"

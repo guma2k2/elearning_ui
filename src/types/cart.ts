@@ -1,5 +1,5 @@
 import type { CourseListItem } from "@/types/course";
-import type { Review } from "@/types/review";
+import type { OwnReview } from "@/types/review";
 
 export interface CartItem {
   id: number;
@@ -19,5 +19,5 @@ export interface LearningCourseItem {
   id: number;
   course: CourseListItem;
   percentFinished: number;
-  review?: Review | null;
+  review: OwnReview | null;
 }

@@ -7,13 +7,8 @@ import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage } from "@/types/api";
 import type { CartItem, Coupon } from "@/types/cart";
 import type { Course } from "@/types/course";
-import type { Order, OrderPost, OrderStatusPost } from "@/types/order";
-import type {
-  PaymentCallbackPost,
-  PaymentRequest,
-  VNPayResponse,
-} from "@/types/payment";
-import { ORDER_STATUS } from "@/utils/constants";
+import type { Order, OrderPost } from "@/types/order";
+import type { PaymentRequest, VNPayResponse } from "@/types/payment";
 
 export function useCartsQuery() {
   return useQuery({
@@ -78,7 +73,6 @@ export function useCheckoutCourseQuery(courseId?: number) {
 
 export interface CreateOrderAndPayInput {
   orderPost: OrderPost;
-  amount: number;
   bankCode: string;
 }
 
@@ -86,26 +80,22 @@ export function useCreateOrderAndPayMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      orderPost,
-      amount,
-      bankCode,
-    }: CreateOrderAndPayInput) => {
-      const orderResponse = await axiosClient.post<number>("/orders", orderPost);
-      const orderId = orderResponse.data;
+    mutationFn: async ({ orderPost, bankCode }: CreateOrderAndPayInput) => {
+      const { data: orderId } = await axiosClient.post<number>(
+        "/orders",
+        orderPost
+      );
+      void queryClient.invalidateQueries({ queryKey: commerceKeys.orders() });
 
       const paymentRequest: PaymentRequest = {
-        amount,
-        bankCode,
         orderId,
+        ...(bankCode && { bankCode }),
       };
-      const paymentResponse = await axiosClient.post<VNPayResponse>(
+      const response = await axiosClient.post<VNPayResponse>(
         "/payments/vn-pay",
         paymentRequest
       );
-
-      void queryClient.invalidateQueries({ queryKey: commerceKeys.carts() });
-      return paymentResponse.data.paymentUrl;
+      return response.data.paymentUrl;
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to initiate payment."));
@@ -113,49 +103,17 @@ export function useCreateOrderAndPayMutation() {
   });
 }
 
-export interface ProcessVnPayCallbackInput {
-  payment: PaymentCallbackPost;
-  responseCode: string;
-}
-
-export function useProcessVnPayCallbackMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      payment,
-      responseCode,
-    }: ProcessVnPayCallbackInput) => {
-      const numericOrderId = Number(payment.orderId);
-      if (responseCode === "00") {
-        try {
-          await axiosClient.post("/payments/vn-pay-success", payment);
-          await axiosClient.put(
-            `/orders/${numericOrderId}/status/${ORDER_STATUS.SUCCESS}`
-          );
-          void queryClient.invalidateQueries({
-            queryKey: commerceKeys.myLearning(),
-          });
-          void queryClient.invalidateQueries({ queryKey: commerceKeys.carts() });
-          void queryClient.invalidateQueries({
-            queryKey: commerceKeys.orders(),
-          });
-          return { success: true };
-        } catch (error) {
-          await axiosClient
-            .put(`/orders/${numericOrderId}/status/${ORDER_STATUS.CANCEL}`)
-            .catch(() => undefined);
-          throw error;
-        }
-      }
-
-      const body: OrderStatusPost = {
-        status: ORDER_STATUS.FAILURE,
-        reason: "Transaction unsuccessful",
-      };
-      await axiosClient.put(`/admin/orders/${payment.orderId}/status`, body);
-      return { success: false };
+export function useVnPayCallbackQuery(queryString: string) {
+  return useQuery({
+    queryKey: commerceKeys.vnPayCallback(queryString),
+    queryFn: async () => {
+      const response = await axiosClient.get<VNPayResponse>(
+        `/payments/vn-pay-callback?${queryString}`
+      );
+      return response.data;
     },
+    retry: false,
+    staleTime: Infinity,
   });
 }
 

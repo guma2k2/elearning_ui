@@ -18,8 +18,10 @@ import {
   instructorReplySchema,
   type InstructorReplyFormValues,
 } from "@/features/admin/schemas/adminSchemas";
-import { ADMIN_ROUTES } from "@/utils/constants";
+import { useAuthStore } from "@/store/authStore";
+import { ADMIN_ROUTES, ROLES } from "@/utils/constants";
 import { formatDate } from "@/utils/format";
+import { isSameUser } from "@/utils/user";
 
 function InstructorReplyForm({
   courseId,
@@ -68,6 +70,8 @@ function InstructorReplyForm({
 }
 
 export function CourseQuestionsView({ courseId }: { courseId: number }) {
+  const user = useAuthStore((state) => state.user);
+  const isAdmin = user?.role === ROLES.ADMIN;
   const questionsQuery = useAdminCourseQuestionsQuery(courseId);
   const deleteAnswerMutation = useDeleteInstructorAnswerMutation(courseId);
 
@@ -121,7 +125,7 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
                 <div className="space-y-2 border-t pt-3">
                   {question.answers.map((answer) => (
                     <div
-                      key={answer.id}
+                      key={`${answer.user.role}-${answer.id}`}
                       className="flex items-start justify-between gap-3 rounded-lg bg-muted/40 p-3 text-sm"
                     >
                       <div className="space-y-0.5">
@@ -133,16 +137,18 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
                         </p>
                         <p className="whitespace-pre-line">{answer.content}</p>
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-destructive"
-                        onClick={() => deleteAnswerMutation.mutate(answer.id)}
-                        aria-label="Delete reply"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                      {(isAdmin || isSameUser(user, answer.user)) && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-destructive"
+                          onClick={() => deleteAnswerMutation.mutate(answer)}
+                          aria-label="Delete reply"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </div>
                   ))}
                   <InstructorReplyForm

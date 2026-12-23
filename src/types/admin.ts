@@ -1,13 +1,5 @@
 import type { Answer } from "@/types/course";
 
-export interface PageResponse<T> {
-  pageNum: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  content: T[];
-}
-
 export interface DashboardStats {
   totalOrders: number;
   totalReviews: number;
@@ -21,7 +13,6 @@ export interface TimeStatistic {
 }
 
 export interface CourseStatistic {
-  stt?: number;
   course: string;
   quantity: number;
   price: number;
@@ -29,7 +20,7 @@ export interface CourseStatistic {
 
 export interface AdminUser {
   id: number;
-  photoURL: string;
+  photoUrl: string;
   email: string;
   firstName: string;
   lastName: string;
@@ -40,7 +31,6 @@ export interface AdminUser {
 }
 
 export interface AdminUserPost {
-  id?: number;
   email: string;
   firstName: string;
   lastName: string;
@@ -49,6 +39,9 @@ export interface AdminUserPost {
   active: boolean;
   photo: string;
   password: string;
+  day: number;
+  month: number;
+  year: number;
 }
 
 export interface AdminStudent {
@@ -58,21 +51,21 @@ export interface AdminStudent {
   lastName: string;
   photo: string;
   active: boolean;
-  gender?: string;
-  dateOfBirth?: string;
+  gender: string;
+  dateOfBirth: string;
 }
 
 export interface CategoryPost {
-  id?: number;
   name: string;
   description?: string;
   isPublish: boolean;
-  parentId?: number | null;
+  parentId?: number;
 }
 
 export interface Topic {
   id: number;
   name: string;
+  description?: string;
   isPublish: boolean;
   categories: string[];
   createdAt: string;
@@ -80,8 +73,8 @@ export interface Topic {
 }
 
 export interface TopicPost {
-  id?: number;
   name: string;
+  description: string;
   isPublish: boolean;
   categories: string[];
 }
@@ -104,7 +97,6 @@ export interface PromotionPost {
 export interface CourseAssignPromotion {
   id: number;
   title: string;
-  assigned: boolean;
 }
 
 export interface CouponPost {
@@ -147,19 +139,33 @@ export interface QuestionPost {
   answers: Answer[];
 }
 
-export interface CourseAdminPayload {
-  id?: number;
+export interface CourseUpdatePayload {
   title: string;
   headline?: string;
   description?: string;
-  level?: string;
+  level: string;
   categoryId: number;
   topicId: number;
   price: number;
   free: boolean;
-  isPublish?: boolean;
-  image?: string;
+  /** An empty string keeps the current image; leaving it out clears it. */
+  image: string;
   objectives?: string[];
   requirements?: string[];
   targetAudiences?: string[];
+}
+
+export interface CourseCreateInput {
+  title: string;
+  categoryId: number;
+  topicId: number;
+  level: string;
+  price: number;
+  free: boolean;
+}
+
+export interface OrderFilters {
+  date: string;
+  orderId: string;
+  status: string;
 }

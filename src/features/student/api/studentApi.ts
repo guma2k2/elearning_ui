@@ -2,13 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { authBffClient, axiosClient } from "@/services/axiosClient";
-import { useAuthStore } from "@/store/authStore";
+import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
+import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage } from "@/types/api";
 import type { AuthUser } from "@/types/auth";
 import type { LearningCourseItem } from "@/types/cart";
 import type { StudentProfileUpdatePayload } from "@/types/student";
 import { MY_LEARNING_QUERY_KEY } from "@/utils/constants";
+import { uploadMediaFile } from "@/utils/media";
 
 export function useMyLearningQuery() {
   return useQuery({
@@ -40,11 +41,7 @@ export function useSaveReviewMutation() {
       ratingStar,
     }: SaveReviewInput) => {
       if (reviewId !== undefined) {
-        await axiosClient.put(`/reviews/${reviewId}`, {
-          courseId,
-          content,
-          ratingStar,
-        });
+        await axiosClient.put(`/reviews/${reviewId}`, { content, ratingStar });
       } else {
         await axiosClient.post("/reviews", {
           courseId,
@@ -88,34 +85,16 @@ export interface UpdateProfileInput {
 }
 
 export function useUpdateProfileMutation() {
-  const setUser = useAuthStore((state) => state.setUser);
+  const applyProfileUpdate = useApplyProfileUpdate();
 
   return useMutation({
     mutationFn: async ({ payload, avatarFile }: UpdateProfileInput) => {
-      let photo = "";
-      if (avatarFile) {
-        const formData = new FormData();
-        formData.append("file", avatarFile);
-        formData.append("type", "image");
-        const uploadResponse = await axiosClient.post<{ url: string }>(
-          "/medias",
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        );
-        photo = uploadResponse.data.url;
-      }
-
+      const photo = avatarFile ? await uploadMediaFile(avatarFile, "IMAGE") : "";
       const response = await axiosClient.put<AuthUser>("/students/profile", {
         ...payload,
         photo,
       });
-      const updatedUser = response.data;
-      await authBffClient.put("/session", updatedUser);
-      return updatedUser;
-    },
-    onSuccess: (updatedUser) => {
-      setUser(updatedUser);
-      toast.success("Profile updated successfully.");
+      await applyProfileUpdate(response.data);
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to update profile."));

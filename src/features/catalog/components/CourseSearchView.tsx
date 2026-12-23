@@ -7,13 +7,12 @@ import { RotateCcw, Search } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StarRating } from "@/components/ui/StarRating";
+import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useCategoryByNameQuery,
   useCourseSearchQuery,
 } from "@/features/catalog/api/catalogApi";
 import {
-  COURSE_LEVELS,
   PRICE_FILTER_OPTIONS,
   RATING_FILTER_OPTIONS,
   ROUTES,
@@ -27,8 +26,8 @@ export interface SearchFilterState {
   categoryName?: string;
   topicId?: string;
   ratingStar?: string;
-  level: string[];
   free: string[];
+  pageNum: number;
 }
 
 interface CourseSearchViewProps {
@@ -45,12 +44,10 @@ function buildSearchQueryString(filters: SearchFilterState): string {
   }
   if (filters.topicId) params.set("topicId", filters.topicId);
   if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
-  for (const level of filters.level) {
-    params.append("level", level);
-  }
   for (const freeValue of filters.free) {
     params.append("free", freeValue);
   }
+  params.set("pageNum", String(filters.pageNum));
   return params.toString();
 }
 
@@ -61,12 +58,10 @@ function buildBrowserQueryString(filters: SearchFilterState): string {
   if (filters.categoryName) params.set("categoryName", filters.categoryName);
   if (filters.topicId) params.set("topicId", filters.topicId);
   if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
-  for (const level of filters.level) {
-    params.append("level", level);
-  }
   for (const freeValue of filters.free) {
     params.append("free", freeValue);
   }
+  if (filters.pageNum > 0) params.set("pageNum", String(filters.pageNum));
   return params.toString();
 }
 
@@ -81,18 +76,16 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
     router.push(qs ? `${ROUTES.COURSES_SEARCH}?${qs}` : ROUTES.COURSES_SEARCH);
   };
 
-  const toggleMultiValue = (
-    key: "level" | "free",
-    value: string
-  ) => {
-    const current = filters[key];
-    const nextValues = current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value];
-    navigateWithFilters({ ...filters, [key]: nextValues });
+  const toggleFree = (value: string) => {
+    const free = filters.free.includes(value)
+      ? filters.free.filter((item) => item !== value)
+      : [...filters.free, value];
+    navigateWithFilters({ ...filters, free, pageNum: 0 });
   };
 
-  const courses = coursesQuery.data ?? [];
+  const pageData = coursesQuery.data;
+  const courses = pageData?.content ?? [];
+  const totalCourses = pageData?.totalElements ?? 0;
   const childCategories = categoryQuery.data?.childrens ?? [];
 
   return (
@@ -108,7 +101,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
             <Skeleton className="mt-1 h-4 w-32" />
           ) : (
             <p className="text-sm text-muted-foreground">
-              {courses.length} course{courses.length === 1 ? "" : "s"} found
+              {totalCourses} course{totalCourses === 1 ? "" : "s"} found
             </p>
           )}
         </div>
@@ -119,8 +112,8 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
           size="sm"
           onClick={() =>
             navigateWithFilters({
-              level: [],
               free: [],
+              pageNum: 0,
             })
           }
         >
@@ -159,6 +152,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                           navigateWithFilters({
                             ...filters,
                             categoryName: cat.name,
+                            pageNum: 0,
                           })
                         }
                         className="accent-primary"
@@ -187,28 +181,9 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                       navigateWithFilters({
                         ...filters,
                         ratingStar: option.value,
+                        pageNum: 0,
                       })
                     }
-                    className="accent-primary"
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2.5 border-b pb-5">
-            <h2 className="text-sm font-semibold">Level</h2>
-            <div className="space-y-1.5">
-              {COURSE_LEVELS.map((option) => (
-                <label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-2 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={filters.level.includes(option.value)}
-                    onChange={() => toggleMultiValue("level", option.value)}
                     className="accent-primary"
                   />
                   <span>{option.label}</span>
@@ -228,7 +203,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                   <input
                     type="checkbox"
                     checked={filters.free.includes(option.value)}
-                    onChange={() => toggleMultiValue("free", option.value)}
+                    onChange={() => toggleFree(option.value)}
                     className="accent-primary"
                   />
                   <span>{option.label}</span>
@@ -271,10 +246,6 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
             <div className="divide-y rounded-xl border bg-card">
               {courses.map((course) => {
                 const imageSrc = course.image || "/images/banner-udemy.jpg";
-                const hasDiscount =
-                  !course.free &&
-                  course.discountedPrice > 0 &&
-                  course.discountedPrice < course.price;
                 return (
                   <Link
                     key={course.id}
@@ -304,10 +275,6 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                         {course.createdBy}
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
-                        <StarRating
-                          rating={course.averageRating}
-                          count={course.ratingCount}
-                        />
                         <span className="text-xs text-muted-foreground">
                           {course.totalLectures} lectures &bull;{" "}
                           {course.totalDurationCourse}
@@ -321,15 +288,6 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                     <div className="flex shrink-0 flex-row items-center gap-2 sm:flex-col sm:items-end sm:gap-0.5">
                       {course.free ? (
                         <Badge>Free</Badge>
-                      ) : hasDiscount ? (
-                        <>
-                          <span className="text-base font-bold">
-                            {formatCurrency(course.discountedPrice)}
-                          </span>
-                          <span className="text-xs text-muted-foreground line-through">
-                            {formatCurrency(course.price)}
-                          </span>
-                        </>
                       ) : (
                         <span className="text-base font-bold">
                           {formatCurrency(course.price)}
@@ -340,6 +298,17 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                 );
               })}
             </div>
+          )}
+
+          {pageData && (
+            <PaginationBar
+              pageNum={pageData.pageNumber}
+              totalPages={pageData.totalPages}
+              totalElements={pageData.totalElements}
+              onPageChange={(pageNum) =>
+                navigateWithFilters({ ...filters, pageNum })
+              }
+            />
           )}
         </section>
       </div>

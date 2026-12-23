@@ -5,13 +5,19 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOutboundAuthMutation } from "@/features/auth/api/authApi";
-import { ROUTES } from "@/utils/constants";
+import { ROUTES, type SocialProvider } from "@/utils/constants";
 
 interface OutboundAuthCallbackProps {
+  registrationId: SocialProvider;
   code?: string;
+  state?: string;
 }
 
-export function OutboundAuthCallback({ code }: OutboundAuthCallbackProps) {
+export function OutboundAuthCallback({
+  registrationId,
+  code,
+  state,
+}: OutboundAuthCallbackProps) {
   const router = useRouter();
   const outboundMutation = useOutboundAuthMutation();
   const triggeredRef = useRef(false);
@@ -20,13 +26,13 @@ export function OutboundAuthCallback({ code }: OutboundAuthCallbackProps) {
     if (triggeredRef.current) return;
     triggeredRef.current = true;
 
-    if (!code) {
+    if (!code || !state) {
       router.replace(ROUTES.LOGIN);
       return;
     }
 
-    outboundMutation.mutate(code);
-  }, [code, outboundMutation, router]);
+    outboundMutation.mutate({ code, state, registrationId });
+  }, [code, outboundMutation, registrationId, router, state]);
 
   return (
     <Card className="w-full max-w-md" aria-busy="true" aria-label="Completing sign in">

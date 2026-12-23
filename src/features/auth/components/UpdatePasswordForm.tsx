@@ -26,11 +26,11 @@ import { getApiErrorMessage } from "@/types/api";
 import { ROUTES } from "@/utils/constants";
 
 interface UpdatePasswordFormProps {
-  encryptedEmail: string;
+  resetToken: string;
 }
 
 export function UpdatePasswordForm({
-  encryptedEmail,
+  resetToken,
 }: UpdatePasswordFormProps) {
   const router = useRouter();
   const updateMutation = useUpdatePasswordMutation();
@@ -41,13 +41,14 @@ export function UpdatePasswordForm({
   });
 
   const onSubmit = (values: UpdatePasswordFormValues) => {
-    if (!encryptedEmail) {
+    if (!resetToken) {
       toast.error("Missing reset token. Please request a new reset email.");
       return;
     }
 
     updateMutation.mutate(
-      { email: encryptedEmail, password: values.password },
+      // The API expects the reset token in the "email" field.
+      { email: resetToken, password: values.password },
       {
         onSuccess: () => {
           toast.success("Password updated successfully.");

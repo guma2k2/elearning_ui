@@ -21,11 +21,12 @@ import {
   useUpdateAdminOrderStatusMutation,
 } from "@/features/admin/api/adminApi";
 import {
+  orderFilterSchema,
   statusReasonSchema,
-  statusSearchFilterSchema,
+  type OrderFilterValues,
   type StatusReasonFormValues,
-  type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
+import type { OrderFilters } from "@/types/admin";
 import type { Order } from "@/types/order";
 import { ADMIN_ORDER_STATUSES } from "@/utils/constants";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -35,31 +36,31 @@ const ORDER_STATUS_EDIT_OPTIONS = ADMIN_ORDER_STATUSES.filter(
   (item) => item.value !== "ALL"
 );
 
+const EMPTY_FILTERS: OrderFilters = { date: "", orderId: "", status: "ALL" };
+
 export function OrdersView() {
   const [pageNum, setPageNum] = useState(0);
-  const [keyword, setKeyword] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [filters, setFilters] = useState<OrderFilters>(EMPTY_FILTERS);
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
   const [statusOrder, setStatusOrder] = useState<Order | null>(null);
 
   const ordersQuery = useAdminOrdersQuery(
     pageNum,
     PAGE_SIZE,
-    keyword,
-    statusFilter
+    filters
   );
   const updateStatusMutation = useUpdateAdminOrderStatusMutation();
 
-  const filterForm = useForm<StatusSearchFilterValues>({
-    resolver: zodResolver(statusSearchFilterSchema),
-    defaultValues: { keyword: "", status: "ALL" },
+  const filterForm = useForm<OrderFilterValues>({
+    resolver: zodResolver(orderFilterSchema),
+    defaultValues: EMPTY_FILTERS,
   });
 
   const statusForm = useForm<StatusReasonFormValues>({
     resolver: zodResolver(statusReasonSchema),
     values: {
       status: statusOrder?.status ?? "SUCCESS",
-      reason: statusOrder?.reason ?? "",
+      reason: "",
     },
   });
 
@@ -81,17 +82,25 @@ export function OrdersView() {
       <form
         onSubmit={filterForm.handleSubmit((values) => {
           setPageNum(0);
-          setKeyword(values.keyword.trim());
-          setStatusFilter(values.status);
+          setFilters(values);
         })}
         className="flex flex-wrap items-start gap-2"
       >
-        <div className="w-full max-w-xs">
+        <div className="w-44">
           <FormInput
             control={filterForm.control}
-            name="keyword"
-            placeholder="Search orders..."
-            aria-label="Search orders"
+            name="date"
+            type="date"
+            aria-label="Order date"
+          />
+        </div>
+        <div className="w-36">
+          <FormInput
+            control={filterForm.control}
+            name="orderId"
+            inputMode="numeric"
+            placeholder="Order ID"
+            aria-label="Order ID"
           />
         </div>
         <div className="w-44">
@@ -183,7 +192,7 @@ export function OrdersView() {
 
       {pageData && (
         <PaginationBar
-          pageNum={pageData.pageNum}
+          pageNum={pageData.pageNumber}
           totalPages={pageData.totalPages}
           totalElements={pageData.totalElements}
           onPageChange={setPageNum}
@@ -204,7 +213,7 @@ export function OrdersView() {
                 <strong>Student:</strong> {detailOrder.student}
               </p>
               <p>
-                <strong>Coupon:</strong> {detailOrder.coupon || "None"}
+                <strong>Coupon:</strong> {detailOrder.coupon}
               </p>
               <div className="divide-y rounded-lg border">
                 {detailOrder.orderDetails.map((item) => (
@@ -238,6 +247,7 @@ export function OrdersView() {
               name="status"
               label="Status"
               options={ORDER_STATUS_EDIT_OPTIONS}
+              description="Setting an order to Success does not enroll the student."
             />
             <FormTextarea
               control={statusForm.control}

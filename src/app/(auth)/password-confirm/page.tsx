@@ -1,13 +1,13 @@
 import { UpdatePasswordForm } from "@/features/auth/components/UpdatePasswordForm";
 
 interface PasswordConfirmPageProps {
-  searchParams: Promise<{ email?: string | string[] }>;
+  searchParams: Promise<{ token?: string | string[] }>;
 }
 
 export default async function PasswordConfirmPage({
   searchParams,
 }: PasswordConfirmPageProps) {
-  const { email } = await searchParams;
-  const encryptedEmail = (Array.isArray(email) ? email[0] : email) ?? "";
-  return <UpdatePasswordForm encryptedEmail={encryptedEmail} />;
+  const { token } = await searchParams;
+  const resetToken = (Array.isArray(token) ? token[0] : token) ?? "";
+  return <UpdatePasswordForm resetToken={resetToken} />;
 }

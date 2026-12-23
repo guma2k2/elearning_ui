@@ -11,7 +11,6 @@ import {
   Loader2,
   PlayCircle,
   Star,
-  Users,
 } from "lucide-react";
 import { FormBase, FormTextarea } from "@/components/Form";
 import { CardGridSkeleton } from "@/components/skeletons/CardGridSkeleton";
@@ -40,7 +39,6 @@ import {
 import type { LearningCourseItem } from "@/types/cart";
 import {
   ROUTES,
-  classroomCourseRoute,
   courseLearningRoute,
 } from "@/utils/constants";
 import { cn } from "@/utils/cn";
@@ -282,17 +280,11 @@ export function MyLearningView() {
                     </div>
                   </div>
 
-                  <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
-                    <Button size="sm" asChild>
+                  <div className="mt-auto pt-2">
+                    <Button size="sm" className="w-full" asChild>
                       <Link href={courseLearningRoute(item.course.slug)}>
                         <PlayCircle className="h-3.5 w-3.5" />
                         Learn
-                      </Link>
-                    </Button>
-                    <Button size="sm" variant="outline" asChild>
-                      <Link href={classroomCourseRoute(item.course.id)}>
-                        <Users className="h-3.5 w-3.5" />
-                        Class
                       </Link>
                     </Button>
                   </div>
