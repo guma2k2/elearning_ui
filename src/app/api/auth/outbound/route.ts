@@ -7,6 +7,7 @@ import {
   toClientResponse,
   toSnakeCase,
 } from "@/lib/backendResponse";
+import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
 import { API_ERROR_CODES } from "@/types/api";
 import type { LoginResponse } from "@/types/auth";
@@ -36,7 +37,10 @@ export async function POST(request: NextRequest) {
   const state = cookieStore.get(OAUTH_STATE_COOKIE)?.value;
   cookieStore.delete(OAUTH_STATE_COOKIE);
 
-  const headers = new Headers({ "Content-Type": "application/json" });
+  const headers = new Headers({
+    ...getClientHeaders(request),
+    "Content-Type": "application/json",
+  });
   if (state) {
     headers.set("Cookie", `${OAUTH_STATE_COOKIE}=${state}`);
   }
