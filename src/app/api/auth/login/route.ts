@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { setAuthCookies } from "@/lib/authCookies";
 import { readBackendResponse, toClientResponse } from "@/lib/backendResponse";
+import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
 import { API_ERROR_CODES } from "@/types/api";
 import type { LoginResponse } from "@/types/auth";
@@ -28,7 +29,10 @@ export async function POST(request: NextRequest) {
   const { BACKEND_URL } = getServerEnv();
   const upstream = await fetch(`${BACKEND_URL}/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      ...getClientHeaders(request),
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(parsed.data),
     cache: "no-store",
   });

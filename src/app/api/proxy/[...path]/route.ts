@@ -6,6 +6,7 @@ import {
   toClientResponse,
   toSnakeCase,
 } from "@/lib/backendResponse";
+import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
 
 const PROXY_PREFIX = "/api/proxy";
@@ -29,7 +30,7 @@ async function forwardRequest(request: NextRequest): Promise<Response> {
   const { pathname, search } = request.nextUrl;
   const targetUrl = `${BACKEND_URL}${pathname.slice(PROXY_PREFIX.length)}${search}`;
 
-  const headers = new Headers();
+  const headers = new Headers(getClientHeaders(request));
   const contentType = request.headers.get("content-type");
   if (contentType) {
     headers.set("content-type", contentType);
