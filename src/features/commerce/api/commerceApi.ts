@@ -81,7 +81,7 @@ export function useCreateOrderAndPayMutation() {
 
   return useMutation({
     mutationFn: async ({ orderPost, bankCode }: CreateOrderAndPayInput) => {
-      const { data: orderId } = await axiosClient.post<number>(
+      const { data: orderId } = await axiosClient.post<string>(
         "/orders",
         orderPost
       );

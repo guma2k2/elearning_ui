@@ -60,7 +60,7 @@ export interface CourseListItem {
   image?: string;
   free: boolean;
   price: number;
-  totalDurationCourse: string;
+  totalDurationCourse: number | null;
   totalLectures: number;
   createdBy: string;
 }
@@ -92,7 +92,7 @@ export interface Course {
   status: string;
   price: number;
   totalLectureCourse: number;
-  totalDurationCourse: string;
+  totalDurationCourse: number | null;
   createdBy: string;
   sections: Section[];
   user: CourseInstructor | null;

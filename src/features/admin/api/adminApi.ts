@@ -8,6 +8,7 @@ import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type {
   AdminStudent,
+  AdminCoupon,
   AdminUser,
   AdminUserPost,
   CategoryPost,
@@ -94,8 +95,8 @@ export function useCourseStatisticsQuery(year: number) {
         "/statistic/course",
         {
           params: {
-            from: `${year}-01-01 00:00:00`,
-            to: `${year}-12-31 23:59:59`,
+            from: `${year}-01-01T00:00:00`,
+            to: `${year}-12-31T23:59:59`,
           },
         }
       );
@@ -618,7 +619,7 @@ export function useAdminCouponsQuery(pageNum: number, pageSize: number) {
   return useQuery({
     queryKey: adminKeys.coupons(pageNum, pageSize),
     queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Coupon>>(
+      const res = await axiosClient.get<PageResponse<AdminCoupon>>(
         "/admin/coupons/paging",
         { params: { pageNum, pageSize } }
       );
@@ -797,7 +798,7 @@ export function useUpdateAdminReviewStatusMutation() {
       status,
       reason,
     }: {
-      id: number;
+      id: string;
       status: string;
       reason: string;
     }) => axiosClient.put(`/admin/reviews/${id}/status`, { status, reason }),

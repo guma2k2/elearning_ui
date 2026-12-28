@@ -51,7 +51,11 @@ import {
   courseLearningRoute,
 } from "@/utils/constants";
 import { cn } from "@/utils/cn";
-import { formatCurrency, formatDate } from "@/utils/format";
+import {
+  formatCurrency,
+  formatDate,
+  formatTotalDuration,
+} from "@/utils/format";
 
 interface CourseDetailViewProps {
   courseId: number;
@@ -293,7 +297,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                 <p className="text-sm text-muted-foreground">
                   {course.sections.length} sections &bull;{" "}
                   {course.totalLectureCourse} lectures &bull;{" "}
-                  {course.totalDurationCourse} total length
+                  {formatTotalDuration(course.totalDurationCourse)} total length
                 </p>
               </div>
 
@@ -614,7 +618,10 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                 </p>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  <span>{course.totalDurationCourse} on-demand video</span>
+                  <span>
+                    {formatTotalDuration(course.totalDurationCourse)} on-demand
+                    video
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Video className="h-4 w-4" />

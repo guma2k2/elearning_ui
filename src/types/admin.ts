@@ -1,3 +1,4 @@
+import type { Coupon } from "@/types/cart";
 import type { Answer } from "@/types/course";
 
 export interface DashboardStats {
@@ -99,6 +100,7 @@ export interface CourseAssignPromotion {
   title: string;
 }
 
+  timezone: string;
 export interface CouponPost {
   code: string;
   discountPercent: number;
@@ -106,11 +108,18 @@ export interface CouponPost {
   endTime: string;
 }
 
+export interface AdminCoupon extends Coupon {
+  maxUses: number | null;
+}
+
 export interface SectionPost {
   id?: number;
   title: string;
   number: number;
   objective: string;
+  timezone: string;
+  /** Leaving it out removes the limit. */
+  maxUses: number | null;
   courseId: number;
 }
 

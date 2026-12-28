@@ -212,7 +212,10 @@ export type PromotionFormValues = z.infer<typeof promotionSchema>;
 export const orderFilterSchema = z
   .object({
     date: z.string(),
-    orderId: z.string().trim().regex(/^\d*$/, "Order ID must be a number."),
+    orderId: z
+      .string()
+      .trim()
+      .pipe(z.union([z.literal(""), z.uuid("Enter the full order ID.")])),
     status: z.string(),
   })
   .refine(

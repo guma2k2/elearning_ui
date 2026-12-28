@@ -26,7 +26,11 @@ import {
 } from "@/features/admin/schemas/adminSchemas";
 import type { Promotion } from "@/types/admin";
 import { adminPromotionAssignRoute } from "@/utils/constants";
-import { toApiTimestamp, toDateTimeLocal } from "@/utils/format";
+import {
+  formatDateTime,
+  getBrowserTimeZone,
+  toDateTimeLocal,
+} from "@/utils/format";
 
 const PAGE_SIZE = 10;
 
@@ -56,8 +60,7 @@ export function PromotionsView() {
         id: editing?.id,
         payload: {
           ...values,
-          startTime: toApiTimestamp(values.startTime),
-          endTime: toApiTimestamp(values.endTime),
+          timezone: getBrowserTimeZone(),
         },
       },
       {
@@ -122,10 +125,10 @@ export function PromotionsView() {
                     <td className="px-4 py-3 font-medium">{promo.name}</td>
                     <td className="px-4 py-3">{promo.discountPercent}%</td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {promo.startTime}
+                      {formatDateTime(promo.startTime)}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {promo.endTime}
+                      {formatDateTime(promo.endTime)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1">
