@@ -1,23 +1,51 @@
-"use client";
-
-import { useState } from "react";
-import { CheckCircle2, HelpCircle, RotateCcw, XCircle } from "lucide-react";
+import { useRef, useState } from "react";
+import { HelpCircle, Loader2, RotateCcw } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
-import type { QuizItem } from "@/types/course";
+import {
+  isQuizChangedError,
+  useSubmitQuizMutation,
+} from "@/features/learning/api/learningApi";
+import { QuizResult } from "@/features/learning/components/QuizResult";
+import type { LearnQuestion, LearnQuiz } from "@/types/learning";
 import { cn } from "@/utils/cn";
 
 interface QuizPlayerProps {
-  quiz: QuizItem;
-  onComplete: () => void;
-  isSaving: boolean;
+  slug: string;
+  quiz: LearnQuiz;
 }
 
-export function QuizPlayer({ quiz, onComplete, isSaving }: QuizPlayerProps) {
-  const questions = quiz.questions ?? [];
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedAnswerId, setSelectedAnswerId] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
+  const { questions } = quiz;
+  const submitMutation = useSubmitQuizMutation(slug, quiz.id);
+  // Two fast clicks arrive before the button is disabled.
+  const isSubmittingRef = useRef(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [chosenIds, setChosenIds] = useState<Record<number, number[]>>({});
+
+  // The quiz can be loaded again with fewer answers or questions.
+  const getChosenIds = ({ id, answers }: LearnQuestion) =>
+    (chosenIds[id] ?? []).filter((answerId) =>
+      answers.some((answer) => answer.id === answerId)
+    );
+
+  const handleRestart = () => {
+    submitMutation.reset();
+    setQuestionIndex(0);
+    setChosenIds({});
+  };
+
+  if (submitMutation.data) {
+    return (
+      <QuizResult
+        quiz={quiz}
+        result={submitMutation.data}
+        getChosenIds={getChosenIds}
+        onRetry={handleRestart}
+      />
+    );
+  }
 
   if (questions.length === 0) {
     return (
@@ -26,32 +54,51 @@ export function QuizPlayer({ quiz, onComplete, isSaving }: QuizPlayerProps) {
           <HelpCircle className="h-10 w-10 text-muted-foreground" />
           <h2 className="text-xl font-semibold">{quiz.title}</h2>
           <p className="text-sm text-muted-foreground">
-            {quiz.description || "This quiz has no questions yet."}
+            This quiz has no questions yet.
           </p>
-          <Button onClick={onComplete} disabled={isSaving || quiz.finished}>
-            {quiz.finished ? "Completed" : "Mark quiz complete"}
-          </Button>
         </CardContent>
       </Card>
     );
   }
 
+  const currentIndex = Math.min(questionIndex, questions.length - 1);
   const question = questions[currentIndex];
-  const selectedAnswer = question.answers.find(
-    (answer) => answer.id === selectedAnswerId
-  );
+  const currentIds = getChosenIds(question);
+  const isMultiple = question.type === "MULTIPLE_CHOICE";
   const isLastQuestion = currentIndex === questions.length - 1;
+  const isComplete = questions.every((item) => getChosenIds(item).length > 0);
 
-  const handleNext = () => {
-    setSelectedAnswerId(null);
-    setSubmitted(false);
-    setCurrentIndex((prev) => prev + 1);
+  const handleChoose = (answerId: number) => {
+    const others = currentIds.filter((id) => id !== answerId);
+    const next = !isMultiple
+      ? [answerId]
+      : others.length < currentIds.length
+        ? others
+        : [...others, answerId];
+    setChosenIds((prev) => ({ ...prev, [question.id]: next }));
   };
 
-  const handleRetry = () => {
-    setSelectedAnswerId(null);
-    setSubmitted(false);
-    setCurrentIndex(0);
+  const handleSubmit = () => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    submitMutation.mutate(
+      {
+        answers: questions.map((item) => ({
+          questionId: item.id,
+          answerIds: getChosenIds(item),
+        })),
+      },
+      {
+        onError: (error) => {
+          if (isQuizChangedError(error)) {
+            setQuestionIndex(0);
+          }
+        },
+        onSettled: () => {
+          isSubmittingRef.current = false;
+        },
+      }
+    );
   };
 
   return (
@@ -64,75 +111,93 @@ export function QuizPlayer({ quiz, onComplete, isSaving }: QuizPlayerProps) {
             </p>
             <h2 className="mt-1 text-xl font-bold">{quiz.title}</h2>
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={handleRetry}>
-            <RotateCcw className="h-3.5 w-3.5" />
-            Restart
-          </Button>
-        </div>
-
-        <p className="text-base font-medium">{question.title}</p>
-
-        <div className="space-y-2.5">
-          {question.answers.map((answer, idx) => {
-            const answerId = answer.id ?? idx;
-            const isSelected = selectedAnswerId === answerId;
-            const showCorrect = submitted && answer.correct;
-            const showWrong = submitted && isSelected && !answer.correct;
-
-            return (
-              <button
-                key={answerId}
-                type="button"
-                disabled={submitted}
-                onClick={() => setSelectedAnswerId(answerId)}
-                className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors",
-                  isSelected && !submitted && "border-primary bg-accent",
-                  showCorrect &&
-                    "border-emerald-500 bg-emerald-50 text-emerald-900",
-                  showWrong &&
-                    "border-destructive bg-destructive/10 text-destructive",
-                  !isSelected && !submitted && "hover:bg-muted/50"
-                )}
-              >
-                <span>{answer.answerText}</span>
-                {showCorrect && (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                )}
-                {showWrong && (
-                  <XCircle className="h-4 w-4 shrink-0 text-destructive" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {submitted && selectedAnswer?.reason && (
-          <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-            <strong className="text-foreground">Explanation:</strong>{" "}
-            {selectedAnswer.reason}
+          <div className="flex items-center gap-2">
+            {typeof quiz.bestScore === "number" && (
+              <Badge variant="secondary">Best score {quiz.bestScore}%</Badge>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleRestart}
+              disabled={submitMutation.isPending}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Restart
+            </Button>
           </div>
+        </div>
+
+        {quiz.description && (
+          <p className="whitespace-pre-line text-sm text-muted-foreground">
+            {quiz.description}
+          </p>
         )}
 
+        <fieldset
+          key={question.id}
+          className="space-y-2.5"
+          disabled={submitMutation.isPending}
+        >
+          <legend className="mb-3 text-base font-medium">
+            {question.title}
+            {isMultiple && (
+              <span className="block text-sm font-normal text-muted-foreground">
+                Choose all correct answers.
+              </span>
+            )}
+          </legend>
+          {question.answers.map((answer) => {
+            const isChosen = currentIds.includes(answer.id);
+            return (
+              <label
+                key={answer.id}
+                className={cn(
+                  "flex w-full cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
+                  isChosen ? "border-primary bg-accent" : "hover:bg-muted/50"
+                )}
+              >
+                <input
+                  type={isMultiple ? "checkbox" : "radio"}
+                  name={`question-${question.id}`}
+                  checked={isChosen}
+                  onChange={() => handleChoose(answer.id)}
+                  className="h-4 w-4 shrink-0 accent-primary"
+                />
+                {answer.answerText}
+              </label>
+            );
+          })}
+        </fieldset>
+
         <div className="flex flex-wrap justify-end gap-2 pt-2">
-          {!submitted ? (
+          {currentIndex > 0 && (
             <Button
               type="button"
-              onClick={() => setSubmitted(true)}
-              disabled={selectedAnswerId === null}
+              variant="outline"
+              onClick={() => setQuestionIndex(currentIndex - 1)}
+              disabled={submitMutation.isPending}
             >
-              Check answer
+              Previous
             </Button>
-          ) : isLastQuestion ? (
+          )}
+          {isLastQuestion ? (
             <Button
               type="button"
-              onClick={onComplete}
-              disabled={isSaving || quiz.finished}
+              onClick={handleSubmit}
+              disabled={!isComplete || submitMutation.isPending}
             >
-              {quiz.finished ? "Quiz completed" : "Finish quiz"}
+              {submitMutation.isPending && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              Submit quiz
             </Button>
           ) : (
-            <Button type="button" onClick={handleNext}>
+            <Button
+              type="button"
+              onClick={() => setQuestionIndex(currentIndex + 1)}
+              disabled={currentIds.length === 0}
+            >
               Next question
             </Button>
           )}

@@ -6,7 +6,8 @@ export const reviewSchema = z.object({
   content: z
     .string()
     .trim()
-    .max(255, "Your review cannot exceed 255 characters."),
+    .min(1, "Please write a review.")
+    .max(2000, "Your review cannot exceed 2,000 characters."),
 });
 
 export type ReviewFormValues = z.infer<typeof reviewSchema>;
