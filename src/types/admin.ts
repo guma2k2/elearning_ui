@@ -1,5 +1,6 @@
 import type { Coupon } from "@/types/cart";
 import type { Answer } from "@/types/course";
+import type { Order } from "@/types/order";
 
 export interface DashboardStats {
   totalOrders: number;
@@ -99,10 +100,12 @@ export interface PromotionPost {
 export interface CourseAssignPromotion {
   id: number;
   title: string;
+  assigned: boolean;
 }
 
 export interface AdminCoupon extends Coupon {
   maxUses: number | null;
+  usedCount: number;
 }
 
 export interface CouponPost {
@@ -173,8 +176,14 @@ export interface CourseCreateInput {
   free: boolean;
 }
 
+export interface AdminOrder extends Order {
+  reasonFailed: string | null;
+}
+
 export interface OrderFilters {
-  date: string;
+  /** Both are dates in the time zone of the browser. */
+  from: string;
+  to: string;
   orderId: string;
   status: string;
 }

@@ -84,6 +84,12 @@ export const COURSE_STATUSES = [
   { value: "UNPUBLISHED", label: "Unpublished" },
 ] as const;
 
+export const REVIEW_STATUS = {
+  PUBLISHED: "PUBLISHED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  UNPUBLISHED: "UNPUBLISHED",
+} as const;
+
 export const REVIEW_STATUSES = [
   { value: "ALL", label: "All Statuses" },
   { value: "PUBLISHED", label: "Published" },

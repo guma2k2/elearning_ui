@@ -85,7 +85,10 @@ export const categorySchema = z.object({
     .trim()
     .min(1, "Category name is required.")
     .max(40, "Category name cannot exceed 40 characters."),
-  description: z.string().trim(),
+  description: z
+    .string()
+    .trim()
+    .max(255, "Description cannot exceed 255 characters."),
   parentId: z.string(),
   isPublish: z.boolean(),
 });
@@ -180,56 +183,102 @@ export const questionSchema = z.object({
 
 export type QuestionFormValues = z.infer<typeof questionSchema>;
 
+// Compared as times, because the browser leaves out seconds that are 0.
+function endsAfterStart(range: { startTime: string; endTime: string }) {
+  return new Date(range.endTime) > new Date(range.startTime);
+}
+
+const END_TIME_ISSUE = {
+  message: "End time must be later than the start time.",
+  path: ["endTime"],
+};
+
 export const couponSchema = z
   .object({
-    code: z.string().trim().min(1, "Coupon code is required."),
+    code: z
+      .string()
+      .trim()
+      .regex(
+        /^[A-Za-z0-9_-]{1,50}$/,
+        "Use 1 to 50 letters without accents, digits, - or _."
+      ),
+    maxUses: z
+      .string()
+      .trim()
+      .regex(
+        /^([1-9]\d{0,8})?$/,
+        "Enter a whole number above 0, or leave it empty."
+      ),
     discountPercent: z
       .number()
+      .int("Discount must be a whole number.")
       .min(1, "Discount must be at least 1%.")
       .max(100, "Discount cannot exceed 100%."),
     startTime: z.string().min(1, "Start time is required."),
     endTime: z.string().min(1, "End time is required."),
   })
-  .refine(({ startTime, endTime }) => startTime <= endTime, {
-    message: "End time cannot be before start time.",
-    path: ["endTime"],
-  });
+  .refine(endsAfterStart, END_TIME_ISSUE);
 
 export type CouponFormValues = z.infer<typeof couponSchema>;
 
 export const promotionSchema = z
   .object({
-    name: z.string().trim().min(1, "Promotion name is required."),
+    name: z
+      .string()
+      .trim()
+      .min(1, "Promotion name is required.")
+      .max(255, "Promotion name cannot exceed 255 characters."),
     discountPercent: z
       .number()
+      .int("Discount must be a whole number.")
       .min(1, "Discount must be at least 1%.")
       .max(100, "Discount cannot exceed 100%."),
     startTime: z.string().min(1, "Start time is required."),
     endTime: z.string().min(1, "End time is required."),
   })
-  .refine(({ startTime, endTime }) => startTime <= endTime, {
-    message: "End time cannot be before start time.",
-    path: ["endTime"],
-  });
+  .refine(endsAfterStart, END_TIME_ISSUE);
 
 export type PromotionFormValues = z.infer<typeof promotionSchema>;
 
 export const orderFilterSchema = z
   .object({
-    date: z.string(),
+    from: z.string(),
+    to: z.string(),
     orderId: z
       .string()
       .trim()
       .pipe(z.union([z.literal(""), z.uuid("Enter the full order ID.")])),
     status: z.string(),
   })
-  .refine(
-    ({ date, orderId, status }) =>
-      date !== "" || (orderId === "" && status === "ALL"),
-    { message: "Choose a date to use the other filters.", path: ["date"] }
-  );
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    message: "This date is before the first one.",
+    path: ["to"],
+  });
 
 export type OrderFilterValues = z.infer<typeof orderFilterSchema>;
+
+const requiredReasonSchema = z
+  .string()
+  .trim()
+  .min(1, "Please give a reason.")
+  .max(255, "The reason cannot exceed 255 characters.");
+
+export const reasonSchema = z.object({ reason: requiredReasonSchema });
+
+export type ReasonFormValues = z.infer<typeof reasonSchema>;
+
+export const reviewStatusSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("UNPUBLISHED"),
+    reason: requiredReasonSchema,
+  }),
+  z.object({
+    status: z.enum(["PUBLISHED", "UNDER_REVIEW"]),
+    reason: z.string(),
+  }),
+]);
+
+export type ReviewStatusFormValues = z.infer<typeof reviewStatusSchema>;
 
 export const statusReasonSchema = z.object({
   status: z.string().min(1, "Status is required."),
@@ -239,7 +288,11 @@ export const statusReasonSchema = z.object({
 export type StatusReasonFormValues = z.infer<typeof statusReasonSchema>;
 
 export const instructorReplySchema = z.object({
-  content: z.string().trim().min(1, "Reply cannot be empty."),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Reply cannot be empty.")
+    .max(5_000, "Reply cannot exceed 5,000 characters."),
 });
 
 export type InstructorReplyFormValues = z.infer<typeof instructorReplySchema>;

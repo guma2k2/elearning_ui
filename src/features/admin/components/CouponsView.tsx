@@ -47,11 +47,18 @@ export function CouponsView() {
     values: editing
       ? {
           code: editing.code,
+          maxUses: String(editing.maxUses ?? ""),
           discountPercent: editing.discountPercent,
           startTime: toDateTimeLocal(editing.startTime),
           endTime: toDateTimeLocal(editing.endTime),
         }
-      : { code: "", discountPercent: 10, startTime: "", endTime: "" },
+      : {
+          code: "",
+          maxUses: "",
+          discountPercent: 10,
+          startTime: "",
+          endTime: "",
+        },
   });
 
   const onSave = (values: CouponFormValues) => {
@@ -61,7 +68,7 @@ export function CouponsView() {
         payload: {
           ...values,
           timezone: getBrowserTimeZone(),
-          maxUses: editing?.maxUses ?? null,
+          maxUses: values.maxUses ? Number(values.maxUses) : null,
         },
       },
       {
@@ -95,7 +102,7 @@ export function CouponsView() {
       </div>
 
       {couponsQuery.isLoading ? (
-        <TableSkeleton columns={6} rows={6} />
+        <TableSkeleton columns={7} rows={6} />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-left text-sm">
@@ -104,6 +111,7 @@ export function CouponsView() {
                 <th className="px-4 py-3">ID</th>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Discount</th>
+                <th className="px-4 py-3">Used</th>
                 <th className="px-4 py-3">Start</th>
                 <th className="px-4 py-3">End</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -113,7 +121,7 @@ export function CouponsView() {
               {coupons.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="px-4 py-8 text-center text-muted-foreground"
                   >
                     No coupons found.
@@ -127,6 +135,9 @@ export function CouponsView() {
                       {coupon.code}
                     </td>
                     <td className="px-4 py-3">{coupon.discountPercent}%</td>
+                    <td className="px-4 py-3">
+                      {coupon.usedCount} / {coupon.maxUses ?? "no limit"}
+                    </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {formatDateTime(coupon.startTime)}
                     </td>
@@ -189,6 +200,13 @@ export function CouponsView() {
               name="discountPercent"
               label="Discount (%)"
               type="number"
+            />
+            <FormInput
+              control={form.control}
+              name="maxUses"
+              label="Usage limit"
+              description="Leave it empty for no limit."
+              inputMode="numeric"
             />
             <FormInput
               control={form.control}

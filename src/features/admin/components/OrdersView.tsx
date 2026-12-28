@@ -3,74 +3,65 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, Search, ShieldCheck } from "lucide-react";
-import { FormInput, FormSelect, FormTextarea } from "@/components/Form";
+import { Ban, Eye, Search } from "lucide-react";
+import { FormInput, FormSelect } from "@/components/Form";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { FieldGroup } from "@/components/ui/Field";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminOrdersQuery,
-  useUpdateAdminOrderStatusMutation,
+  useCancelOrderMutation,
 } from "@/features/admin/api/adminApi";
+import { ReasonDialog } from "@/features/admin/components/ReasonDialog";
 import {
   orderFilterSchema,
-  statusReasonSchema,
   type OrderFilterValues,
-  type StatusReasonFormValues,
 } from "@/features/admin/schemas/adminSchemas";
-import type { OrderFilters } from "@/types/admin";
-import type { Order } from "@/types/order";
-import { ADMIN_ORDER_STATUSES } from "@/utils/constants";
+import type { AdminOrder, OrderFilters } from "@/types/admin";
+import type { OrderFailureCode } from "@/types/order";
+import { ADMIN_ORDER_STATUSES, ORDER_STATUS } from "@/utils/constants";
 import { formatCurrency, formatDate } from "@/utils/format";
 
 const PAGE_SIZE = 10;
-const ORDER_STATUS_EDIT_OPTIONS = ADMIN_ORDER_STATUSES.filter(
-  (item) => item.value !== "ALL"
-);
 
-const EMPTY_FILTERS: OrderFilters = { date: "", orderId: "", status: "ALL" };
+const FAILURE_LABELS: Record<OrderFailureCode, string> = {
+  PAYMENT_FAILED: "Payment failed",
+  EXPIRED: "Not paid in time",
+  REPLACED: "Replaced by a newer order",
+  CANCELLED_BY_ADMIN: "Cancelled by an admin",
+  UNDER_REVIEW: "Payment under review",
+};
+
+const EMPTY_FILTERS: OrderFilters = {
+  from: "",
+  to: "",
+  orderId: "",
+  status: "ALL",
+};
 
 export function OrdersView() {
   const [pageNum, setPageNum] = useState(0);
   const [filters, setFilters] = useState<OrderFilters>(EMPTY_FILTERS);
-  const [detailOrder, setDetailOrder] = useState<Order | null>(null);
-  const [statusOrder, setStatusOrder] = useState<Order | null>(null);
+  const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<AdminOrder | null>(null);
 
   const ordersQuery = useAdminOrdersQuery(
     pageNum,
     PAGE_SIZE,
     filters
   );
-  const updateStatusMutation = useUpdateAdminOrderStatusMutation();
+  const cancelMutation = useCancelOrderMutation();
 
   const filterForm = useForm<OrderFilterValues>({
     resolver: zodResolver(orderFilterSchema),
     defaultValues: EMPTY_FILTERS,
   });
-
-  const statusForm = useForm<StatusReasonFormValues>({
-    resolver: zodResolver(statusReasonSchema),
-    values: {
-      status: statusOrder?.status ?? "SUCCESS",
-      reason: "",
-    },
-  });
-
-  const onUpdateStatus = (values: StatusReasonFormValues) => {
-    if (!statusOrder) return;
-    updateStatusMutation.mutate(
-      { id: statusOrder.id, status: values.status, reason: values.reason },
-      { onSuccess: () => setStatusOrder(null) }
-    );
-  };
 
   const pageData = ordersQuery.data;
   const orders = pageData?.content ?? [];
@@ -84,14 +75,22 @@ export function OrdersView() {
           setPageNum(0);
           setFilters(values);
         })}
-        className="flex flex-wrap items-start gap-2"
+        className="flex flex-wrap items-end gap-2"
       >
         <div className="w-44">
           <FormInput
             control={filterForm.control}
-            name="date"
+            name="from"
             type="date"
-            aria-label="Order date"
+            label="From"
+          />
+        </div>
+        <div className="w-44">
+          <FormInput
+            control={filterForm.control}
+            name="to"
+            type="date"
+            label="To"
           />
         </div>
         <div className="w-80">
@@ -99,7 +98,7 @@ export function OrdersView() {
             control={filterForm.control}
             name="orderId"
             placeholder="Order ID"
-            aria-label="Order ID"
+            label="Order ID"
           />
         </div>
         <div className="w-44">
@@ -107,7 +106,7 @@ export function OrdersView() {
             control={filterForm.control}
             name="status"
             options={ADMIN_ORDER_STATUSES}
-            aria-label="Filter status"
+            label="Status"
           />
         </div>
         <Button type="submit" variant="secondary">
@@ -156,6 +155,16 @@ export function OrdersView() {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant="outline">{order.status}</Badge>
+                      {order.failureCode && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {FAILURE_LABELS[order.failureCode]}
+                        </p>
+                      )}
+                      {order.reasonFailed && (
+                        <p className="max-w-xs whitespace-pre-line text-xs text-muted-foreground">
+                          {order.reasonFailed}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1">
@@ -169,16 +178,18 @@ export function OrdersView() {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => setStatusOrder(order)}
-                          aria-label="Update status"
-                        >
-                          <ShieldCheck className="h-4 w-4" />
-                        </Button>
+                        {order.status === ORDER_STATUS.PENDING && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                            onClick={() => setCancelTarget(order)}
+                            aria-label="Cancel order"
+                          >
+                            <Ban className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -232,43 +243,21 @@ export function OrdersView() {
         )}
       </Dialog>
 
-      <Dialog
-        open={statusOrder !== null}
-        onOpenChange={(open) => !open && setStatusOrder(null)}
-      >
-        <DialogHeader>
-          <DialogTitle>Update order status</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={statusForm.handleSubmit(onUpdateStatus)} noValidate>
-          <FieldGroup className="gap-4">
-            <FormSelect
-              control={statusForm.control}
-              name="status"
-              label="Status"
-              options={ORDER_STATUS_EDIT_OPTIONS}
-              description="Setting an order to Success does not enroll the student."
-            />
-            <FormTextarea
-              control={statusForm.control}
-              name="reason"
-              label="Reason (optional)"
-              rows={3}
-            />
-          </FieldGroup>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStatusOrder(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={updateStatusMutation.isPending}>
-              Save status
-            </Button>
-          </DialogFooter>
-        </form>
-      </Dialog>
+      {cancelTarget && (
+        <ReasonDialog
+          title="Cancel this order?"
+          description="Students do not see this reason."
+          submitLabel="Cancel order"
+          isPending={cancelMutation.isPending}
+          onSubmit={(reason) =>
+            cancelMutation.mutate(
+              { id: cancelTarget.id, reason },
+              { onSuccess: () => setCancelTarget(null) }
+            )
+          }
+          onClose={() => setCancelTarget(null)}
+        />
+      )}
     </div>
   );
 }

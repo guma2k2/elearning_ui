@@ -41,9 +41,6 @@ export function AssignPromotionCoursesView({
         <h1 className="text-2xl font-bold tracking-tight">
           Assign Courses (Promotion #{promotionId})
         </h1>
-        <p className="text-sm text-muted-foreground">
-          The API does not report which courses are already in this promotion.
-        </p>
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
@@ -71,35 +68,20 @@ export function AssignPromotionCoursesView({
                   <td className="px-4 py-3">{course.id}</td>
                   <td className="px-4 py-3 font-medium">{course.title}</td>
                   <td className="px-4 py-3 text-right">
-                    <div className="inline-flex gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={toggleMutation.isPending}
-                        onClick={() =>
-                          toggleMutation.mutate({
-                            courseId: course.id,
-                            assign: true,
-                          })
-                        }
-                      >
-                        Assign
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={toggleMutation.isPending}
-                        onClick={() =>
-                          toggleMutation.mutate({
-                            courseId: course.id,
-                            assign: false,
-                          })
-                        }
-                      >
-                        Remove
-                      </Button>
-                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={course.assigned ? "outline" : "default"}
+                      disabled={toggleMutation.isPending}
+                      onClick={() =>
+                        toggleMutation.mutate({
+                          courseId: course.id,
+                          assign: !course.assigned,
+                        })
+                      }
+                    >
+                      {course.assigned ? "Remove" : "Assign"}
+                    </Button>
                   </td>
                 </tr>
               ))

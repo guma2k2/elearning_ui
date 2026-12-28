@@ -18,6 +18,7 @@ import {
   type QuestionLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
 import { useIsStudent } from "@/store/authStore";
+import { joinPages } from "@/utils/pages";
 
 interface QuestionsTabProps {
   courseId: number;
@@ -67,14 +68,7 @@ export function QuestionsTab({
     );
   };
 
-  // A new question moves the others, so the next page can repeat some of them.
-  const questions = [
-    ...new Map(
-      (questionsQuery.data?.pages ?? [])
-        .flatMap((page) => page.content)
-        .map((question) => [question.id, question])
-    ).values(),
-  ];
+  const questions = joinPages(questionsQuery.data?.pages);
 
   return (
     <div className="space-y-6">

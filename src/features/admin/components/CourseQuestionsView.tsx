@@ -21,6 +21,7 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import { ADMIN_ROUTES, ROLES } from "@/utils/constants";
 import { formatDate } from "@/utils/format";
+import { joinPages } from "@/utils/pages";
 import { isSameUser } from "@/utils/user";
 
 function InstructorReplyForm({
@@ -83,7 +84,7 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
     );
   }
 
-  const questions = questionsQuery.data ?? [];
+  const questions = joinPages(questionsQuery.data?.pages);
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -159,6 +160,19 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
               </CardContent>
             </Card>
           ))}
+          {questionsQuery.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => questionsQuery.fetchNextPage()}
+              disabled={questionsQuery.isFetchingNextPage}
+            >
+              {questionsQuery.isFetchingNextPage && (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              )}
+              Load more questions
+            </Button>
+          )}
         </div>
       )}
     </div>

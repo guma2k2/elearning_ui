@@ -24,6 +24,7 @@ export const API_ERROR_CODES = {
   ANSWER_NOT_FOUND: "answer_not_found",
   QUIZ_NOT_FOUND: "quiz_not_found",
   UNAUTHENTICATED: "unauthenticated",
+  INVALID_ORDER_STATUS: "invalid_order_status",
 } as const;
 
 // These codes carry technical text that is not suitable for display.
@@ -63,6 +64,8 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   payment_already_processed:
     "This order was already processed. Check your purchase history before ordering again.",
   question_already_answered: "Answered questions cannot be deleted.",
+  invalid_order_status:
+    "This order cannot be cancelled anymore. Its status has changed or it was paid.",
   promotion_conflict:
     "This course is already in this promotion or in one that overlaps with it.",
 };
