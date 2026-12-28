@@ -20,11 +20,39 @@ import type {
   VerifyRequest,
 } from "@/types/auth";
 import {
+  ROLES,
   ROUTES,
   getHomeRouteForRole,
   getSafeRedirectPath,
   type SocialProvider,
 } from "@/utils/constants";
+import { getBrowserTimeZone, splitDate } from "@/utils/format";
+
+/** Accounts have no time zone until one is saved, and then count as UTC. */
+async function saveMissingTimeZone(user: AuthUser): Promise<void> {
+  if (user.timezone !== null) return;
+  const timezone = getBrowserTimeZone();
+  try {
+    const { data: updatedUser } =
+      user.role === ROLES.STUDENT
+        ? await axiosClient.put<AuthUser>("/students/profile", {
+            id: user.id,
+            timezone,
+          })
+        : await axiosClient.put<AuthUser>(`/admin/users/${user.id}`, {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            gender: user.gender,
+            active: user.active,
+            ...splitDate(user.dateOfBirth),
+            timezone,
+          });
+    await authBffClient.put("/session", updatedUser);
+    useAuthStore.getState().setUser(updatedUser);
+  } catch {
+    // The login itself succeeded, and the next one tries again.
+  }
+}
 
 export function useLoginMutation(redirectTo?: string) {
   const router = useRouter();
@@ -40,27 +68,24 @@ export function useLoginMutation(redirectTo?: string) {
     },
     onSuccess: (user) => {
       setUser(user);
+      void saveMissingTimeZone(user);
       toast.success("Signed in successfully.");
       const safeRedirect = getSafeRedirectPath(redirectTo);
       router.push(safeRedirect ?? getHomeRouteForRole(user.role));
       router.refresh();
     },
     onError: (error, { email }) => {
-      // The backend has no specific code for unverified or disabled accounts.
-      if (getApiErrorCode(error) === API_ERROR_CODES.INTERNAL_ERROR) {
-        toast.error(
-          "Unable to sign in. Your account may be unverified or disabled.",
-          {
-            action: {
-              label: "Verify email",
-              onClick: () =>
-                router.push(`/verify/${encodeURIComponent(email)}/register`),
-            },
-          }
-        );
-        return;
-      }
-      toast.error(getApiErrorMessage(error, "Unable to sign in."));
+      const isUnverified =
+        getApiErrorCode(error) === API_ERROR_CODES.ACCOUNT_NOT_VERIFIED;
+      toast.error(getApiErrorMessage(error, "Unable to sign in."), {
+        ...(isUnverified && {
+          action: {
+            label: "Verify email",
+            onClick: () =>
+              router.push(`/verify/${encodeURIComponent(email)}/register`),
+          },
+        }),
+      });
     },
   });
 }
@@ -96,6 +121,7 @@ export function useOutboundAuthMutation() {
     },
     onSuccess: (user) => {
       setUser(user);
+      void saveMissingTimeZone(user);
       toast.success("Signed in successfully.");
       router.push(getHomeRouteForRole(user.role));
       router.refresh();

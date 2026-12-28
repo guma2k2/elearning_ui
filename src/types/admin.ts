@@ -31,18 +31,25 @@ export interface AdminUser {
   role: string;
 }
 
-export interface AdminUserPost {
-  email: string;
+export interface AdminUserPayload {
+  /** Leave out for the own account, together with the password. */
+  email?: string;
+  password?: string;
+  /** Only when creating a user. It cannot be changed later. */
+  role?: string;
   firstName: string;
   lastName: string;
   gender: string;
-  role: string;
   active: boolean;
   photo: string;
-  password: string;
   day: number;
   month: number;
   year: number;
+}
+
+export interface ChangeOwnEmailRequest {
+  currentPassword: string;
+  newEmail: string;
 }
 
 export interface AdminStudent {
@@ -93,6 +100,7 @@ export interface PromotionPost {
   discountPercent: number;
   startTime: string;
   endTime: string;
+  timezone: string;
 }
 
 export interface CourseAssignPromotion {
@@ -100,15 +108,17 @@ export interface CourseAssignPromotion {
   title: string;
 }
 
-  timezone: string;
+export interface AdminCoupon extends Coupon {
+  maxUses: number | null;
+}
+
 export interface CouponPost {
   code: string;
   discountPercent: number;
   startTime: string;
   endTime: string;
-}
-
-export interface AdminCoupon extends Coupon {
+  timezone: string;
+  /** Leaving it out removes the limit. */
   maxUses: number | null;
 }
 
@@ -117,9 +127,6 @@ export interface SectionPost {
   title: string;
   number: number;
   objective: string;
-  timezone: string;
-  /** Leaving it out removes the limit. */
-  maxUses: number | null;
   courseId: number;
 }
 

@@ -3,11 +3,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
-import { axiosClient } from "@/services/axiosClient";
+import {
+  authBffClient,
+  axiosClient,
+  trackTokenChange,
+} from "@/services/axiosClient";
+import { useAuthStore } from "@/store/authStore";
 import { getApiErrorMessage } from "@/types/api";
-import type { AuthUser } from "@/types/auth";
+import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { LearningCourseItem } from "@/types/cart";
-import type { StudentProfileUpdatePayload } from "@/types/student";
+import type {
+  ChangeEmailRequest,
+  StudentProfileUpdatePayload,
+} from "@/types/student";
 import { MY_LEARNING_QUERY_KEY } from "@/utils/constants";
 import { uploadMediaFile } from "@/utils/media";
 
@@ -98,6 +106,53 @@ export function useUpdateProfileMutation() {
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to update profile."));
+    },
+  });
+}
+
+export function useChangePasswordMutation() {
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: ChangePasswordRequest) =>
+      trackTokenChange(
+        authBffClient.put<{ user: AuthUser }>("/password", data)
+      ),
+    onSuccess: ({ data }) => {
+      setUser(data.user);
+      toast.success("Password changed.");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Unable to change password."));
+    },
+  });
+}
+
+export function useRequestEmailChangeMutation() {
+  return useMutation({
+    mutationFn: (newEmail: string) =>
+      axiosClient.post("/students/email/change-request", { newEmail }),
+    onSuccess: () => {
+      toast.success("We sent a code to both email addresses.");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Unable to send the codes."));
+    },
+  });
+}
+
+export function useChangeEmailMutation() {
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: ChangeEmailRequest) =>
+      trackTokenChange(authBffClient.put<{ user: AuthUser }>("/email", data)),
+    onSuccess: ({ data }) => {
+      setUser(data.user);
+      toast.success("Email changed.");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Unable to change email."));
     },
   });
 }
