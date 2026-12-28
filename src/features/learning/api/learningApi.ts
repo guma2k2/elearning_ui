@@ -1,10 +1,15 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { learningKeys } from "@/features/learning/api/learningKeys";
 import { axiosClient } from "@/services/axiosClient";
-import { getApiErrorMessage } from "@/types/api";
+import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type { LearningCourseItem } from "@/types/cart";
 import type {
   AnswerLecture,
@@ -161,18 +166,26 @@ export function useLectureQuestionsQuery(
   scope: "lecture" | "section" | "course",
   targetId?: number
 ) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: learningKeys.questions(scope, targetId ?? 0),
-    queryFn: async () => {
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
       const url =
         scope === "lecture"
           ? `/question-lecture/lectures/${targetId}`
           : scope === "section"
             ? `/question-lecture/section/${targetId}`
             : `/question-lecture/course/${targetId}`;
-      const response = await axiosClient.get<QuestionLecture[]>(url);
+      const response = await axiosClient.get<PageResponse<QuestionLecture>>(
+        url,
+        { params: { pageNum: pageParam } }
+      );
       return response.data;
     },
+    getNextPageParam: (lastPage) =>
+      lastPage.pageNumber + 1 < lastPage.totalPages
+        ? lastPage.pageNumber + 1
+        : undefined,
     enabled: targetId !== undefined,
   });
 }

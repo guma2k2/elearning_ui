@@ -19,8 +19,7 @@ export const questionLectureSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(1, "Question details are required.")
-    .max(255, "Question details cannot exceed 255 characters."),
+    .max(5000, "Question details cannot exceed 5,000 characters."),
 });
 
 export type QuestionLectureFormValues = z.infer<typeof questionLectureSchema>;
@@ -30,7 +29,7 @@ export const answerLectureSchema = z.object({
     .string()
     .trim()
     .min(1, "Answer cannot be empty.")
-    .max(255, "Answer cannot exceed 255 characters."),
+    .max(5000, "Answer cannot exceed 5,000 characters."),
 });
 
 export type AnswerLectureFormValues = z.infer<typeof answerLectureSchema>;

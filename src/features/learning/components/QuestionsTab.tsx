@@ -3,74 +3,21 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, MessageSquare, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { FormInput, FormTextarea } from "@/components/Form";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
 import { FieldGroup } from "@/components/ui/Field";
 import {
-  useCreateAnswerMutation,
   useCreateQuestionMutation,
-  useDeleteAnswerMutation,
-  useDeleteQuestionMutation,
   useLectureQuestionsQuery,
 } from "@/features/learning/api/learningApi";
+import { QuestionCard } from "@/features/learning/components/QuestionCard";
 import {
-  answerLectureSchema,
   questionLectureSchema,
-  type AnswerLectureFormValues,
   type QuestionLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
-import { useAuthStore, useIsStudent } from "@/store/authStore";
-import { ROLES } from "@/utils/constants";
-import { formatDate } from "@/utils/format";
-import { isSameUser } from "@/utils/user";
-
-interface ReplyFormProps {
-  questionId: number;
-  role: string;
-}
-
-function ReplyForm({ questionId, role }: ReplyFormProps) {
-  const createAnswerMutation = useCreateAnswerMutation();
-  const { control, handleSubmit, reset } = useForm<AnswerLectureFormValues>({
-    resolver: zodResolver(answerLectureSchema),
-    defaultValues: { content: "" },
-  });
-
-  const onSubmit = (values: AnswerLectureFormValues) => {
-    createAnswerMutation.mutate(
-      { role, questionLectureId: questionId, content: values.content },
-      { onSuccess: () => reset({ content: "" }) }
-    );
-  };
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <FieldGroup className="gap-2">
-        <FormTextarea
-          control={control}
-          name="content"
-          rows={2}
-          placeholder="Write a reply..."
-          aria-label="Reply content"
-        />
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={createAnswerMutation.isPending}
-          >
-            {createAnswerMutation.isPending && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            )}
-            Reply
-          </Button>
-        </div>
-      </FieldGroup>
-    </form>
-  );
-}
+import { useIsStudent } from "@/store/authStore";
 
 interface QuestionsTabProps {
   courseId: number;
@@ -83,12 +30,12 @@ export function QuestionsTab({
   sectionId,
   lectureId,
 }: QuestionsTabProps) {
-  const user = useAuthStore((state) => state.user);
   const isStudent = useIsStudent();
-  const isAdmin = user?.role === ROLES.ADMIN;
-  const [scope, setScope] = useState<"lecture" | "section" | "course">(
-    lectureId ? "lecture" : "course"
+  const [selectedScope, setScope] = useState<"lecture" | "section" | "course">(
+    "lecture"
   );
+  const scope =
+    selectedScope === "lecture" && !lectureId ? "course" : selectedScope;
   const [expandedQuestionId, setExpandedQuestionId] = useState<number | null>(
     null
   );
@@ -102,8 +49,6 @@ export function QuestionsTab({
 
   const questionsQuery = useLectureQuestionsQuery(scope, targetId);
   const createQuestionMutation = useCreateQuestionMutation();
-  const deleteQuestionMutation = useDeleteQuestionMutation();
-  const deleteAnswerMutation = useDeleteAnswerMutation();
 
   const { control, handleSubmit, reset } = useForm<QuestionLectureFormValues>({
     resolver: zodResolver(questionLectureSchema),
@@ -116,13 +61,20 @@ export function QuestionsTab({
       {
         lectureId,
         title: values.title,
-        description: values.description,
+        description: values.description || undefined,
       },
       { onSuccess: () => reset({ title: "", description: "" }) }
     );
   };
 
-  const questions = questionsQuery.data ?? [];
+  // A new question moves the others, so the next page can repeat some of them.
+  const questions = [
+    ...new Map(
+      (questionsQuery.data?.pages ?? [])
+        .flatMap((page) => page.content)
+        .map((question) => [question.id, question])
+    ).values(),
+  ];
 
   return (
     <div className="space-y-6">
@@ -177,7 +129,7 @@ export function QuestionsTab({
               control={control}
               name="description"
               rows={3}
-              placeholder="Provide more details..."
+              placeholder="Provide more details (optional)..."
               aria-label="Question details"
             />
             <div className="flex justify-end">
@@ -204,96 +156,32 @@ export function QuestionsTab({
         </p>
       ) : (
         <div className="space-y-4">
-          {questions.map((question) => {
-            const isExpanded = expandedQuestionId === question.id;
-            const canDeleteQuestion =
-              isAdmin || isSameUser(user, question.student);
-
-            return (
-              <div
-                key={question.id}
-                className="space-y-3 rounded-lg border bg-card p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <h4 className="font-semibold">{question.title}</h4>
-                    <p className="text-xs text-muted-foreground">
-                      {question.student.firstName} {question.student.lastName}{" "}
-                      &bull; {formatDate(question.createdAt)}
-                    </p>
-                  </div>
-                  {canDeleteQuestion && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
-                      onClick={() => deleteQuestionMutation.mutate(question.id)}
-                      disabled={deleteQuestionMutation.isPending}
-                      aria-label="Delete question"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
-
-                <p className="whitespace-pre-line text-sm text-muted-foreground">
-                  {question.description}
-                </p>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-2 text-xs"
-                  onClick={() =>
-                    setExpandedQuestionId(isExpanded ? null : question.id)
-                  }
-                >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  {question.answers.length} repl
-                  {question.answers.length === 1 ? "y" : "ies"}
-                </Button>
-
-                {isExpanded && (
-                  <div className="space-y-3 border-t pt-3">
-                    {question.answers.map((answer) => (
-                      <div
-                        key={`${answer.user.role}-${answer.id}`}
-                        className="flex items-start justify-between gap-3 rounded-md bg-muted/40 p-3 text-sm"
-                      >
-                        <div className="space-y-1">
-                          <p className="text-xs font-medium">
-                            {answer.user.firstName} {answer.user.lastName}{" "}
-                            <span className="font-normal text-muted-foreground">
-                              &bull; {formatDate(answer.createdAt)}
-                            </span>
-                          </p>
-                          <p className="whitespace-pre-line">{answer.content}</p>
-                        </div>
-                        {(isAdmin || isSameUser(user, answer.user)) && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-destructive hover:text-destructive"
-                            onClick={() => deleteAnswerMutation.mutate(answer)}
-                            aria-label="Delete reply"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-
-                    {user && (
-                      <ReplyForm questionId={question.id} role={user.role} />
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {questions.map((question) => (
+            <QuestionCard
+              key={question.id}
+              question={question}
+              isExpanded={expandedQuestionId === question.id}
+              onToggle={() =>
+                setExpandedQuestionId((prev) =>
+                  prev === question.id ? null : question.id
+                )
+              }
+            />
+          ))}
+          {questionsQuery.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => questionsQuery.fetchNextPage()}
+              disabled={questionsQuery.isFetchingNextPage}
+            >
+              {questionsQuery.isFetchingNextPage && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              )}
+              Load more questions
+            </Button>
+          )}
         </div>
       )}
     </div>
