@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { PasswordPolicy } from "@/types/passwordPolicy";
+import { createPasswordSchema } from "@/utils/passwordPolicy";
 
 export const loginSchema = z.object({
   email: z.email("Please enter a valid email address."),
@@ -7,7 +9,7 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
-export const registerSchema = z.object({
+const registerDetailsSchema = z.object({
   firstName: z
     .string()
     .trim()
@@ -21,10 +23,17 @@ export const registerSchema = z.object({
   email: z
     .email("Please enter a valid email address.")
     .max(50, "Email cannot exceed 50 characters."),
-  password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
-export type RegisterFormValues = z.infer<typeof registerSchema>;
+export function createRegisterSchema(policy: PasswordPolicy | undefined) {
+  return registerDetailsSchema.extend({
+    password: createPasswordSchema(policy),
+  });
+}
+
+export type RegisterFormValues = z.infer<
+  ReturnType<typeof createRegisterSchema>
+>;
 
 export const forgotPasswordSchema = z.object({
   email: z.email("Please enter a valid email address."),
@@ -41,14 +50,18 @@ export const verifyEmailSchema = z.object({
 
 export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>;
 
-export const updatePasswordSchema = z
-  .object({
-    password: z.string().min(6, "Password must be at least 6 characters."),
-    confirmPassword: z.string().min(1, "Please confirm your password."),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
+export function createUpdatePasswordSchema(policy: PasswordPolicy | undefined) {
+  return z
+    .object({
+      password: createPasswordSchema(policy),
+      confirmPassword: z.string().min(1, "Please confirm your password."),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: "Passwords do not match.",
+      path: ["confirmPassword"],
+    });
+}
 
-export type UpdatePasswordFormValues = z.infer<typeof updatePasswordSchema>;
+export type UpdatePasswordFormValues = z.infer<
+  ReturnType<typeof createUpdatePasswordSchema>
+>;

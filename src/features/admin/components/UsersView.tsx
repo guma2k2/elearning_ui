@@ -23,18 +23,23 @@ import {
   useToggleAdminUserStatusMutation,
 } from "@/features/admin/api/adminApi";
 import {
-  adminUserSchema,
+  createAdminUserSchema,
   keywordFilterSchema,
   type AdminUserFormValues,
   type KeywordFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
+import { usePasswordPolicyQuery } from "@/hooks/usePasswordPolicyQuery";
+import { useAuthStore } from "@/store/authStore";
 import type { AdminUser } from "@/types/admin";
 import { GENDERS, ROLES, USER_ROLE_OPTIONS } from "@/utils/constants";
 import { splitDate } from "@/utils/format";
+import { describePasswordPolicy } from "@/utils/passwordPolicy";
+import { isSameUser } from "@/utils/user";
 
 const PAGE_SIZE = 10;
 
 export function UsersView() {
+  const currentUser = useAuthStore((state) => state.user);
   const [pageNum, setPageNum] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,6 +50,9 @@ export function UsersView() {
   const saveMutation = useSaveAdminUserMutation();
   const deleteMutation = useDeleteAdminUserMutation();
   const toggleStatusMutation = useToggleAdminUserStatusMutation();
+  const { data: passwordPolicy } = usePasswordPolicyQuery();
+  const isOwnAccount =
+    editingUser !== null && isSameUser(currentUser, editingUser);
 
   const searchForm = useForm<KeywordFilterValues>({
     resolver: zodResolver(keywordFilterSchema),
@@ -52,7 +60,9 @@ export function UsersView() {
   });
 
   const userForm = useForm<AdminUserFormValues>({
-    resolver: zodResolver(adminUserSchema),
+    resolver: zodResolver(
+      createAdminUserSchema(passwordPolicy, editingUser === null)
+    ),
     values: editingUser
       ? {
           firstName: editingUser.firstName,
@@ -93,16 +103,23 @@ export function UsersView() {
     setKeyword(values.keyword.trim());
   };
 
-  const onSave = ({ dateOfBirth, ...values }: AdminUserFormValues) => {
-    if (!editingUser && !values.password) {
-      userForm.setError("password", { message: "Password is required." });
-      return;
-    }
+  const onSave = ({
+    dateOfBirth,
+    email,
+    password,
+    role,
+    ...details
+  }: AdminUserFormValues) => {
     saveMutation.mutate(
       {
         id: editingUser?.id,
         avatarFile,
-        payload: { ...values, ...splitDate(dateOfBirth) },
+        payload: {
+          ...details,
+          ...splitDate(dateOfBirth),
+          ...(!isOwnAccount && { email, password }),
+          ...(!editingUser && { role }),
+        },
       },
       {
         onSuccess: () => {
@@ -175,61 +192,73 @@ export function UsersView() {
                   </td>
                 </tr>
               ) : (
-                users.map((user) => (
-                  <tr key={user.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{user.id}</td>
-                    <td className="px-4 py-3 font-medium">
-                      {user.firstName} {user.lastName}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {user.email}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline">{user.role}</Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          toggleStatusMutation.mutate({
-                            id: user.id,
-                            status: !user.active,
-                          })
-                        }
-                      >
-                        <Badge
-                          variant={user.active ? "default" : "destructive"}
-                        >
-                          {user.active ? "Active" : "Disabled"}
-                        </Badge>
-                      </button>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => openEdit(user)}
-                          aria-label="Edit user"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => deleteMutation.mutate(user.id)}
-                          aria-label="Delete user"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                users.map((user) => {
+                  const isOwnRow = isSameUser(currentUser, user);
+                  const statusBadge = (
+                    <Badge variant={user.active ? "default" : "destructive"}>
+                      {user.active ? "Active" : "Disabled"}
+                    </Badge>
+                  );
+                  return (
+                    <tr key={user.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3">{user.id}</td>
+                      <td className="px-4 py-3 font-medium">
+                        {user.firstName} {user.lastName}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {user.email}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge variant="outline">{user.role}</Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        {isOwnRow ? (
+                          statusBadge
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={toggleStatusMutation.isPending}
+                            onClick={() =>
+                              toggleStatusMutation.mutate({
+                                id: user.id,
+                                status: !user.active,
+                              })
+                            }
+                          >
+                            {statusBadge}
+                          </button>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => openEdit(user)}
+                            aria-label="Edit user"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          {!isOwnRow && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              disabled={deleteMutation.isPending}
+                              onClick={() => deleteMutation.mutate(user.id)}
+                              aria-label="Delete user"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -263,12 +292,14 @@ export function UsersView() {
                 label="Last name"
               />
             </div>
-            <FormInput
-              control={userForm.control}
-              name="email"
-              label="Email"
-              type="email"
-            />
+            {!isOwnAccount && (
+              <FormInput
+                control={userForm.control}
+                name="email"
+                label="Email"
+                type="email"
+              />
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <FormSelect
                 control={userForm.control}
@@ -276,12 +307,14 @@ export function UsersView() {
                 label="Gender"
                 options={GENDERS}
               />
-              <FormSelect
-                control={userForm.control}
-                name="role"
-                label="Role"
-                options={USER_ROLE_OPTIONS}
-              />
+              {!editingUser && (
+                <FormSelect
+                  control={userForm.control}
+                  name="role"
+                  label="Role"
+                  options={USER_ROLE_OPTIONS}
+                />
+              )}
             </div>
             <FormInput
               control={userForm.control}
@@ -289,17 +322,23 @@ export function UsersView() {
               label="Date of birth"
               type="date"
             />
-            <FormInput
-              control={userForm.control}
-              name="password"
-              label={editingUser ? "New password (optional)" : "Password"}
-              type="password"
-            />
-            <FormCheckbox
-              control={userForm.control}
-              name="active"
-              label="Account active"
-            />
+            {!isOwnAccount && (
+              <>
+                <FormInput
+                  control={userForm.control}
+                  name="password"
+                  label={editingUser ? "New password (optional)" : "Password"}
+                  description={describePasswordPolicy(passwordPolicy)}
+                  type="password"
+                  autoComplete="new-password"
+                />
+                <FormCheckbox
+                  control={userForm.control}
+                  name="active"
+                  label="Account active"
+                />
+              </>
+            )}
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Avatar (optional)</label>
               <input

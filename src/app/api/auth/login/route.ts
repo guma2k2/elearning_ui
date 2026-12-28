@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { setAuthCookies } from "@/lib/authCookies";
-import { readBackendResponse, toClientResponse } from "@/lib/backendResponse";
+import { readBackendResponse } from "@/lib/backendResponse";
 import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
+import { toLoginClientResponse } from "@/lib/loginResult";
 import { API_ERROR_CODES } from "@/types/api";
-import type { LoginResponse } from "@/types/auth";
 
 const loginBodySchema = z.object({
   email: z.email(),
@@ -37,12 +36,5 @@ export async function POST(request: NextRequest) {
     cache: "no-store",
   });
 
-  const result = await readBackendResponse(upstream);
-  if (!result.ok) {
-    return toClientResponse(result);
-  }
-
-  const { token, user } = result.data as LoginResponse;
-  await setAuthCookies(token, user);
-  return NextResponse.json({ user });
+  return toLoginClientResponse(await readBackendResponse(upstream));
 }

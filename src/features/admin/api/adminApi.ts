@@ -4,13 +4,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { adminKeys } from "@/features/admin/api/adminKeys";
 import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
+import { useEndSession } from "@/hooks/useEndSession";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type {
+  AdminCoupon,
   AdminStudent,
   AdminUser,
-  AdminUserPost,
+  AdminUserPayload,
   CategoryPost,
+  ChangeOwnEmailRequest,
   CouponPost,
   CourseAssignPromotion,
   CourseCreateInput,
@@ -28,8 +31,7 @@ import type {
   Topic,
   TopicPost,
 } from "@/types/admin";
-import type { AuthUser } from "@/types/auth";
-import type { Coupon } from "@/types/cart";
+import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
 import type { Course, LectureItem } from "@/types/course";
 import type {
@@ -94,8 +96,8 @@ export function useCourseStatisticsQuery(year: number) {
         "/statistic/course",
         {
           params: {
-            from: `${year}-01-01 00:00:00`,
-            to: `${year}-12-31 23:59:59`,
+            from: `${year}-01-01T00:00:00`,
+            to: `${year}-12-31T23:59:59`,
           },
         }
       );
@@ -155,7 +157,7 @@ export function useSaveAdminUserMutation() {
   return useMutation({
     mutationFn: async (input: {
       id?: number;
-      payload: Omit<AdminUserPost, "photo">;
+      payload: Omit<AdminUserPayload, "photo">;
       avatarFile?: File | null;
     }) => {
       const photo = input.avatarFile
@@ -204,7 +206,7 @@ export function useUpdateAdminProfileMutation() {
   return useMutation({
     mutationFn: async (input: {
       id: number;
-      payload: Omit<AdminUserPost, "photo">;
+      payload: Omit<AdminUserPayload, "photo">;
       avatarFile?: File | null;
     }) => {
       const photo = input.avatarFile
@@ -217,6 +219,28 @@ export function useUpdateAdminProfileMutation() {
       await applyProfileUpdate(res.data);
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update profile.")),
+  });
+}
+
+export function useChangeOwnPasswordMutation() {
+  return useMutation({
+    mutationFn: (data: ChangePasswordRequest) =>
+      axiosClient.put("/admin/users/password", data),
+    onSuccess: () => toast.success("Password changed."),
+    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to change password.")),
+  });
+}
+
+export function useChangeOwnEmailMutation() {
+  const endSession = useEndSession();
+  return useMutation({
+    mutationFn: (data: ChangeOwnEmailRequest) =>
+      axiosClient.put("/admin/users/email", data),
+    onSuccess: () => {
+      toast.success("Email changed. Please sign in with your new email.");
+      return endSession();
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to change email.")),
   });
 }
 
@@ -618,7 +642,7 @@ export function useAdminCouponsQuery(pageNum: number, pageSize: number) {
   return useQuery({
     queryKey: adminKeys.coupons(pageNum, pageSize),
     queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Coupon>>(
+      const res = await axiosClient.get<PageResponse<AdminCoupon>>(
         "/admin/coupons/paging",
         { params: { pageNum, pageSize } }
       );
@@ -751,7 +775,7 @@ export function useUpdateAdminOrderStatusMutation() {
       status,
       reason,
     }: {
-      id: number;
+      id: string;
       status: string;
       reason: string;
     }) => axiosClient.put(`/admin/orders/${id}/status`, { status, reason }),

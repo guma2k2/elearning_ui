@@ -5,12 +5,17 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Upload, User } from "lucide-react";
+import { ChangePasswordCard } from "@/components/ChangePasswordCard";
 import { FormInput, FormSelect } from "@/components/Form";
 import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
-import { useUpdateAdminProfileMutation } from "@/features/admin/api/adminApi";
+import {
+  useChangeOwnPasswordMutation,
+  useUpdateAdminProfileMutation,
+} from "@/features/admin/api/adminApi";
+import { ChangeOwnEmailCard } from "@/features/admin/components/ChangeOwnEmailCard";
 import {
   adminProfileSchema,
   type AdminProfileFormValues,
@@ -23,6 +28,7 @@ export function AdminProfileView() {
   const user = useAuthStore((state) => state.user);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const updateMutation = useUpdateAdminProfileMutation();
+  const changePasswordMutation = useChangeOwnPasswordMutation();
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -33,18 +39,14 @@ export function AdminProfileView() {
       ? {
           firstName: user.firstName,
           lastName: user.lastName,
-          email: user.email,
           gender: user.gender === "FEMALE" ? "FEMALE" : "MALE",
           dateOfBirth: user.dateOfBirth,
-          password: "",
         }
       : {
           firstName: "",
           lastName: "",
-          email: "",
           gender: "MALE",
           dateOfBirth: "",
-          password: "",
         },
   });
 
@@ -70,11 +72,8 @@ export function AdminProfileView() {
       payload: {
         firstName: values.firstName,
         lastName: values.lastName,
-        email: values.email,
         gender: values.gender,
-        role: user.role,
         active: user.active,
-        password: values.password,
         ...splitDate(values.dateOfBirth),
       },
     });
@@ -130,12 +129,6 @@ export function AdminProfileView() {
                   label="Last name"
                 />
               </div>
-              <FormInput
-                control={control}
-                name="email"
-                label="Email"
-                type="email"
-              />
               <FormSelect
                 control={control}
                 name="gender"
@@ -147,13 +140,6 @@ export function AdminProfileView() {
                 name="dateOfBirth"
                 label="Date of birth"
                 type="date"
-              />
-              <FormInput
-                control={control}
-                name="password"
-                label="New password (optional)"
-                type="password"
-                placeholder="Leave blank to keep current password"
               />
               <div>
                 <Button type="submit" disabled={updateMutation.isPending}>
@@ -167,6 +153,9 @@ export function AdminProfileView() {
           </form>
         </CardContent>
       </Card>
+
+      <ChangeOwnEmailCard currentEmail={user.email} />
+      <ChangePasswordCard mutation={changePasswordMutation} />
     </div>
   );
 }

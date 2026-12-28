@@ -1,5 +1,5 @@
 export interface PaymentRequest {
-  orderId: number;
+  orderId: string;
   bankCode?: string;
 }
 

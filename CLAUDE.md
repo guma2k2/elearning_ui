@@ -16,7 +16,7 @@ Before implementing or modifying any frontend code in `src/`, follow the project
 5. **No Magic Values or Unvalidated Boundaries:** Use typed `as const` maps / string unions, Zod v4 schemas for forms/env/API boundaries, and `src/lib/env.ts` for env config.
 6. **Verify:** Run `npm run typecheck`, `npm run lint`, and `npm run build` after changes.
 7. **Anti-Slop & Graphify:** Keep diffs minimal with no unused code, speculative wrappers, or unjustified defensive checks; query `graphify-out/graph.json` first when available for architectural or cross-module questions.
-
+8. **Small Components:** Keep each component file around 200–300 lines, and never above 300. Shorter is fine; do not pad or merge files to reach 200. Split a page into focused child components by responsibility (form, table, dialog, filter, list item). Keep them in `src/features/<domain>/components/`, and move complex state or data logic into hooks. The page-level component only composes them. When a change touches a component that is already over 300 lines, split out the part you are changing, not the whole file.
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

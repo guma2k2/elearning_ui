@@ -1,4 +1,10 @@
 import { z } from "zod";
+import type { PasswordPolicy } from "@/types/passwordPolicy";
+import { createNewEmailSchema } from "@/utils/newEmail";
+import {
+  createOptionalPasswordSchema,
+  createPasswordSchema,
+} from "@/utils/passwordPolicy";
 
 export const keywordFilterSchema = z.object({
   keyword: z.string(),
@@ -27,7 +33,7 @@ const emailSchema = z
   .email("Please enter a valid email address.")
   .max(50, "Email cannot exceed 50 characters.");
 
-export const adminUserSchema = z.object({
+const adminUserDetailsSchema = z.object({
   firstName: firstNameSchema,
   lastName: lastNameSchema,
   email: emailSchema,
@@ -35,31 +41,43 @@ export const adminUserSchema = z.object({
   gender: z.enum(["MALE", "FEMALE"]),
   role: z.string().min(1, "Role is required."),
   active: z.boolean(),
-  password: z
-    .string()
-    .refine(
-      (value) => value === "" || value.length >= 6,
-      "Password must be at least 6 characters."
-    ),
 });
 
-export type AdminUserFormValues = z.infer<typeof adminUserSchema>;
+export function createAdminUserSchema(
+  policy: PasswordPolicy | undefined,
+  isNewUser: boolean
+) {
+  return adminUserDetailsSchema.extend({
+    password: isNewUser
+      ? createPasswordSchema(policy)
+      : createOptionalPasswordSchema(policy),
+  });
+}
+
+export type AdminUserFormValues = z.infer<
+  ReturnType<typeof createAdminUserSchema>
+>;
 
 export const adminProfileSchema = z.object({
   firstName: firstNameSchema,
   lastName: lastNameSchema,
-  email: emailSchema,
   dateOfBirth: z.string().min(1, "Date of birth is required."),
   gender: z.enum(["MALE", "FEMALE"]),
-  password: z
-    .string()
-    .refine(
-      (value) => value === "" || value.length >= 6,
-      "Password must be at least 6 characters."
-    ),
 });
 
 export type AdminProfileFormValues = z.infer<typeof adminProfileSchema>;
+
+export function createOwnEmailSchema(currentEmail: string) {
+  return z.object({
+    // The password form on the same page already uses the element id "currentPassword".
+    password: z.string().min(1, "Current password is required."),
+    newEmail: createNewEmailSchema(currentEmail),
+  });
+}
+
+export type OwnEmailFormValues = z.infer<
+  ReturnType<typeof createOwnEmailSchema>
+>;
 
 export const categorySchema = z.object({
   name: z
@@ -212,7 +230,10 @@ export type PromotionFormValues = z.infer<typeof promotionSchema>;
 export const orderFilterSchema = z
   .object({
     date: z.string(),
-    orderId: z.string().trim().regex(/^\d*$/, "Order ID must be a number."),
+    orderId: z
+      .string()
+      .trim()
+      .pipe(z.union([z.literal(""), z.uuid("Enter the full order ID.")])),
     status: z.string(),
   })
   .refine(
