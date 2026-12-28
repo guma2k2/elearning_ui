@@ -44,7 +44,7 @@ export interface AnswerLecture {
 export interface QuestionLecture {
   id: number;
   title: string;
-  description: string;
+  description: string | null;
   student: UserSummary;
   lecture: LectureRef;
   createdAt: string;
@@ -54,7 +54,7 @@ export interface QuestionLecture {
 
 export interface QuestionLecturePost {
   title: string;
-  description: string;
+  description?: string;
   lectureId: number;
 }
 
