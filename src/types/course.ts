@@ -11,6 +11,8 @@ export interface Question {
   answers: Answer[];
 }
 
+export type QuestionType = "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
+
 export interface CurriculumItemBase {
   id?: number;
   title: string;
