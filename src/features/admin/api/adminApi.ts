@@ -29,7 +29,6 @@ import type {
   SectionPost,
   TimeStatistic,
   Topic,
-  TopicPost,
 } from "@/types/admin";
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
@@ -335,23 +334,6 @@ export function useDeleteCategoryMutation() {
 }
 
 // Topics
-export function useAdminTopicsQuery(
-  pageNum: number,
-  pageSize: number,
-  keyword: string
-) {
-  return useQuery({
-    queryKey: adminKeys.topics(pageNum, pageSize, keyword),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Topic>>(
-        "/admin/topics/paging",
-        { params: { pageNum, pageSize, ...(keyword ? { keyword } : {}) } }
-      );
-      return res.data;
-    },
-  });
-}
-
 export function useTopicsByCategoryQuery(catId?: number) {
   return useQuery({
     queryKey: adminKeys.topicsByCategory(catId ?? 0),
@@ -360,33 +342,6 @@ export function useTopicsByCategoryQuery(catId?: number) {
       return res.data;
     },
     enabled: catId !== undefined && catId > 0,
-  });
-}
-
-export function useSaveTopicMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: TopicPost }) =>
-      id
-        ? axiosClient.put(`/admin/topics/${id}`, payload)
-        : axiosClient.post("/admin/topics", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "topics"] });
-      toast.success("Topic saved.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save topic.")),
-  });
-}
-
-export function useDeleteTopicMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => axiosClient.delete(`/admin/topics/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "topics"] });
-      toast.success("Topic deleted.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete topic.")),
   });
 }
 

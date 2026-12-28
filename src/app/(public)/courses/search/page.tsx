@@ -27,7 +27,6 @@ export default async function CourseSearchPage({
     keyword: getSingleParam(params.keyword),
     catName: getSingleParam(params.catName),
     categoryName: getSingleParam(params.categoryName),
-    topicId: getSingleParam(params.topicId),
     ratingStar: getSingleParam(params.ratingStar),
     free: getArrayParam(params.free),
     pageNum: Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 0,

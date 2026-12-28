@@ -92,19 +92,6 @@ export const categorySchema = z.object({
 
 export type CategoryFormValues = z.infer<typeof categorySchema>;
 
-export const topicSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Topic name is required.")
-    .max(40, "Topic name cannot exceed 40 characters."),
-  description: z.string().trim(),
-  isPublish: z.boolean(),
-  categoriesText: z.string().trim(),
-});
-
-export type TopicFormValues = z.infer<typeof topicSchema>;
-
 function hasValidPrice({ free, price }: { free: boolean; price: number }) {
   return free || price > 0;
 }

@@ -70,7 +70,6 @@ export const ADMIN_ROUTES = {
   STUDENTS: "/admin/students",
   PROFILE: "/admin/profile",
   CATEGORIES: "/admin/categories",
-  TOPICS: "/admin/topics",
   COURSES: "/admin/courses",
   COUPONS: "/admin/coupons",
   PROMOTIONS: "/admin/promotions",

@@ -80,13 +80,6 @@ export interface Topic {
   updatedAt: string;
 }
 
-export interface TopicPost {
-  name: string;
-  description: string;
-  isPublish: boolean;
-  categories: string[];
-}
-
 export interface Promotion {
   id: number;
   name: string;

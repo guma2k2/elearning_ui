@@ -16,7 +16,6 @@ import {
   ReceiptText,
   Star,
   Tag,
-  Tags,
   User,
   Users,
   X,
@@ -52,7 +51,6 @@ const NAV_ITEMS: readonly NavItem[] = [
     icon: FolderTree,
     adminOnly: true,
   },
-  { label: "Topics", href: ADMIN_ROUTES.TOPICS, icon: Tags, adminOnly: true },
   { label: "Courses", href: ADMIN_ROUTES.COURSES, icon: BookOpen },
   {
     label: "Coupons",
