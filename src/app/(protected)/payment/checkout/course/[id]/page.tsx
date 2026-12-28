@@ -23,18 +23,11 @@ export default async function CourseCheckoutPage({
   }
 
   const query = await searchParams;
-  const rawDiscount = getSingleParam(query.discountPercent);
-  const parsedDiscount = rawDiscount ? Number(rawDiscount) : undefined;
   const couponCode = getSingleParam(query.couponCode);
 
   return (
     <CheckoutView
       courseId={courseId}
-      discountPercent={
-        parsedDiscount !== undefined && Number.isFinite(parsedDiscount)
-          ? parsedDiscount
-          : undefined
-      }
       couponCode={couponCode}
     />
   );

@@ -14,17 +14,10 @@ export default async function CheckoutPage({
   searchParams,
 }: CheckoutPageProps) {
   const params = await searchParams;
-  const rawDiscount = getSingleParam(params.discountPercent);
-  const parsedDiscount = rawDiscount ? Number(rawDiscount) : undefined;
   const couponCode = getSingleParam(params.couponCode);
 
   return (
     <CheckoutView
-      discountPercent={
-        parsedDiscount !== undefined && Number.isFinite(parsedDiscount)
-          ? parsedDiscount
-          : undefined
-      }
       couponCode={couponCode}
     />
   );
