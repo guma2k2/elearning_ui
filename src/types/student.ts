@@ -1,6 +1,5 @@
 export interface StudentProfileUpdatePayload {
   id: number;
-  email: string;
   firstName: string;
   lastName: string;
   gender?: "MALE" | "FEMALE";
@@ -8,5 +7,9 @@ export interface StudentProfileUpdatePayload {
   month?: number;
   year?: number;
   photo: string;
-  password: string;
+}
+
+export interface ChangeEmailRequest {
+  currentEmailCode: string;
+  newEmailCode: string;
 }
