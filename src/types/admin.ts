@@ -1,5 +1,5 @@
 import type { Coupon } from "@/types/cart";
-import type { Answer } from "@/types/course";
+import type { Answer, QuestionType } from "@/types/course";
 import type { Order } from "@/types/order";
 
 export interface DashboardStats {
@@ -71,16 +71,6 @@ export interface CategoryPost {
   parentId?: number;
 }
 
-export interface Topic {
-  id: number;
-  name: string;
-  description?: string;
-  isPublish: boolean;
-  categories: string[];
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface Promotion {
   id: number;
   name: string;
@@ -131,9 +121,10 @@ export interface LecturePost {
   title: string;
   number: number;
   sectionId: number;
+  /** The id of an uploaded video. Leaving it out removes the video. */
   video?: string;
-  lectureDetails?: string;
-  duration?: number;
+  lectureDetails: string;
+  duration: number;
 }
 
 export interface QuizPost {
@@ -147,6 +138,7 @@ export interface QuizPost {
 export interface QuestionPost {
   id?: number;
   title: string;
+  type: QuestionType;
   quizId: number;
   answers: Answer[];
 }
@@ -157,7 +149,6 @@ export interface CourseUpdatePayload {
   description?: string;
   level: string;
   categoryId: number;
-  topicId: number;
   price: number;
   free: boolean;
   /** An empty string keeps the current image; leaving it out clears it. */
@@ -170,11 +161,15 @@ export interface CourseUpdatePayload {
 export interface CourseCreateInput {
   title: string;
   categoryId: number;
-  topicId: number;
   level: string;
   price: number;
   free: boolean;
 }
+
+export type CourseAction =
+  | { type: "submit" | "unpublish" }
+  | { type: "approve"; contentUpdatedAt: string | null }
+  | { type: "refuse"; reason: string };
 
 export interface AdminOrder extends Order {
   reasonFailed: string | null;
@@ -186,4 +181,10 @@ export interface OrderFilters {
   to: string;
   orderId: string;
   status: string;
+}
+
+export interface VideoUpload {
+  id: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
 }

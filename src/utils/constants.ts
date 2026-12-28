@@ -77,6 +77,12 @@ export const ADMIN_ROUTES = {
   REVIEWS: "/admin/reviews",
 } as const;
 
+export const COURSE_STATUS = {
+  PUBLISHED: "PUBLISHED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  UNPUBLISHED: "UNPUBLISHED",
+} as const;
+
 export const COURSE_STATUSES = [
   { value: "ALL", label: "All Statuses" },
   { value: "PUBLISHED", label: "Published" },
@@ -108,6 +114,9 @@ export const USER_ROLE_OPTIONS = [
   { value: ROLES.ADMIN, label: "Admin" },
   { value: ROLES.INSTRUCTOR, label: "Instructor" },
 ] as const;
+
+/** The API returns an empty level until one is saved. */
+export const DEFAULT_COURSE_LEVEL = "AllLevel";
 
 export const COURSE_LEVELS = [
   { value: "AllLevel", label: "All Levels" },

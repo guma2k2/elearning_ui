@@ -1,16 +1,72 @@
+import axios, { type AxiosProgressEvent } from "axios";
 import { axiosClient } from "@/services/axiosClient";
+import type { VideoUpload } from "@/types/admin";
 
-export async function uploadMediaFile(
-  file: File,
-  type: "IMAGE" | "VIDEO"
-): Promise<string> {
+export const VIDEO_TYPES: readonly string[] = ["video/mp4", "video/webm"];
+export const MAX_VIDEO_BYTES = 2 * 1024 ** 3;
+
+export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
-  formData.append("type", type);
+  formData.append("type", "IMAGE");
   const response = await axiosClient.post<{ url: string }>(
     "/medias",
     formData,
     { headers: { "Content-Type": "multipart/form-data" } }
   );
   return response.data.url;
+}
+
+/** Sends the file straight to the storage and returns the id of the video. */
+export async function uploadVideo(
+  file: File,
+  signal: AbortSignal,
+  onProgress: (percent: number) => void
+): Promise<string> {
+  const { data: upload } = await axiosClient.post<VideoUpload>(
+    "/admin/videos",
+    {
+      fileName: file.name,
+      contentType: file.type,
+      contentLength: file.size,
+    },
+    { signal }
+  );
+  // The browser sets the length itself and refuses to let a page do it.
+  const headers = Object.fromEntries(
+    Object.entries(upload.headers).filter(
+      ([name]) => name.toLowerCase() !== "content-length"
+    )
+  );
+  try {
+    await axios.put(upload.uploadUrl, file, {
+      headers,
+      signal,
+      onUploadProgress: ({ loaded }: AxiosProgressEvent) =>
+        onProgress(Math.floor((loaded / file.size) * 100)),
+    });
+  } catch (error) {
+    if (axios.isCancel(error)) throw error;
+    throw new Error("The video upload was interrupted. Save again to retry.", {
+      cause: error,
+    });
+  }
+  return upload.id;
+}
+
+/** Returns the length in whole seconds, or null when the browser cannot tell it. */
+export function readVideoDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const finish = (seconds: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(seconds);
+    };
+    video.preload = "metadata";
+    video.onloadedmetadata = () =>
+      finish(Number.isFinite(video.duration) ? Math.ceil(video.duration) : null);
+    video.onerror = () => finish(null);
+    video.src = url;
+  });
 }

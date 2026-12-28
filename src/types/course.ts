@@ -5,16 +5,17 @@ export interface Answer {
   correct: boolean;
 }
 
+export type QuestionType = "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
+
 export interface Question {
   id?: number;
   title: string;
+  type: QuestionType;
   answers: Answer[];
 }
 
-export type QuestionType = "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
-
 export interface CurriculumItemBase {
-  id?: number;
+  id: number;
   title: string;
   number: number;
   index?: number;
@@ -24,8 +25,8 @@ export interface CurriculumItemBase {
 
 export interface LectureItem extends CurriculumItemBase {
   type: "lecture";
-  videoId?: string;
-  lectureDetails?: string;
+  videoId?: string | null;
+  lectureDetails?: string | null;
   duration?: number;
   formattedDuration: string;
   watchingSecond: number;
@@ -33,7 +34,7 @@ export interface LectureItem extends CurriculumItemBase {
 
 export interface QuizItem extends CurriculumItemBase {
   type: "quiz";
-  description: string;
+  description: string | null;
   questions?: Question[];
 }
 
@@ -43,7 +44,7 @@ export interface Section {
   id: number;
   title: string;
   number: number;
-  objective: string;
+  objective: string | null;
   curriculums: CurriculumItem[];
 }
 
@@ -81,7 +82,6 @@ export interface CourseBrief {
 export interface Course {
   id: number;
   title: string;
-  topicId: number;
   categoryId: number;
   level?: string;
   headline?: string;
@@ -105,4 +105,11 @@ export interface Course {
   slug: string;
   breadcrumb: string;
   reason?: string;
+}
+
+/** A course as its owner and admins see it. */
+export interface AdminCourse extends Course {
+  /** The last edit. Approving a course sends back exactly this text. */
+  contentUpdatedAt: string | null;
+  reviewedAt: string | null;
 }

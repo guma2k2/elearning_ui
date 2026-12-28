@@ -2,73 +2,43 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Loader2,
   MessageSquare,
   Pencil,
   Plus,
   Search,
-  ShieldCheck,
   Trash2,
 } from "lucide-react";
-import {
-  FormCheckbox,
-  FormInput,
-  FormSelect,
-  FormTextarea,
-} from "@/components/Form";
+import { FormInput, FormSelect } from "@/components/Form";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/Dialog";
-import { FieldGroup } from "@/components/ui/Field";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminCoursesQuery,
-  useAdminParentCategoriesQuery,
-  useCreateCourseMutation,
   useDeleteCourseMutation,
-  useTopicsByCategoryQuery,
-  useUpdateCourseStatusMutation,
 } from "@/features/admin/api/adminApi";
+import { CourseCreateDialog } from "@/features/admin/components/CourseCreateDialog";
 import {
-  courseCreateSchema,
-  statusReasonSchema,
   statusSearchFilterSchema,
-  type CourseCreateFormValues,
-  type StatusReasonFormValues,
   type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
-import { useAuthStore } from "@/store/authStore";
-import type { Course } from "@/types/course";
 import {
-  COURSE_LEVELS,
   COURSE_STATUSES,
-  ROLES,
   adminCourseEditRoute,
   adminCourseQuestionsRoute,
 } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
 
 const PAGE_SIZE = 10;
-const STATUS_UPDATE_OPTIONS = COURSE_STATUSES.filter((s) => s.value !== "ALL");
 
 export function CoursesView() {
-  const user = useAuthStore((state) => state.user);
-  const isAdmin = user?.role === ROLES.ADMIN;
-
   const [pageNum, setPageNum] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [createOpen, setCreateOpen] = useState(false);
-  const [statusTarget, setStatusTarget] = useState<Course | null>(null);
 
   const coursesQuery = useAdminCoursesQuery(
     pageNum,
@@ -76,87 +46,12 @@ export function CoursesView() {
     keyword,
     statusFilter
   );
-  const parentsQuery = useAdminParentCategoriesQuery();
-  const createMutation = useCreateCourseMutation();
   const deleteMutation = useDeleteCourseMutation();
-  const updateStatusMutation = useUpdateCourseStatusMutation();
 
   const filterForm = useForm<StatusSearchFilterValues>({
     resolver: zodResolver(statusSearchFilterSchema),
     defaultValues: { keyword: "", status: "ALL" },
   });
-
-  const createForm = useForm<CourseCreateFormValues>({
-    resolver: zodResolver(courseCreateSchema),
-    defaultValues: {
-      title: "",
-      categoryId: "",
-      topicId: "",
-      level: "AllLevel",
-      price: 0,
-      free: false,
-    },
-  });
-
-  const selectedCatId = useWatch({
-    control: createForm.control,
-    name: "categoryId",
-  });
-  const topicsQuery = useTopicsByCategoryQuery(
-    selectedCatId ? Number(selectedCatId) : undefined
-  );
-
-  const statusForm = useForm<StatusReasonFormValues>({
-    resolver: zodResolver(statusReasonSchema),
-    values: {
-      status: statusTarget?.status ?? "PUBLISHED",
-      reason: statusTarget?.reason ?? "",
-    },
-  });
-
-  const categoryOptions = (parentsQuery.data ?? []).flatMap((parent) => [
-    { value: String(parent.id), label: parent.name },
-    ...parent.childrens.map((child) => ({
-      value: String(child.id),
-      label: `— ${child.name}`,
-    })),
-  ]);
-
-  const topicOptions = (topicsQuery.data ?? []).map((topic) => ({
-    value: String(topic.id),
-    label: topic.name,
-  }));
-
-  const onCreate = (values: CourseCreateFormValues) => {
-    createMutation.mutate(
-      {
-        title: values.title,
-        categoryId: Number(values.categoryId),
-        topicId: Number(values.topicId),
-        level: values.level,
-        price: values.free ? 0 : values.price,
-        free: values.free,
-      },
-      {
-        onSuccess: () => {
-          setCreateOpen(false);
-          createForm.reset();
-        },
-      }
-    );
-  };
-
-  const onUpdateStatus = (values: StatusReasonFormValues) => {
-    if (!statusTarget) return;
-    updateStatusMutation.mutate(
-      {
-        id: statusTarget.id,
-        status: values.status,
-        reason: values.reason,
-      },
-      { onSuccess: () => setStatusTarget(null) }
-    );
-  };
 
   const pageData = coursesQuery.data;
   const courses = pageData?.content ?? [];
@@ -274,18 +169,6 @@ export function CoursesView() {
                             <MessageSquare className="h-4 w-4" />
                           </Link>
                         </Button>
-                        {isAdmin && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => setStatusTarget(course)}
-                            aria-label="Update status"
-                          >
-                            <ShieldCheck className="h-4 w-4" />
-                          </Button>
-                        )}
                         <Button
                           type="button"
                           variant="ghost"
@@ -315,103 +198,9 @@ export function CoursesView() {
         />
       )}
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogHeader>
-          <DialogTitle>Create course</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={createForm.handleSubmit(onCreate)} noValidate>
-          <FieldGroup className="gap-4">
-            <FormInput
-              control={createForm.control}
-              name="title"
-              label="Course title"
-            />
-            <FormSelect
-              control={createForm.control}
-              name="categoryId"
-              label="Category"
-              placeholder="Select category"
-              options={categoryOptions}
-            />
-            <FormSelect
-              control={createForm.control}
-              name="topicId"
-              label="Topic"
-              placeholder="Select topic"
-              options={topicOptions}
-            />
-            <FormSelect
-              control={createForm.control}
-              name="level"
-              label="Level"
-              options={COURSE_LEVELS}
-            />
-            <FormInput
-              control={createForm.control}
-              name="price"
-              label="Price (VND)"
-              type="number"
-            />
-            <FormCheckbox
-              control={createForm.control}
-              name="free"
-              label="Free course"
-            />
-          </FieldGroup>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCreateOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Create
-            </Button>
-          </DialogFooter>
-        </form>
-      </Dialog>
-
-      <Dialog
-        open={statusTarget !== null}
-        onOpenChange={(open) => !open && setStatusTarget(null)}
-      >
-        <DialogHeader>
-          <DialogTitle>Update course status</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={statusForm.handleSubmit(onUpdateStatus)} noValidate>
-          <FieldGroup className="gap-4">
-            <FormSelect
-              control={statusForm.control}
-              name="status"
-              label="Status"
-              options={STATUS_UPDATE_OPTIONS}
-            />
-            <FormTextarea
-              control={statusForm.control}
-              name="reason"
-              label="Reason (optional)"
-              rows={3}
-            />
-          </FieldGroup>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStatusTarget(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={updateStatusMutation.isPending}>
-              Save status
-            </Button>
-          </DialogFooter>
-        </form>
-      </Dialog>
+      {createOpen && (
+        <CourseCreateDialog onClose={() => setCreateOpen(false)} />
+      )}
     </div>
   );
 }

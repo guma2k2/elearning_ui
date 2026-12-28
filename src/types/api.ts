@@ -24,7 +24,11 @@ export const API_ERROR_CODES = {
   ANSWER_NOT_FOUND: "answer_not_found",
   QUIZ_NOT_FOUND: "quiz_not_found",
   UNAUTHENTICATED: "unauthenticated",
+  INVALID_COURSE_STATUS: "invalid_course_status",
+  COURSE_UNDER_REVIEW: "course_under_review",
+  COURSE_CONTENT_CHANGED: "course_content_changed",
   INVALID_ORDER_STATUS: "invalid_order_status",
+  VIDEO_NOT_FOUND: "video_not_found",
 } as const;
 
 // These codes carry technical text that is not suitable for display.
@@ -64,8 +68,20 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   payment_already_processed:
     "This order was already processed. Check your purchase history before ordering again.",
   question_already_answered: "Answered questions cannot be deleted.",
+  invalid_course_status:
+    "The status of this course has changed in the meantime. Check it before you continue.",
+  course_under_review:
+    "This course is under review and cannot be edited.",
+  course_content_changed:
+    "This course was edited after you opened it. Look at the new version before you decide.",
   invalid_order_status:
     "This order cannot be cancelled anymore. Its status has changed or it was paid.",
+  video_not_found:
+    "The uploaded video is no longer available. Save again to upload it once more.",
+  video_not_uploaded:
+    "The video has not arrived in the storage yet. Save again in a moment.",
+  media_type_not_allowed: "This file type is not allowed.",
+  max_upload_size_exceeded: "This file is too big.",
   promotion_conflict:
     "This course is already in this promotion or in one that overlaps with it.",
 };
