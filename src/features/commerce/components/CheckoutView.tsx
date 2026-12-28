@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ShieldCheck } from "lucide-react";
 import { FormSelect } from "@/components/Form";
+import { Price } from "@/components/Price";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
@@ -13,47 +13,40 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import {
   useCartsQuery,
   useCheckoutCourseQuery,
-  useCreateOrderAndPayMutation,
+  useCouponQuery,
 } from "@/features/commerce/api/commerceApi";
+import { CheckoutSummary } from "@/features/commerce/components/CheckoutSummary";
+import { TotalChangedDialog } from "@/features/commerce/components/TotalChangedDialog";
+import { useCheckout } from "@/features/commerce/hooks/useCheckout";
 import {
   checkoutSchema,
   type CheckoutFormValues,
 } from "@/features/commerce/schemas/commerceSchemas";
+import { getApiErrorMessage } from "@/types/api";
 import { BANK_OPTIONS } from "@/utils/bankData";
 import { ROUTES } from "@/utils/constants";
-import { formatCurrency } from "@/utils/format";
+import { applyCoupon } from "@/utils/price";
 
 interface CheckoutViewProps {
   courseId?: number;
-  discountPercent?: number;
   couponCode?: string;
 }
 
-interface CheckoutLineItem {
-  id: number;
-  title: string;
-  image: string;
-  price: number;
-}
-
-export function CheckoutView({
-  courseId,
-  discountPercent,
-  couponCode,
-}: CheckoutViewProps) {
+export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
   const isSingleCourse = courseId !== undefined;
   const courseQuery = useCheckoutCourseQuery(courseId);
-  const cartsQuery = useCartsQuery();
-  const payMutation = useCreateOrderAndPayMutation();
+  const cartsQuery = useCartsQuery(!isSingleCourse);
+  const couponQuery = useCouponQuery(couponCode);
+  const checkout = useCheckout();
 
   const { control, handleSubmit } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: { bankCode: "NCB" },
   });
 
-  const isLoading = isSingleCourse
-    ? courseQuery.isLoading
-    : cartsQuery.isLoading;
+  const isLoading =
+    couponQuery.isLoading ||
+    (isSingleCourse ? courseQuery.isLoading : cartsQuery.isLoading);
 
   if (isLoading) {
     return (
@@ -92,36 +85,22 @@ export function CheckoutView({
     );
   }
 
-  const activeCartItems = (cartsQuery.data ?? []).filter(
-    (item) => !item.buyLater
-  );
-  const lineItems: CheckoutLineItem[] = isSingleCourse
-    ? courseQuery.data
-      ? [
-          {
-            id: courseQuery.data.id,
-            title: courseQuery.data.title,
-            image: courseQuery.data.image || "/images/banner-udemy.jpg",
-            price: courseQuery.data.price,
-          },
-        ]
+  const lineItems = isSingleCourse
+    ? courseQuery.data && !courseQuery.isError
+      ? [courseQuery.data]
       : []
-    : activeCartItems.map((item) => ({
-          id: item.course.id,
-          title: item.course.title,
-          image: item.course.image || "/images/banner-udemy.jpg",
-          price: item.course.price,
-        }));
-  const clearsOtherCartItems =
-    isSingleCourse &&
-    activeCartItems.some((item) => item.course.id !== courseId);
+    : (cartsQuery.data ?? [])
+        .filter((item) => !item.buyLater && item.availability === "AVAILABLE")
+        .map((item) => item.course);
 
-  if (lineItems.length === 0) {
+  if (lineItems.length === 0 && !checkout.isBusy) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-20 text-center">
         <h1 className="text-2xl font-semibold">Nothing to check out</h1>
         <p className="text-sm text-muted-foreground">
-          Add a course to your cart or select a course before checking out.
+          {courseQuery.isError
+            ? getApiErrorMessage(courseQuery.error)
+            : "Add a course to your cart or select a course before checking out."}
         </p>
         <Button asChild>
           <Link href={ROUTES.COURSES_SEARCH}>Browse courses</Link>
@@ -130,33 +109,26 @@ export function CheckoutView({
     );
   }
 
-  const subtotal = lineItems.reduce((sum, item) => sum + item.price, 0);
-  const validDiscount =
-    discountPercent !== undefined &&
-    Number.isFinite(discountPercent) &&
-    discountPercent > 0 &&
-    discountPercent <= 100
-      ? discountPercent
-      : 0;
-  const discountAmount = Math.round((subtotal * validDiscount) / 100);
-  const total = Math.max(0, subtotal - discountAmount);
+  const coupon = couponQuery.data;
+  const subtotal = lineItems.reduce(
+    (sum, item) => sum + item.discountedPrice,
+    0
+  );
+  const total = lineItems.reduce(
+    (sum, item) =>
+      sum + applyCoupon(item.discountedPrice, coupon?.discountPercent ?? 0),
+    0
+  );
 
-  const onSubmit = (values: CheckoutFormValues) => {
-    const orderDetails = lineItems.map((item) => ({ courseId: item.id }));
-
-    payMutation.mutate(
-      {
-        orderPost: couponCode
-          ? { couponCode, orderDetails }
-          : { orderDetails },
-        bankCode: values.bankCode,
+  const onSubmit = ({ bankCode }: CheckoutFormValues) => {
+    checkout.placeOrder({
+      orderPost: {
+        orderDetails: lineItems.map((item) => ({ courseId: item.id })),
+        ...(coupon && { couponCode: coupon.code }),
       },
-      {
-        onSuccess: (paymentUrl) => {
-          window.location.assign(paymentUrl);
-        },
-      }
-    );
+      bankCode,
+      shownTotal: total,
+    });
   };
 
   return (
@@ -194,7 +166,7 @@ export function CheckoutView({
                 <div key={item.id} className="flex items-center gap-4 py-3">
                   <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md border bg-muted">
                     <Image
-                      src={item.image}
+                      src={item.image || "/images/banner-udemy.jpg"}
                       alt={item.title}
                       fill
                       sizes="96px"
@@ -204,9 +176,13 @@ export function CheckoutView({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.title}</p>
                   </div>
-                  <p className="shrink-0 text-sm font-semibold">
-                    {formatCurrency(item.price)}
-                  </p>
+                  <div className="flex shrink-0 flex-col items-end">
+                    <Price
+                      amount={item.discountedPrice}
+                      originalAmount={item.price}
+                      className="text-sm font-semibold"
+                    />
+                  </div>
                 </div>
               ))}
             </CardContent>
@@ -214,58 +190,32 @@ export function CheckoutView({
         </div>
 
         <aside className="lg:col-span-1">
-          <Card className="sticky top-20">
-            <CardHeader>
-              <CardTitle className="text-lg">Order Summary</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatCurrency(subtotal)}</span>
-                </div>
-                {validDiscount > 0 && (
-                  <div className="flex justify-between text-primary">
-                    <span>
-                      Coupon {couponCode ? `(${couponCode})` : ""} (-
-                      {validDiscount}%)
-                    </span>
-                    <span>-{formatCurrency(discountAmount)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between border-t pt-2 text-base font-bold">
-                  <span>Total</span>
-                  <span>{formatCurrency(total)}</span>
-                </div>
-              </div>
-
-              {clearsOtherCartItems && (
-                <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                  Placing this order also removes the other courses from your
-                  cart. Use &quot;Save for later&quot; in the cart to keep them.
-                </p>
-              )}
-
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={payMutation.isPending}
-              >
-                {payMutation.isPending && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                )}
-                Complete payment
-              </Button>
-
-              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Secured by VNPay
-              </p>
-            </CardContent>
-          </Card>
+          <CheckoutSummary
+            subtotal={subtotal}
+            total={total}
+            coupon={coupon}
+            couponError={
+              couponQuery.isError && !coupon
+                ? getApiErrorMessage(
+                    couponQuery.error,
+                    "This coupon could not be checked."
+                  )
+                : undefined
+            }
+            isBusy={checkout.isBusy}
+            isCompleting={checkout.isCompleting}
+          />
         </aside>
       </form>
+
+      {checkout.totalChange && (
+        <TotalChangedDialog
+          totalChange={checkout.totalChange}
+          isPaying={checkout.isOpeningVnPay}
+          onConfirm={checkout.confirmTotalChange}
+          onCancel={checkout.cancelTotalChange}
+        />
+      )}
     </div>
   );
 }

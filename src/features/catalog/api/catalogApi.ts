@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { catalogKeys } from "@/features/catalog/api/catalogKeys";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
-import type { CartItem, Coupon, LearningCourseItem } from "@/types/cart";
+import type { CartItem, LearningCourseItem } from "@/types/cart";
 import type { CategoryWithChildren } from "@/types/category";
 import type { Course, CourseListItem } from "@/types/course";
 import type { PageReviewResponse } from "@/types/review";
@@ -174,17 +174,6 @@ export function useEnrollFreeCourseMutation() {
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to enroll in this course."));
-    },
-  });
-}
-
-export function useApplyCouponMutation() {
-  return useMutation({
-    mutationFn: async (code: string) => {
-      const response = await axiosClient.get<Coupon>(
-        `/coupons/code/${encodeURIComponent(code)}`
-      );
-      return response.data;
     },
   });
 }

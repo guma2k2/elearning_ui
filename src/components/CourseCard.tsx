@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
 import type { CourseListItem } from "@/types/course";
 import { courseDetailRoute } from "@/utils/constants";
-import { formatCurrency } from "@/utils/format";
 
 interface CourseCardProps {
   course: CourseListItem;
@@ -46,9 +46,11 @@ export function CourseCard({ course }: CourseCardProps) {
           {course.free ? (
             <Badge variant="default">Free</Badge>
           ) : (
-            <span className="text-sm font-bold">
-              {formatCurrency(course.price)}
-            </span>
+            <Price
+              amount={course.discountedPrice}
+              originalAmount={course.price}
+              className="text-sm font-bold"
+            />
           )}
         </div>
       </div>

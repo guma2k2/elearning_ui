@@ -60,6 +60,8 @@ export interface CourseListItem {
   image?: string;
   free: boolean;
   price: number;
+  /** The price after the running promotion. */
+  discountedPrice: number;
   totalDurationCourse: number | null;
   totalLectures: number;
   createdBy: string;
@@ -91,6 +93,8 @@ export interface Course {
   free: boolean;
   status: string;
   price: number;
+  /** The price after the running promotion. Always 0 in the admin list and after a save. */
+  discountedPrice: number;
   totalLectureCourse: number;
   totalDurationCourse: number | null;
   createdBy: string;

@@ -28,6 +28,7 @@ export function useMyLearningQuery() {
       );
       return response.data;
     },
+    refetchOnMount: "always",
   });
 }
 

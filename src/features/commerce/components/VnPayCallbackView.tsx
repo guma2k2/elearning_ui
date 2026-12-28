@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,8 +19,9 @@ interface VnPayCallbackViewProps {
 
 export function VnPayCallbackView({ queryString }: VnPayCallbackViewProps) {
   const callbackQuery = useVnPayCallbackQuery(queryString);
-  const isRefused =
-    getApiErrorCode(callbackQuery.error) === API_ERROR_CODES.PAYMENT_FAILED;
+  const errorCode = getApiErrorCode(callbackQuery.error);
+  const isRefused = errorCode === API_ERROR_CODES.PAYMENT_FAILED;
+  const isUnderReview = errorCode === API_ERROR_CODES.PAYMENT_UNDER_REVIEW;
 
   return (
     <div className="mx-auto flex max-w-lg items-center justify-center px-4 py-20">
@@ -58,17 +59,27 @@ export function VnPayCallbackView({ queryString }: VnPayCallbackViewProps) {
             </>
           ) : (
             <>
-              <AlertCircle className="h-12 w-12 text-destructive" />
+              {isUnderReview ? (
+                <Clock className="h-12 w-12 text-muted-foreground" />
+              ) : (
+                <AlertCircle className="h-12 w-12 text-destructive" />
+              )}
               <h1 className="text-2xl font-bold">
-                {isRefused ? "Payment failed" : "Payment not confirmed"}
+                {isUnderReview
+                  ? "Your payment is being checked"
+                  : isRefused
+                    ? "Payment failed"
+                    : "Payment not confirmed"}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {isRefused
-                  ? "The payment was cancelled or refused. To try again, please create a new order."
-                  : getApiErrorMessage(
-                      callbackQuery.error,
-                      "We could not confirm this payment. Check your purchase history before paying again."
-                    )}
+                {isUnderReview
+                  ? "Please wait and do not pay again. The result will appear in your purchase history."
+                  : isRefused
+                    ? "The payment was cancelled or refused. To try again, please create a new order."
+                    : getApiErrorMessage(
+                        callbackQuery.error,
+                        "We could not confirm this payment. Check your purchase history before paying again."
+                      )}
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-3">
                 <Button asChild>

@@ -3,56 +3,32 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Award,
   Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  Clock,
   HelpCircle,
   Loader2,
-  PlayCircle,
-  Tag,
-  Video,
   X,
+  Video,
 } from "lucide-react";
-import { FormInput } from "@/components/Form";
 import { DetailLayoutSkeleton } from "@/components/skeletons/DetailLayoutSkeleton";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
-import { FieldGroup } from "@/components/ui/Field";
 import { StarRating } from "@/components/ui/StarRating";
 import {
-  useAddToCartMutation,
-  useApplyCouponMutation,
-  useCartItemsQuery,
   useCourseDetailQuery,
   useCourseReviewsInfiniteQuery,
-  useEnrollFreeCourseMutation,
-  useMyLearningPreviewQuery,
 } from "@/features/catalog/api/catalogApi";
-import {
-  couponSchema,
-  type CouponFormValues,
-} from "@/features/catalog/schemas/catalogSchemas";
-import { useAuthStore, useIsStudent } from "@/store/authStore";
+import { CoursePurchaseCard } from "@/features/catalog/components/CoursePurchaseCard";
 import { getApiErrorMessage } from "@/types/api";
-import type { Coupon } from "@/types/cart";
 import type { PageReviewResponse, ReviewPercentages } from "@/types/review";
-import {
-  ROUTES,
-  courseDetailRoute,
-  courseLearningRoute,
-} from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import {
-  formatCurrency,
   formatDate,
   formatTotalDuration,
 } from "@/utils/format";
@@ -83,31 +59,15 @@ function getAverageRating(page: PageReviewResponse): number {
 }
 
 export function CourseDetailView({ courseId }: CourseDetailViewProps) {
-  const router = useRouter();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isStudent = useIsStudent();
-
   const courseQuery = useCourseDetailQuery(courseId);
-  const cartQuery = useCartItemsQuery(isStudent);
-  const myLearningQuery = useMyLearningPreviewQuery(isStudent);
-  const addToCartMutation = useAddToCartMutation();
-  const enrollFreeMutation = useEnrollFreeCourseMutation();
-  const applyCouponMutation = useApplyCouponMutation();
 
   const [expandedSections, setExpandedSections] = useState<Set<number>>(
     () => new Set()
   );
   const [selectedRating, setSelectedRating] = useState<number | undefined>();
-  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
-  const [couponError, setCouponError] = useState<string | null>(null);
 
   const reviewsQuery = useCourseReviewsInfiniteQuery(courseId, selectedRating);
   const allRatingsQuery = useCourseReviewsInfiniteQuery(courseId);
-
-  const { control, handleSubmit, reset } = useForm<CouponFormValues>({
-    resolver: zodResolver(couponSchema),
-    defaultValues: { code: "" },
-  });
 
   if (courseQuery.isLoading) {
     return <DetailLayoutSkeleton showDarkHero />;
@@ -134,16 +94,6 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
   const breadcrumbs = course.breadcrumb
     ? course.breadcrumb.split("-").map((item) => item.trim()).filter(Boolean)
     : [];
-  const finalPrice = appliedCoupon
-    ? Math.round(course.price * (1 - appliedCoupon.discountPercent / 100))
-    : course.price;
-  const isInCart =
-    isStudent &&
-    cartQuery.data?.some((item) => item.course.id === course.id);
-  const isEnrolled =
-    isStudent &&
-    myLearningQuery.data?.some((item) => item.course.id === course.id);
-  const coverImage = course.image || "/images/banner-udemy.jpg";
 
   const ratingSummary = allRatingsQuery.data?.pages[0];
   const averageRating = ratingSummary ? getAverageRating(ratingSummary) : 0;
@@ -162,60 +112,6 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
         next.add(sectionId);
       }
       return next;
-    });
-  };
-
-  const redirectToLogin = () => {
-    router.push(
-      `${ROUTES.LOGIN}?redirect=${encodeURIComponent(courseDetailRoute(course.id))}`
-    );
-  };
-
-  const handleEnrollFree = () => {
-    if (!isAuthenticated) {
-      redirectToLogin();
-      return;
-    }
-    enrollFreeMutation.mutate(course.id, {
-      onSuccess: () => {
-        router.push(courseLearningRoute(course.slug));
-      },
-    });
-  };
-
-  const handleAddToCart = () => {
-    if (!isAuthenticated) {
-      redirectToLogin();
-      return;
-    }
-    addToCartMutation.mutate(course.id);
-  };
-
-  const handleBuyNow = () => {
-    if (!isAuthenticated) {
-      redirectToLogin();
-      return;
-    }
-    const baseCheckout = `${ROUTES.PAYMENT}/checkout/course/${course.id}`;
-    if (appliedCoupon) {
-      router.push(
-        `${baseCheckout}?discountPercent=${appliedCoupon.discountPercent}&couponCode=${encodeURIComponent(appliedCoupon.code)}`
-      );
-      return;
-    }
-    router.push(baseCheckout);
-  };
-
-  const onApplyCoupon = (values: CouponFormValues) => {
-    setCouponError(null);
-    applyCouponMutation.mutate(values.code, {
-      onSuccess: (coupon) => {
-        setAppliedCoupon(coupon);
-        reset({ code: "" });
-      },
-      onError: (error) => {
-        setCouponError(getApiErrorMessage(error, "Invalid or expired coupon."));
-      },
     });
   };
 
@@ -531,167 +427,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
         </div>
 
         <aside className="lg:col-span-1">
-          <Card className="sticky top-20 overflow-hidden shadow-md">
-            <div className="relative aspect-video w-full bg-muted">
-              <Image
-                src={coverImage}
-                alt={course.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 33vw"
-                className="object-cover"
-                priority
-              />
-            </div>
-
-            <CardContent className="space-y-5 p-6">
-              <div className="flex flex-wrap items-baseline gap-2">
-                {course.free ? (
-                  <span className="text-2xl font-bold text-primary">Free</span>
-                ) : (
-                  <>
-                    <span className="text-2xl font-bold">
-                      {formatCurrency(finalPrice)}
-                    </span>
-                    {appliedCoupon && (
-                      <span className="text-sm text-muted-foreground line-through">
-                        {formatCurrency(course.price)}
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
-
-              <div className="space-y-2.5">
-                {isEnrolled ? (
-                  <Button className="w-full" size="lg" asChild>
-                    <Link href={courseLearningRoute(course.slug)}>
-                      <PlayCircle className="h-4 w-4" />
-                      Go to course
-                    </Link>
-                  </Button>
-                ) : course.free ? (
-                  <Button
-                    className="w-full"
-                    size="lg"
-                    onClick={handleEnrollFree}
-                    disabled={enrollFreeMutation.isPending}
-                  >
-                    {enrollFreeMutation.isPending && (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    )}
-                    Enroll for free
-                  </Button>
-                ) : (
-                  <>
-                    {isInCart ? (
-                      <Button className="w-full" size="lg" asChild>
-                        <Link href={ROUTES.CART}>Go to cart</Link>
-                      </Button>
-                    ) : (
-                      <Button
-                        className="w-full"
-                        size="lg"
-                        onClick={handleAddToCart}
-                        disabled={addToCartMutation.isPending}
-                      >
-                        {addToCartMutation.isPending && (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        Add to cart
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      size="lg"
-                      onClick={handleBuyNow}
-                    >
-                      Buy now
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              <div className="space-y-2 border-t pt-4 text-xs text-muted-foreground">
-                <p className="font-semibold text-foreground">
-                  This course includes:
-                </p>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>
-                    {formatTotalDuration(course.totalDurationCourse)} on-demand
-                    video
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Video className="h-4 w-4" />
-                  <span>{course.totalLectureCourse} lectures</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4" />
-                  <span>Certificate of completion</span>
-                </div>
-              </div>
-
-              {!course.free && !isEnrolled && (
-                <div className="space-y-3 border-t pt-4">
-                  {appliedCoupon && (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Tag className="h-3.5 w-3.5 text-primary" />
-                        <span>
-                          <strong>{appliedCoupon.code}</strong> applied (
-                          {appliedCoupon.discountPercent}% off)
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setAppliedCoupon(null)}
-                        className="text-muted-foreground hover:text-foreground"
-                        aria-label="Remove coupon"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  )}
-
-                  <form
-                    onSubmit={handleSubmit(onApplyCoupon)}
-                    className="flex items-start gap-2"
-                    noValidate
-                  >
-                    <div className="flex-1">
-                      <FieldGroup className="gap-0">
-                        <FormInput
-                          control={control}
-                          name="code"
-                          placeholder="Enter coupon code"
-                          aria-label="Coupon code"
-                          disabled={Boolean(appliedCoupon)}
-                        />
-                      </FieldGroup>
-                    </div>
-                    <Button
-                      type="submit"
-                      variant="secondary"
-                      disabled={
-                        Boolean(appliedCoupon) || applyCouponMutation.isPending
-                      }
-                    >
-                      {applyCouponMutation.isPending && (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      )}
-                      Apply
-                    </Button>
-                  </form>
-
-                  {couponError && (
-                    <p className="text-xs text-destructive">{couponError}</p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <CoursePurchaseCard course={course} />
         </aside>
       </div>
     </div>
