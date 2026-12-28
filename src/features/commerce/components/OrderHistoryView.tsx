@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ReceiptText } from "lucide-react";
+import { Price } from "@/components/Price";
 import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,9 +15,19 @@ import {
 } from "@/components/ui/Dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useUserOrdersQuery } from "@/features/commerce/api/commerceApi";
-import type { Order } from "@/types/order";
+import type { Order, OrderFailureCode } from "@/types/order";
 import { ORDER_STATUS } from "@/utils/constants";
 import { formatCurrency, formatDate } from "@/utils/format";
+
+const FAILURE_MESSAGES: Record<OrderFailureCode, string> = {
+  PAYMENT_FAILED:
+    "The payment failed or was cancelled. Please order again.",
+  EXPIRED: "This order was not paid within 15 minutes. Please order again.",
+  REPLACED:
+    "Replaced by a newer order, or the course was bought with another order.",
+  CANCELLED_BY_ADMIN: "Cancelled by an admin. Please contact support.",
+  UNDER_REVIEW: "Your payment is being checked. Please do not pay again.",
+};
 
 function getStatusVariant(
   status: string
@@ -83,6 +94,11 @@ export function OrderHistoryView() {
                     <Badge variant={getStatusVariant(order.status)}>
                       {order.status}
                     </Badge>
+                    {order.failureCode && (
+                      <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                        {FAILURE_MESSAGES[order.failureCode]}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">
                     {formatCurrency(order.totalPrice)}
@@ -144,6 +160,12 @@ export function OrderHistoryView() {
                 </div>
               </div>
 
+              {selectedOrder.failureCode && (
+                <p className="text-sm">
+                  {FAILURE_MESSAGES[selectedOrder.failureCode]}
+                </p>
+              )}
+
               <div className="divide-y rounded-lg border">
                 {selectedOrder.orderDetails.map((detail) => (
                   <div
@@ -162,9 +184,13 @@ export function OrderHistoryView() {
                     <p className="min-w-0 flex-1 truncate font-medium">
                       {detail.course.title}
                     </p>
-                    <span className="shrink-0 font-semibold">
-                      {formatCurrency(detail.price)}
-                    </span>
+                    <div className="flex shrink-0 flex-col items-end">
+                      <Price
+                        amount={detail.finalPrice}
+                        originalAmount={detail.price}
+                        className="font-semibold"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
