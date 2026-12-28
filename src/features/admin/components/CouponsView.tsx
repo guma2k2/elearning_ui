@@ -24,15 +24,19 @@ import {
   couponSchema,
   type CouponFormValues,
 } from "@/features/admin/schemas/adminSchemas";
-import type { Coupon } from "@/types/cart";
-import { toApiTimestamp, toDateTimeLocal } from "@/utils/format";
+import type { AdminCoupon } from "@/types/admin";
+import {
+  formatDateTime,
+  getBrowserTimeZone,
+  toDateTimeLocal,
+} from "@/utils/format";
 
 const PAGE_SIZE = 10;
 
 export function CouponsView() {
   const [pageNum, setPageNum] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<Coupon | null>(null);
+  const [editing, setEditing] = useState<AdminCoupon | null>(null);
 
   const couponsQuery = useAdminCouponsQuery(pageNum, PAGE_SIZE);
   const saveMutation = useSaveCouponMutation();
@@ -56,8 +60,8 @@ export function CouponsView() {
         id: editing?.id,
         payload: {
           ...values,
-          startTime: toApiTimestamp(values.startTime),
-          endTime: toApiTimestamp(values.endTime),
+          timezone: getBrowserTimeZone(),
+          maxUses: editing?.maxUses ?? null,
         },
       },
       {
@@ -124,10 +128,10 @@ export function CouponsView() {
                     </td>
                     <td className="px-4 py-3">{coupon.discountPercent}%</td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {coupon.startTime}
+                      {formatDateTime(coupon.startTime)}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {coupon.endTime}
+                      {formatDateTime(coupon.endTime)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1">
