@@ -17,7 +17,9 @@ export const API_ERROR_CODES = {
   INTERNAL_ERROR: "internal_error",
   BAD_REQUEST: "bad_request",
   ACCOUNT_NOT_VERIFIED: "account_not_verified",
+  MFA_NOT_SUPPORTED: "mfa_not_supported",
   PAYMENT_FAILED: "payment_failed",
+  UNAUTHENTICATED: "unauthenticated",
 } as const;
 
 // These codes carry technical text that is not suitable for display.
@@ -33,13 +35,11 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   unauthorized: "You do not have permission to do this.",
   auth_error: "Incorrect email or password.",
   user_email_duplicated: "This email is already in use.",
-  account_not_verified:
-    "This account is not verified yet. Check your email for a new code.",
+  account_not_verified: "This account is not verified yet.",
   account_already_verified: "This account is already verified.",
   account_disabled: "Your account has been disabled.",
   student_not_found: "No student account uses this email.",
-  invalid_code: "The code is wrong or has already been used.",
-  code_expired: "The code has expired. Please request a new one.",
+  invalid_code: "The code is wrong or has expired.",
   staff_password_login_required:
     "Admins and instructors must sign in with a password.",
   coupon_not_found: "This coupon does not exist.",

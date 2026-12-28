@@ -43,10 +43,22 @@ export async function setAuthCookies(
 
   cookieStore.set(AUTH_COOKIES.TOKEN, token, options);
   cookieStore.set(AUTH_COOKIES.ROLE, user.role, options);
+  await setUserCookie(token, user);
+}
+
+/**
+ * Updates the stored user without writing the token again. A password change can
+ * replace the token meanwhile, and writing the old one back would end the session.
+ */
+export async function setUserCookie(
+  token: string,
+  user: AuthUser
+): Promise<void> {
+  const cookieStore = await cookies();
   cookieStore.set(
     AUTH_COOKIES.USER,
     encodeURIComponent(JSON.stringify(user)),
-    options
+    getBaseCookieOptions(parseJwtMaxAge(token))
   );
 }
 

@@ -12,6 +12,9 @@ export interface AuthUser {
   gender: "" | "MALE" | "FEMALE";
   role: UserRole;
   dateOfBirth: string;
+  /** An IANA name, or null until it is saved for the account. */
+  timezone: string | null;
+  language: "en" | "vi";
 }
 
 export interface UserSummary {
@@ -23,10 +26,10 @@ export interface UserSummary {
   role: UserRole;
 }
 
-export interface LoginResponse {
-  token: string;
-  user: AuthUser;
-}
+/** The API's answer to a login and to a student's password or email change. */
+export type LoginResponse =
+  | { mfaRequired: false; token: string; user: AuthUser }
+  | { mfaRequired: true; token: null; user: null };
 
 export interface LoginRequest {
   email: string;
@@ -44,6 +47,11 @@ export interface OutboundAuthRequest {
   code: string;
   state: string;
   registrationId: SocialProvider;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface ForgotPasswordRequest {

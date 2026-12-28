@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   getAuthToken,
   getServerSession,
-  setAuthCookies,
+  setUserCookie,
 } from "@/lib/authCookies";
 import type { AuthUser } from "@/types/auth";
 
@@ -17,6 +17,8 @@ const authUserSchema = z.object({
   gender: z.enum(["", "MALE", "FEMALE"]),
   role: z.string(),
   dateOfBirth: z.string(),
+  timezone: z.string().nullable(),
+  language: z.enum(["en", "vi"]),
 });
 
 export async function GET() {
@@ -41,6 +43,6 @@ export async function PUT(request: NextRequest) {
   }
 
   const user: AuthUser = parsed.data;
-  await setAuthCookies(token, user);
+  await setUserCookie(token, user);
   return NextResponse.json({ authenticated: true, user });
 }
