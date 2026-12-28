@@ -20,7 +20,6 @@ export interface SearchFilterState {
   keyword?: string;
   catName?: string;
   categoryName?: string;
-  topicId?: string;
   ratingStar?: string;
   free: string[];
   pageNum: number;
@@ -38,7 +37,6 @@ function buildSearchQueryString(filters: SearchFilterState): string {
   } else if (filters.catName) {
     params.set("categoryName", filters.catName);
   }
-  if (filters.topicId) params.set("topicId", filters.topicId);
   if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
   for (const freeValue of filters.free) {
     params.append("free", freeValue);
@@ -52,7 +50,6 @@ function buildBrowserQueryString(filters: SearchFilterState): string {
   if (filters.keyword) params.set("keyword", filters.keyword);
   if (filters.catName) params.set("catName", filters.catName);
   if (filters.categoryName) params.set("categoryName", filters.categoryName);
-  if (filters.topicId) params.set("topicId", filters.topicId);
   if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
   for (const freeValue of filters.free) {
     params.append("free", freeValue);

@@ -23,6 +23,7 @@ import { FieldGroup } from "@/components/ui/Field";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminCategoriesQuery,
+  useAdminCategoryQuery,
   useAdminParentCategoriesQuery,
   useDeleteCategoryMutation,
   useSaveCategoryMutation,
@@ -54,7 +55,15 @@ export function CategoriesView() {
   });
 
   // The API returns -1 as the parent of a top-level category.
-  const hasParent = editing?.parentId !== undefined && editing.parentId > 0;
+  const parentId =
+    editing?.parentId && editing.parentId > 0 ? editing.parentId : undefined;
+  const isParentHidden =
+    parentId !== undefined &&
+    parentsQuery.data !== undefined &&
+    !parentsQuery.data.some((cat) => cat.id === parentId);
+  const hiddenParentQuery = useAdminCategoryQuery(
+    isParentHidden ? parentId : undefined
+  );
 
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
@@ -62,7 +71,7 @@ export function CategoriesView() {
       ? {
           name: editing.name,
           description: editing.description ?? "",
-          parentId: hasParent ? String(editing.parentId) : "",
+          parentId: String(parentId ?? ""),
           isPublish: editing.isPublish,
         }
       : { name: "", description: "", parentId: "", isPublish: true },
@@ -74,6 +83,14 @@ export function CategoriesView() {
       label: cat.name,
       value: String(cat.id),
     })),
+    ...(isParentHidden
+      ? [
+          {
+            label: `${hiddenParentQuery.data?.name ?? `#${parentId}`} (hidden)`,
+            value: String(parentId),
+          },
+        ]
+      : []),
   ];
 
   const onSave = (values: CategoryFormValues) => {

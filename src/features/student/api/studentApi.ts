@@ -17,7 +17,7 @@ import type {
   StudentProfileUpdatePayload,
 } from "@/types/student";
 import { MY_LEARNING_QUERY_KEY } from "@/utils/constants";
-import { uploadMediaFile } from "@/utils/media";
+import { uploadImage } from "@/utils/media";
 
 export function useMyLearningQuery() {
   return useQuery({
@@ -98,7 +98,7 @@ export function useUpdateProfileMutation() {
 
   return useMutation({
     mutationFn: async ({ payload, avatarFile }: UpdateProfileInput) => {
-      const photo = avatarFile ? await uploadMediaFile(avatarFile, "IMAGE") : "";
+      const photo = avatarFile ? await uploadImage(avatarFile) : "";
       const response = await axiosClient.put<AuthUser>("/students/profile", {
         ...payload,
         photo,

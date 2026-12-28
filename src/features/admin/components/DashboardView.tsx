@@ -149,7 +149,7 @@ export function DashboardView() {
             variant="outline"
             size="sm"
             disabled={timeStats.length === 0 || exportTimeMutation.isPending}
-            onClick={() => exportTimeMutation.mutate(timeStats)}
+            onClick={() => exportTimeMutation.mutate(selectedYear)}
           >
             {exportTimeMutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -228,7 +228,7 @@ export function DashboardView() {
             disabled={
               courseStats.length === 0 || exportCourseMutation.isPending
             }
-            onClick={() => exportCourseMutation.mutate(courseStats)}
+            onClick={() => exportCourseMutation.mutate(selectedYear)}
           >
             {exportCourseMutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

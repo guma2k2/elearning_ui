@@ -1,26 +1,38 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { adminKeys } from "@/features/admin/api/adminKeys";
 import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
 import { useEndSession } from "@/hooks/useEndSession";
 import { axiosClient } from "@/services/axiosClient";
-import { getApiErrorMessage, type PageResponse } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+  type PageResponse,
+} from "@/types/api";
 import type {
   AdminCoupon,
+  AdminOrder,
   AdminStudent,
   AdminUser,
   AdminUserPayload,
   CategoryPost,
   ChangeOwnEmailRequest,
   CouponPost,
+  CourseAction,
   CourseAssignPromotion,
   CourseCreateInput,
   CourseStatistic,
   CourseUpdatePayload,
   DashboardStats,
-  LecturePost,
   OrderFilters,
   Promotion,
   PromotionPost,
@@ -28,27 +40,36 @@ import type {
   QuizPost,
   SectionPost,
   TimeStatistic,
-  Topic,
-  TopicPost,
 } from "@/types/admin";
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
-import type { Course, LectureItem } from "@/types/course";
+import type { AdminCourse } from "@/types/course";
 import type {
   AnswerLecture,
   AnswerLecturePost,
   QuestionLecture,
 } from "@/types/learning";
-import type { Order } from "@/types/order";
 import type { AdminReview } from "@/types/review";
-import { uploadMediaFile } from "@/utils/media";
+import { ORDER_STATUS } from "@/utils/constants";
+import { getBrowserTimeZone } from "@/utils/format";
+import { uploadImage } from "@/utils/media";
 import { answerEndpoint } from "@/utils/user";
 
-// The API divides monthly revenue by 100, and its export divides once more.
-const REVENUE_SCALE = 100;
+const COURSE_CHANGED_CODES: readonly string[] = [
+  API_ERROR_CODES.INVALID_COURSE_STATUS,
+  API_ERROR_CODES.COURSE_UNDER_REVIEW,
+  API_ERROR_CODES.COURSE_CONTENT_CHANGED,
+];
 
-function scaleRevenue(items: TimeStatistic[]): TimeStatistic[] {
-  return items.map((item) => ({ ...item, total: item.total * REVENUE_SCALE }));
+// Asked for JSON, which is the default of axios, the API labels the Excel file
+// as JSON, and then the proxy cannot read it.
+const EXCEL_REQUEST = {
+  responseType: "blob",
+  headers: { Accept: "*/*" },
+} as const;
+
+function getYearRange(year: number) {
+  return { from: `${year}-01-01T00:00:00`, to: `${year}-12-31T23:59:59` };
 }
 
 function triggerExcelDownload(blobData: Blob, fileName: string) {
@@ -83,7 +104,7 @@ export function useTimeStatisticsQuery(year: number) {
       const res = await axiosClient.get<TimeStatistic[]>("/statistic/time", {
         params: { year },
       });
-      return scaleRevenue(res.data);
+      return res.data;
     },
   });
 }
@@ -94,12 +115,7 @@ export function useCourseStatisticsQuery(year: number) {
     queryFn: async () => {
       const res = await axiosClient.get<CourseStatistic[]>(
         "/statistic/course",
-        {
-          params: {
-            from: `${year}-01-01T00:00:00`,
-            to: `${year}-12-31T23:59:59`,
-          },
-        }
+        { params: getYearRange(year) }
       );
       return res.data;
     },
@@ -108,12 +124,11 @@ export function useCourseStatisticsQuery(year: number) {
 
 export function useExportTimeStatsMutation() {
   return useMutation({
-    mutationFn: async (data: TimeStatistic[]) => {
-      const res = await axiosClient.post<Blob>(
-        "/statistic/time/export",
-        scaleRevenue(data),
-        { responseType: "blob" }
-      );
+    mutationFn: async (year: number) => {
+      const res = await axiosClient.get<Blob>("/statistic/time/export", {
+        params: { year },
+        ...EXCEL_REQUEST,
+      });
       triggerExcelDownload(res.data, "revenue-statistics.xlsx");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
@@ -122,12 +137,11 @@ export function useExportTimeStatsMutation() {
 
 export function useExportCourseStatsMutation() {
   return useMutation({
-    mutationFn: async (data: CourseStatistic[]) => {
-      const res = await axiosClient.post<Blob>(
-        "/statistic/course/export",
-        data,
-        { responseType: "blob" }
-      );
+    mutationFn: async (year: number) => {
+      const res = await axiosClient.get<Blob>("/statistic/course/export", {
+        params: getYearRange(year),
+        ...EXCEL_REQUEST,
+      });
       triggerExcelDownload(res.data, "course-statistics.xlsx");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
@@ -161,7 +175,7 @@ export function useSaveAdminUserMutation() {
       avatarFile?: File | null;
     }) => {
       const photo = input.avatarFile
-        ? await uploadMediaFile(input.avatarFile, "IMAGE")
+        ? await uploadImage(input.avatarFile)
         : "";
       const body = { ...input.payload, photo };
       return input.id
@@ -210,7 +224,7 @@ export function useUpdateAdminProfileMutation() {
       avatarFile?: File | null;
     }) => {
       const photo = input.avatarFile
-        ? await uploadMediaFile(input.avatarFile, "IMAGE")
+        ? await uploadImage(input.avatarFile)
         : "";
       const res = await axiosClient.put<AuthUser>(`/admin/users/${input.id}`, {
         ...input.payload,
@@ -305,6 +319,18 @@ export function useAdminParentCategoriesQuery() {
   });
 }
 
+/** Also finds hidden categories, which the list of parents leaves out. */
+export function useAdminCategoryQuery(id: number | undefined) {
+  return useQuery({
+    queryKey: adminKeys.category(id ?? 0),
+    queryFn: async () => {
+      const res = await axiosClient.get<Category>(`/admin/category/${id}`);
+      return res.data;
+    },
+    enabled: id !== undefined,
+  });
+}
+
 export function useSaveCategoryMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -314,6 +340,7 @@ export function useSaveCategoryMutation() {
         : axiosClient.post("/admin/category", payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "categories"] });
+      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "category"] });
       void queryClient.invalidateQueries({ queryKey: adminKeys.parentCategories() });
       toast.success("Category saved.");
     },
@@ -334,62 +361,6 @@ export function useDeleteCategoryMutation() {
   });
 }
 
-// Topics
-export function useAdminTopicsQuery(
-  pageNum: number,
-  pageSize: number,
-  keyword: string
-) {
-  return useQuery({
-    queryKey: adminKeys.topics(pageNum, pageSize, keyword),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Topic>>(
-        "/admin/topics/paging",
-        { params: { pageNum, pageSize, ...(keyword ? { keyword } : {}) } }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useTopicsByCategoryQuery(catId?: number) {
-  return useQuery({
-    queryKey: adminKeys.topicsByCategory(catId ?? 0),
-    queryFn: async () => {
-      const res = await axiosClient.get<Topic[]>(`/topics/category/${catId}`);
-      return res.data;
-    },
-    enabled: catId !== undefined && catId > 0,
-  });
-}
-
-export function useSaveTopicMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: TopicPost }) =>
-      id
-        ? axiosClient.put(`/admin/topics/${id}`, payload)
-        : axiosClient.post("/admin/topics", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "topics"] });
-      toast.success("Topic saved.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save topic.")),
-  });
-}
-
-export function useDeleteTopicMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => axiosClient.delete(`/admin/topics/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "topics"] });
-      toast.success("Topic deleted.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete topic.")),
-  });
-}
-
 // Courses & Curriculum
 export function useAdminCoursesQuery(
   pageNum: number,
@@ -400,7 +371,7 @@ export function useAdminCoursesQuery(
   return useQuery({
     queryKey: adminKeys.courses(pageNum, pageSize, keyword, status),
     queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Course>>(
+      const res = await axiosClient.get<PageResponse<AdminCourse>>(
         "/admin/courses/paging",
         {
           params: {
@@ -420,35 +391,48 @@ export function useAdminCourseDetailQuery(courseId: number) {
   return useQuery({
     queryKey: adminKeys.courseDetail(courseId),
     queryFn: async () => {
-      const res = await axiosClient.get<Course>(`/courses/${courseId}`);
+      const res = await axiosClient.get<AdminCourse>(
+        `/admin/courses/${courseId}`
+      );
       return res.data;
     },
+    // An admin approves the version on the screen, so it is only replaced after
+    // an action on this page.
+    staleTime: Infinity,
+    gcTime: 0,
   });
+}
+
+function invalidateCourse(queryClient: QueryClient, courseId: number) {
+  void queryClient.invalidateQueries({
+    queryKey: [...adminKeys.all, "courses"],
+  });
+  return queryClient.invalidateQueries({
+    queryKey: adminKeys.courseDetail(courseId),
+  });
+}
+
+/** Shows the error, and loads the course again when someone else changed it first. */
+export function handleCourseError(
+  queryClient: QueryClient,
+  courseId: number,
+  error: unknown,
+  fallback: string
+) {
+  toast.error(getApiErrorMessage(error, fallback));
+  if (COURSE_CHANGED_CODES.includes(getApiErrorCode(error) ?? "")) {
+    return invalidateCourse(queryClient, courseId);
+  }
 }
 
 export function useCreateCourseMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CourseCreateInput) => {
-      const { title, categoryId, topicId, free } = input;
-      const { data: course } = await axiosClient.post<Course>(
-        "/admin/courses",
-        { title, categoryId, topicId, free }
-      );
-      // Creating ignores level and price, and a course without a level breaks
-      // every public list that includes it.
-      const payload: CourseUpdatePayload = { ...input, image: "" };
-      await axiosClient
-        .put(`/admin/courses/${course.id}`, payload)
-        .catch(() => {
-          throw new Error(
-            "The course was created, but its level and price were not saved. Edit the course and save its landing page."
-          );
-        });
-    },
-    onSuccess: () => toast.success("Course created."),
-    onSettled: () => {
+    mutationFn: (input: CourseCreateInput) =>
+      axiosClient.post("/admin/courses", input),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
+      toast.success("Course created.");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to create course.")),
   });
@@ -458,43 +442,55 @@ export function useUpdateCourseMutation(courseId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      payload: CourseUpdatePayload;
+      payload: Omit<CourseUpdatePayload, "image">;
       imageFile?: File | null;
     }) => {
       const image = input.imageFile
-        ? await uploadMediaFile(input.imageFile, "IMAGE")
-        : input.payload.image;
+        ? await uploadImage(input.imageFile)
+        : "";
       await axiosClient.put(`/admin/courses/${courseId}`, {
         ...input.payload,
         image,
       });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
       toast.success("Course updated.");
+      return invalidateCourse(queryClient, courseId);
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update course.")),
+    onError: (err) =>
+      handleCourseError(queryClient, courseId, err, "Unable to update course."),
   });
 }
 
-export function useUpdateCourseStatusMutation() {
+function sendCourseAction(courseId: number, action: CourseAction) {
+  const url = `/admin/courses/${courseId}`;
+  switch (action.type) {
+    case "submit":
+    case "unpublish":
+      return axiosClient.post(`${url}/${action.type}`);
+    case "approve":
+      return axiosClient.put(`${url}/status`, {
+        status: "PUBLISHED",
+        contentUpdatedAt: action.contentUpdatedAt ?? undefined,
+      });
+    case "refuse":
+      return axiosClient.put(`${url}/status`, {
+        status: "UNPUBLISHED",
+        reason: action.reason,
+      });
+  }
+}
+
+export function useCourseActionMutation(courseId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      status,
-      reason,
-    }: {
-      id: number;
-      status: string;
-      reason: string;
-    }) => axiosClient.put(`/admin/courses/${id}/status`, { status, reason }),
+    mutationFn: (action: CourseAction) => sendCourseAction(courseId, action),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
       toast.success("Course status updated.");
+      return invalidateCourse(queryClient, courseId);
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update status.")),
+    onError: (err) =>
+      handleCourseError(queryClient, courseId, err, "Unable to update status."),
   });
 }
 
@@ -521,46 +517,8 @@ export function useSaveSectionMutation(courseId: number) {
       void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
       toast.success("Section saved.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save section.")),
-  });
-}
-
-export function useSaveLectureMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      id?: number;
-      payload: LecturePost;
-      videoFile?: File | null;
-    }) => {
-      const video = input.videoFile
-        ? await uploadMediaFile(input.videoFile, "VIDEO")
-        : input.payload.video;
-      const body = { ...input.payload, video };
-      if (input.id) {
-        await axiosClient.put(`/admin/lectures/${input.id}`, body);
-        return;
-      }
-
-      // Creating only stores the title, number and section.
-      const { title, number, sectionId } = input.payload;
-      const { data: lecture } = await axiosClient.post<LectureItem>(
-        "/admin/lectures",
-        { title, number, sectionId, duration: 0 }
-      );
-      await axiosClient
-        .put(`/admin/lectures/${lecture.id}`, body)
-        .catch(() => {
-          throw new Error(
-            "The lecture was created, but its video and details were not saved. Close this form and edit the lecture."
-          );
-        });
-    },
-    onSuccess: () => toast.success("Lecture saved."),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save lecture.")),
+    onError: (err) =>
+      handleCourseError(queryClient, courseId, err, "Unable to save section."),
   });
 }
 
@@ -575,7 +533,8 @@ export function useSaveQuizMutation(courseId: number) {
       void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
       toast.success("Quiz saved.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save quiz.")),
+    onError: (err) =>
+      handleCourseError(queryClient, courseId, err, "Unable to save quiz."),
   });
 }
 
@@ -590,20 +549,27 @@ export function useSaveQuestionMutation(courseId: number) {
       void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
       toast.success("Question saved.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save question.")),
+    onError: (err) =>
+      handleCourseError(queryClient, courseId, err, "Unable to save question."),
   });
 }
 
 // Instructor Q&A
 export function useAdminCourseQuestionsQuery(courseId: number) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: adminKeys.courseQuestions(courseId),
-    queryFn: async () => {
-      const res = await axiosClient.get<QuestionLecture[]>(
-        `/question-lecture/course/${courseId}`
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const res = await axiosClient.get<PageResponse<QuestionLecture>>(
+        `/question-lecture/course/${courseId}`,
+        { params: { pageNum: pageParam } }
       );
       return res.data;
     },
+    getNextPageParam: (lastPage) =>
+      lastPage.pageNumber + 1 < lastPage.totalPages
+        ? lastPage.pageNumber + 1
+        : undefined,
   });
 }
 
@@ -731,10 +697,10 @@ export function useToggleCoursePromotionMutation(promotionId: number) {
             `/admin/remove/course/${courseId}/from/promotion/${promotionId}`
           ),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
+      toast.success("Promotion assignment updated.");
+      return queryClient.invalidateQueries({
         queryKey: adminKeys.promotionCourses(promotionId),
       });
-      toast.success("Promotion assignment updated.");
     },
     onError: (err) =>
       toast.error(getApiErrorMessage(err, "Unable to update assignment.")),
@@ -750,13 +716,15 @@ export function useAdminOrdersQuery(
   return useQuery({
     queryKey: adminKeys.orders(pageNum, pageSize, filters),
     queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Order>>(
+      const res = await axiosClient.get<PageResponse<AdminOrder>>(
         "/admin/orders/paging",
         {
           params: {
             pageNum,
             pageSize,
-            ...(filters.date && { date: filters.date }),
+            ...(filters.from && { from: `${filters.from}T00:00:00` }),
+            ...(filters.to && { to: `${filters.to}T23:59:59` }),
+            timezone: getBrowserTimeZone(),
             ...(filters.orderId && { orderId: filters.orderId }),
             ...(filters.status !== "ALL" && { status: filters.status }),
           },
@@ -767,23 +735,26 @@ export function useAdminOrdersQuery(
   });
 }
 
-export function useUpdateAdminOrderStatusMutation() {
+export function useCancelOrderMutation() {
   const queryClient = useQueryClient();
+  const invalidateOrders = () =>
+    queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "orders"] });
   return useMutation({
-    mutationFn: ({
-      id,
-      status,
-      reason,
-    }: {
-      id: string;
-      status: string;
-      reason: string;
-    }) => axiosClient.put(`/admin/orders/${id}/status`, { status, reason }),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      axiosClient.put(`/admin/orders/${id}/status`, {
+        status: ORDER_STATUS.FAILURE,
+        reason,
+      }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "orders"] });
-      toast.success("Order status updated.");
+      void invalidateOrders();
+      toast.success("Order cancelled.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update status.")),
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, "Unable to cancel the order."));
+      if (getApiErrorCode(err) === API_ERROR_CODES.INVALID_ORDER_STATUS) {
+        void invalidateOrders();
+      }
+    },
   });
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Search, ShieldCheck } from "lucide-react";
 import { FormInput, FormSelect, FormTextarea } from "@/components/Form";
@@ -22,13 +22,13 @@ import {
   useUpdateAdminReviewStatusMutation,
 } from "@/features/admin/api/adminApi";
 import {
-  statusReasonSchema,
+  reviewStatusSchema,
   statusSearchFilterSchema,
-  type StatusReasonFormValues,
+  type ReviewStatusFormValues,
   type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
 import type { AdminReview } from "@/types/review";
-import { REVIEW_STATUSES } from "@/utils/constants";
+import { REVIEW_STATUS, REVIEW_STATUSES } from "@/utils/constants";
 
 const PAGE_SIZE = 10;
 const REVIEW_STATUS_EDIT_OPTIONS = REVIEW_STATUSES.filter(
@@ -54,15 +54,16 @@ export function ReviewsView() {
     defaultValues: { keyword: "", status: "ALL" },
   });
 
-  const statusForm = useForm<StatusReasonFormValues>({
-    resolver: zodResolver(statusReasonSchema),
+  const statusForm = useForm<ReviewStatusFormValues>({
+    resolver: zodResolver(reviewStatusSchema),
     values: {
-      status: targetReview?.status ?? "PUBLISHED",
+      status: targetReview?.status ?? REVIEW_STATUS.PUBLISHED,
       reason: "",
     },
   });
+  const newStatus = useWatch({ control: statusForm.control, name: "status" });
 
-  const onUpdateStatus = (values: StatusReasonFormValues) => {
+  const onUpdateStatus = (values: ReviewStatusFormValues) => {
     if (!targetReview) return;
     updateStatusMutation.mutate(
       { id: targetReview.id, status: values.status, reason: values.reason },
@@ -204,12 +205,19 @@ export function ReviewsView() {
               label="Status"
               options={REVIEW_STATUS_EDIT_OPTIONS}
             />
-            <FormTextarea
-              control={statusForm.control}
-              name="reason"
-              label="Reason (optional)"
-              rows={3}
-            />
+            {newStatus === REVIEW_STATUS.UNPUBLISHED && (
+              <FormTextarea
+                control={statusForm.control}
+                name="reason"
+                label="Reason"
+                description={
+                  targetReview?.reason
+                    ? `Last reason: ${targetReview.reason}`
+                    : undefined
+                }
+                rows={3}
+              />
+            )}
           </FieldGroup>
           <DialogFooter>
             <Button

@@ -12,11 +12,8 @@ export const adminKeys = {
     [...adminKeys.all, "students", page, size, keyword] as const,
   categories: (page: number, size: number, keyword: string) =>
     [...adminKeys.all, "categories", page, size, keyword] as const,
+  category: (id: number) => [...adminKeys.all, "category", id] as const,
   parentCategories: () => [...adminKeys.all, "parent-categories"] as const,
-  topics: (page: number, size: number, keyword: string) =>
-    [...adminKeys.all, "topics", page, size, keyword] as const,
-  topicsByCategory: (catId: number) =>
-    [...adminKeys.all, "topics-by-category", catId] as const,
   courses: (page: number, size: number, keyword: string, status: string) =>
     [...adminKeys.all, "courses", page, size, keyword, status] as const,
   courseDetail: (id: number) => [...adminKeys.all, "course", id] as const,
