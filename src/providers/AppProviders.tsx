@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "sonner";
+import { useEndSession } from "@/hooks/useEndSession";
 import { createQueryClient } from "@/lib/queryClient";
 import {
   authBffClient,
@@ -16,8 +17,9 @@ interface AppProvidersProps {
   children: ReactNode;
 }
 
-export function AppProviders({ children }: AppProvidersProps) {
-  const [queryClient] = useState(createQueryClient);
+/** Loads the session once, and ends it when the API no longer accepts it. */
+function SessionSync() {
+  const endSession = useEndSession();
   const setUser = useAuthStore((state) => state.setUser);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const setHydrated = useAuthStore((state) => state.setHydrated);
@@ -47,15 +49,18 @@ export function AppProviders({ children }: AppProvidersProps) {
   }, [setUser, clearAuth, setHydrated]);
 
   useEffect(() => {
-    return registerUnauthorizedHandler(() => {
-      clearAuth();
-      queryClient.clear();
-      void authBffClient.post("/logout").catch(() => undefined);
-    });
-  }, [clearAuth, queryClient]);
+    return registerUnauthorizedHandler(() => void endSession());
+  }, [endSession]);
+
+  return null;
+}
+
+export function AppProviders({ children }: AppProvidersProps) {
+  const [queryClient] = useState(createQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SessionSync />
       {children}
       <Toaster richColors position="top-right" />
       <ReactQueryDevtools initialIsOpen={false} />

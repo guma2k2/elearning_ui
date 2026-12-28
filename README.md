@@ -1,150 +1,127 @@
 # E-Learning UI
 
-Giao diện web của nền tảng học trực tuyến: học viên tìm, mua và học khóa học; giảng viên và quản trị viên quản lý nội dung tại `/admin`.
+Web interface for an online learning platform: students find, buy and take courses; instructors and administrators manage content at `/admin`.
 
 **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query v5, Zustand v5, React Hook Form + Zod v4.
 
-## Chạy dự án
+## Running the project
 
-Yêu cầu Node.js 20.9 trở lên và backend đang chạy. Khai báo URL của backend trong `.env` qua biến `BACKEND_URL`.
+Requires Node.js 20.9 or later and a running backend. Set the backend URL in `.env` with the `BACKEND_URL` variable.
 
 ```bash
 npm install
 npm run dev
 ```
 
-| Lệnh | Mục đích |
+| Command | Purpose |
 | :--- | :--- |
-| `npm run dev` | Chạy môi trường phát triển |
-| `npm run typecheck` | Kiểm tra kiểu TypeScript |
-| `npm run lint` | Kiểm tra ESLint |
-| `npm run build` | Build production |
+| `npm run dev` | Start the development server |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Build for production |
 
-Quy tắc code nằm trong [AGENTS.md](AGENTS.md) và [frontend-architecture.md](.agents/rules/frontend-architecture.md).
+Coding rules are in [AGENTS.md](AGENTS.md) and [frontend-architecture.md](.agents/rules/frontend-architecture.md).
 
 ---
 
-# Workflow redesign với Claude Design
+# Redesign workflow with Claude Design
 
-Redesign đi từ design system ra màn hình, không sửa lẻ từng trang. Claude Design dùng để chọn hướng và duyệt giao diện; Claude Code đưa thiết kế vào repo. **Code là nguồn chuẩn của design system:** token nằm trong `globals.css`, component nằm trong `src/components/`. Khi hai bên khác nhau, sửa code rồi sync lại.
+The redesign starts with the design system and moves out to the screens, rather than fixing pages one by one. Use Claude Design to choose a direction and review the UI; use Claude Code to bring the design into the repo. **The code is the source of truth for the design system:** tokens live in `globals.css` and components live in `src/components/`. When the two sides differ, change the code and sync again.
 
 ```mermaid
 flowchart TD
-    A["1. Audit và brief"] --> B["2. Sync UI hiện tại sang Claude Design"]
-    B --> C["3. Chọn hướng thị giác trên 3 màn hình mẫu"]
-    C --> D["4. Xây design system trong code"]
-    D --> E["5. Sync lại design system"]
-    E --> F["6. Thiết kế một nhóm màn hình"]
-    F --> G["7. Hand off và code"]
-    G --> H["8. Kiểm tra và merge"]
-    H -->|"Nhóm tiếp theo"| F
-    H -->|"Token hoặc component đổi"| E
+    A["1. Sync the current UI to Claude Design"]
+    A --> B["2. Choose a visual direction on 3 sample screens"]
+    B --> C["3. Build the design system in code"]
+    C --> D["4. Sync the design system again"]
+    D --> E["5. Design one group of screens"]
+    E --> F["6. Hand off and code"]
+    F --> G["7. Check and merge"]
+    G -->|"Next group"| E
+    G -->|"Token or component changed"| D
 ```
 
-| Bước | Làm ở đâu | Kết quả | Xong khi |
+| Step | Where | Output | Done when |
 | :--- | :--- | :--- | :--- |
-| 1. Audit và brief | Repo | Ảnh chụp UI cũ, brief | Brief được duyệt |
-| 2. Sync UI hiện tại | Claude Code | Design system "bản cũ" | Button, Card, Field hiển thị đúng như app |
-| 3. Chọn hướng | Claude Design | 2–3 hướng cho 3 màn hình | Chốt một hướng |
-| 4. Xây design system | Claude Code | Token, primitive, pattern mới | App chạy với token mới, các lệnh kiểm tra đều qua |
-| 5. Sync lại | Claude Code | Design system "bản mới" | Một màn hình thử dùng đúng component mới |
-| 6. Thiết kế màn hình | Claude Design | Thiết kế đủ trạng thái và breakpoint | Thiết kế được duyệt |
-| 7. Hand off và code | Claude Code | Một PR cho mỗi nhóm | Khớp thiết kế, không đổi logic |
-| 8. Kiểm tra | Repo, trình duyệt | PR được duyệt | Đạt checklist ở bước 8 |
+| 1. Sync the current UI | Claude Code | "Old" design system | Button, Card and Field look the same as in the app |
+| 2. Choose a direction | Claude Design | 2–3 directions for 3 screens | One direction is chosen |
+| 3. Build the design system | Claude Code | New tokens, primitives and patterns | The app runs on the new tokens and all checks pass |
+| 4. Sync again | Claude Code | "New" design system | A test screen uses the new components correctly |
+| 5. Design the screens | Claude Design | Designs covering all states and breakpoints | The design is approved |
+| 6. Hand off and code | Claude Code | One PR per group | It matches the design with no logic changes |
+| 7. Check | Repo, browser | An approved PR | The step 7 checklist passes |
 
-## Chuẩn bị
+## Before you start
 
-- Claude Code từ phiên bản 2.1.329 để dùng `/design-sync`.
-- Gói Claude có hỗ trợ design system (Pro, Max, Ultra, Team hoặc Enterprise; tính năng đang beta). Với Enterprise, owner phải bật trước.
-- Claude Design nay nằm trong Claude. Trang riêng `claude.ai/design` đã đóng ngày 14/12/2026, nên bỏ qua các hướng dẫn cũ dùng trang này.
-- Claude Design chưa có lịch sử phiên bản. Lưu link và ảnh chụp của bản đã duyệt vào PR.
+- Claude Code 2.1.329 or later, for `/design-sync`.
+- A Claude plan that supports design systems (Pro, Max, Ultra, Team or Enterprise; the feature is in beta). On Enterprise, an owner must turn it on first.
+- Claude Design is now part of Claude. The standalone `claude.ai/design` site closed on December 14, 2026, so ignore older guides that use it.
+- Claude Design has no version history yet. Save the link and screenshots of each approved design in the PR.
 
-## Bước 1: Audit và brief
+## Step 1: Sync the current UI
 
-Chụp các màn hình chính ở 375px, 768px và 1440px để so sánh trước/sau.
-
-Hiện trạng UI (12/2026):
-
-| Hạng mục | Hiện trạng | Việc cần làm |
-| :--- | :--- | :--- |
-| Màu | Token semantic trong `globals.css`, nhưng nền tối, sao đánh giá và trạng thái thành công còn dùng thẳng `slate-*`, `amber-*`, `emerald-*` | Thêm token còn thiếu (bước 4) |
-| Bảng | 12 view tự viết `<table>` | Tạo `Table` dùng chung |
-| Trạng thái lỗi | Chỉ 6 view xử lý `isError` | Tạo `EmptyState`, `ErrorState` |
-| Thương hiệu | Đang dùng `logo-udemy.svg` và `banner-udemy.jpg` | Thay bằng logo, ảnh riêng |
-| Dark mode | Chưa có bộ token | Quyết định làm hay không trong brief |
-| Component lớn | `CourseEditView` 877 dòng, `CourseDetailView` 692 dòng | Chỉ tách phần UI mà redesign chạm tới |
-
-Brief cần trả lời:
-
-1. Người dùng chính là ai, họ cần làm gì nhanh hơn?
-2. Ba tính từ mô tả thương hiệu, và 2–3 sản phẩm tham khảo (thích điểm gì).
-3. Logo, màu và font nào bắt buộc giữ?
-4. Có dark mode không? Giao diện dùng ngôn ngữ nào?
-5. Phần nào không được đổi: route, API, phân quyền, luồng thanh toán.
-
-## Bước 2: Sync UI hiện tại
-
-Trong Claude Code, tại thư mục repo:
+In Claude Code, from the repo folder:
 
 ```text
 /design-sync
 ```
 
-Chỉ rõ nguồn: token ở `src/app/globals.css`, component ở `src/components/` (gồm `ui/`, `layout/`, `CourseCard.tsx`, `Form.tsx`). Không đưa `src/features/` vào vì các view này gắn với API.
+Name the sources: tokens in `src/app/globals.css`, components in `src/components/` (including `ui/`, `layout/`, `CourseCard.tsx` and `Form.tsx`). Leave out `src/features/`, because those views are tied to the API.
 
-Bản sync này cho Claude Design biết app có những component nào. Nó cũng mang theo phong cách cũ, nên ở bước 3 phải nói rõ là được phép thay đổi phần nhìn.
+This sync tells Claude Design which components the app has. It also carries over the old style, so in step 2 say clearly that the look is allowed to change.
 
-## Bước 3: Chọn hướng thị giác
+## Step 2: Choose a visual direction
 
-Thử trên ba màn hình đại diện cho ba kiểu bố cục:
+Try it on three screens that represent three kinds of layout:
 
-- **Trang chủ** (`/`): marketing và lưới khóa học.
-- **Trang học** (`/course/[slug]/learning`): tập trung, nhiều tương tác.
-- **Quản lý khóa học** (`/admin/courses`): bảng dày dữ liệu.
+- **Home** (`/`): marketing and a course grid.
+- **Learning page** (`/course/[slug]/learning`): focused, with a lot of interaction.
+- **Course management** (`/admin/courses`): a dense data table.
 
-Prompt mẫu:
+Sample prompt:
 
 ```text
-Dùng design system E-Learning làm danh sách component, nhưng được đổi
-màu, chữ, bo góc, khoảng cách và bố cục.
+Use the E-Learning design system as the list of components, but you may
+change color, type, corner radius, spacing and layout.
 
-Đề xuất 3 hướng thị giác khác nhau rõ rệt cho 3 màn hình: trang chủ,
-trang học, quản lý khóa học (admin). Brief: <dán brief>.
+Propose 3 clearly different visual directions for 3 screens: home, the
+learning page and course management (admin). The style I want:
+<short description, reference products, colors or logo to keep>.
 
-Với mỗi hướng, ghi: bảng màu, font (hỗ trợ tiếng Việt), thang chữ,
-bo góc, mật độ và lý do phù hợp với người học.
+For each direction, give: the palette, font (must support Vietnamese),
+type scale, corner radius, density and why it suits learners.
 ```
 
-Chốt **một** hướng rồi mới sang bước 4. Chưa thiết kế các màn hình còn lại.
+Settle on **one** direction before step 3. Don't design the remaining screens yet.
 
-## Bước 4: Xây design system trong code
+## Step 3: Build the design system in code
 
-Làm từ dưới lên, mỗi lớp một PR:
+Work from the bottom up, one PR per layer:
 
 ```text
-Token        src/app/globals.css        màu, chữ, bo góc, bóng
+Tokens       src/app/globals.css        color, type, radius, shadow
   ↓
-Primitive    src/components/ui/         Button, Input, Card, Dialog, Table, Tabs
+Primitives   src/components/ui/         Button, Input, Card, Dialog, Table, Tabs
   ↓
-Pattern      src/components/            CourseCard, EmptyState, ErrorState, Form
+Patterns     src/components/            CourseCard, EmptyState, ErrorState, Form
   ↓
 Layout       src/components/layout/     SiteHeader, SiteFooter
              src/features/admin/        AdminShell
   ↓
-Màn hình     src/features/<domain>/     bước 6 và 7
+Screens      src/features/<domain>/     steps 5 and 6
 ```
 
-### Token
+### Tokens
 
-Giữ tên token shadcn hiện có (`primary`, `muted`, `border`...) và chỉ đổi giá trị; các component đang dùng chúng sẽ tự cập nhật. Thêm token cho các màu đang viết cứng:
+Keep the existing shadcn token names (`primary`, `muted`, `border`...) and change only their values; components that use them update automatically. Add tokens for the colors that are currently hardcoded:
 
-| Token đề xuất | Thay cho | Dùng ở |
+| Proposed token | Replaces | Used in |
 | :--- | :--- | :--- |
-| `inverse`, `inverse-foreground`, `inverse-muted`, `inverse-border` | `slate-*` | Sidebar admin, đầu trang khóa học, trang học |
-| `rating` | `amber-*` | `StarRating`, biểu đồ đánh giá |
-| `success`, `success-foreground` | `emerald-*` | Thanh toán, quiz, bài đã học |
+| `inverse`, `inverse-raised`, `inverse-foreground`, `inverse-muted` | `slate-*` | Admin sidebar, course page header, learning page |
+| `rating`, `rating-text` | `amber-*` | `StarRating`, rating chart |
+| `success`, `success-subtle`, `success-subtle-foreground` | `emerald-*` | Payment, quizzes, completed lessons |
 
-Mỗi token khai báo ở hai nơi trong `globals.css`:
+Declare each token in two places in `globals.css`:
 
 ```css
 :root {
@@ -156,68 +133,69 @@ Mỗi token khai báo ở hai nơi trong `globals.css`:
 }
 ```
 
-Sau đó dùng `text-rating`, `fill-rating`. Nếu đổi font, sửa trong `src/app/layout.tsx` và giữ subset `vietnamese`.
+Then use `text-rating` and `fill-rating`. To change the font, edit `src/app/layout.tsx` and keep the `vietnamese` subset.
 
-### Component
+### Components
 
-- Giữ nguyên props của component có sẵn để không phải sửa hàng loạt nơi gọi.
-- Component shadcn mới phải đổi tên file theo quy ước repo (`Table.tsx`, không phải `table.tsx`).
-- Chỉ tạo component khi có từ hai nơi dùng trở lên.
-- Mỗi component tương tác cần đủ trạng thái: default, hover, focus, disabled, loading, error (nếu áp dụng).
+- Keep the props of existing components, so you don't have to edit every place that uses them.
+- Rename the files of new shadcn components to follow the repo convention (`Table.tsx`, not `table.tsx`).
+- Create a component only when it's used in two or more places.
+- Give each interactive component all its states: default, hover, focus, disabled, loading and error (where they apply).
 
-## Bước 5: Sync lại
+## Step 4: Sync again
 
-Chạy lại `/design-sync` sau khi PR của bước 4 được merge, và mỗi khi token hoặc component dùng chung thay đổi. Trang design system đã sync là chỉ đọc, nên mọi chỉnh sửa đều thực hiện trong code.
+Run `/design-sync` again after the step 3 PRs are merged, and whenever a token or shared component changes. The synced design system page is read-only, so make every change in the code.
 
-Kiểm tra bằng cách yêu cầu Claude Design dựng lại trang đăng nhập. Nếu kết quả dùng sai màu hoặc tự chế nút mới, thêm ghi chú sử dụng, ví dụ "`destructive` chỉ dùng cho hành động xóa".
+To check it, ask Claude Design to rebuild the sign-in page. If the result uses the wrong colors or invents a new button, add a usage note, such as "`destructive` is only for delete actions".
 
-## Bước 6: Thiết kế từng nhóm màn hình
+## Step 5: Design each group of screens
 
-| Thứ tự | Nhóm | Route | Code |
+| Order | Group | Routes | Code |
 | :--- | :--- | :--- | :--- |
-| 1 | Khám phá khóa học | `/`, `/courses/search`, `/courses/[courseId]` | `features/catalog` |
-| 2 | Tài khoản | `/login`, `/register`, `/forgotpassword`, `/password-confirm`, `/verify/...` | `features/auth` |
-| 3 | Mua hàng | `/cart`, `/payment/checkout`, `/purchase-history`, `/vn-pay-callback` | `features/commerce` |
-| 4 | Học tập | `/my-learning`, `/profile`, `/course/[slug]/learning` | `features/student`, `features/learning` |
-| 5 | Quản trị | `/admin/**` | `features/admin` |
+| 1 | Course discovery | `/`, `/courses/search`, `/courses/[courseId]` | `features/catalog` |
+| 2 | Account | `/login`, `/register`, `/forgotpassword`, `/password-confirm`, `/verify/...` | `features/auth` |
+| 3 | Purchase | `/cart`, `/payment/checkout`, `/purchase-history`, `/vn-pay-callback` | `features/commerce` |
+| 4 | Learning | `/my-learning`, `/profile`, `/course/[slug]/learning` | `features/student`, `features/learning` |
+| 5 | Admin | `/admin/**` | `features/admin` |
 
-Với nhóm quản trị, thiết kế một mẫu "danh sách + bộ lọc + dialog" rồi áp dụng cho các trang danh sách; chỉ thiết kế riêng dashboard và trang sửa khóa học.
+For the admin group, design one "list + filters + dialog" template and apply it to the list pages. Only the dashboard and the course edit page need their own designs.
 
-Prompt mẫu:
-
-```text
-Thiết kế trang chi tiết khóa học bằng design system E-Learning.
-Chỉ dùng component có sẵn; nếu thiếu, liệt kê riêng, không tự thêm.
-
-Dữ liệu thật trên trang: <liệt kê các trường API trả về>.
-Hành động: thêm vào giỏ, mua ngay, xem đánh giá.
-Trạng thái: loading, rỗng, lỗi, chưa đăng nhập, đã mua.
-Kích thước: 375px và 1440px.
-Đặt tên artboard theo mẫu: CourseDetail / <trạng thái> / <kích thước>.
-```
-
-Duyệt thiết kế trước khi hand off. Dữ liệu mà API chưa có phải được bỏ khỏi thiết kế hoặc tách thành việc của backend.
-
-## Bước 7: Hand off và code
-
-Tạo nhánh cho nhóm, ví dụ `redesign/catalog`. Trong Claude Design, mở menu dưới tên thiết kế và chọn **Hand off to Claude Code**. Cách khác: dán link thiết kế vào Claude Code đang mở tại repo.
-
-Prompt mẫu:
+Sample prompt:
 
 ```text
-Triển khai thiết kế này vào src/features/catalog/components/CourseDetailView.tsx:
-<link thiết kế>
+Design the course detail page with the E-Learning design system.
+Use existing components only; if one is missing, list it separately
+instead of adding it.
 
-- Tuân theo AGENTS.md.
-- Chỉ đổi phần hiển thị. Giữ nguyên API, query key, schema, route và phân quyền.
-- Dùng token và component có sẵn, không viết cứng màu.
-- Cập nhật skeleton trong loading.tsx cho khớp bố cục mới.
-- Liệt kê điểm nào khác thiết kế và lý do.
+Real data on the page: <list the fields the API returns>.
+Actions: add to cart, buy now, view reviews.
+States: loading, empty, error, signed out, already purchased.
+Sizes: 375px and 1440px.
+Name artboards like this: CourseDetail / <state> / <size>.
 ```
 
-HTML/CSS từ Claude Design là bản tham chiếu. Không dán thẳng vào repo.
+Approve the design before handing it off. If the design needs data the API doesn't provide, remove it or split it out as backend work.
 
-## Bước 8: Kiểm tra và merge
+## Step 6: Hand off and code
+
+Create a branch for the group, such as `redesign/catalog`. In Claude Design, open the menu under the design's name and choose **Hand off to Claude Code**. Or paste the design link into Claude Code while it's open in the repo.
+
+Sample prompt:
+
+```text
+Implement this design in src/features/catalog/components/CourseDetailView.tsx:
+<design link>
+
+- Follow AGENTS.md.
+- Change only the presentation. Keep the API, query keys, schemas, routes and permissions as they are.
+- Use existing tokens and components; don't hardcode colors.
+- Update the skeleton in loading.tsx to match the new layout.
+- List anything that differs from the design, and why.
+```
+
+Treat the HTML/CSS from Claude Design as a reference. Don't paste it straight into the repo.
+
+## Step 7: Check and merge
 
 ```bash
 npm run typecheck
@@ -225,20 +203,20 @@ npm run lint
 npm run build
 ```
 
-Checklist cho mỗi PR:
+Checklist for each PR:
 
-- [ ] Khớp thiết kế ở 375px, 768px và 1440px; có ảnh trước/sau và link thiết kế.
-- [ ] Đủ trạng thái loading, rỗng, lỗi.
-- [ ] Không viết cứng màu; không còn `slate-*`, `amber-*`, `emerald-*` trong file đã sửa.
-- [ ] Dùng được bằng bàn phím, thấy rõ focus, độ tương phản chữ đạt WCAG AA (4.5:1).
-- [ ] Tiếng Việt có dấu hiển thị đúng, chữ dài không vỡ bố cục.
-- [ ] Luồng chính của nhóm vẫn chạy với backend thật (ví dụ: thêm vào giỏ → thanh toán → callback VNPay).
-- [ ] Không import chéo giữa các thư mục trong `src/features/`.
-- [ ] Nếu đổi token hoặc component dùng chung: đã chạy lại `/design-sync`.
+- [ ] Matches the design at 375px, 768px and 1440px, with before/after screenshots and the design link.
+- [ ] Covers the loading, empty and error states.
+- [ ] No hardcoded colors; no `slate-*`, `amber-*` or `emerald-*` left in the edited files.
+- [ ] Works with the keyboard, focus is clearly visible, and text contrast meets WCAG AA (4.5:1).
+- [ ] Vietnamese diacritics display correctly, and long text doesn't break the layout.
+- [ ] The group's main flow still works with the real backend (for example: add to cart → pay → VNPay callback).
+- [ ] No imports between sibling folders in `src/features/`.
+- [ ] If a token or shared component changed: `/design-sync` has been run again.
 
-## Tài liệu Claude Design
+## Claude Design documentation
 
-- [Bắt đầu với Claude Design](https://support.claude.com/en/articles/14604416-get-started-with-claude-design)
-- [Thiết lập design system](https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design)
-- [Tạo design system với Claude](https://academy.claude.com/tutorials/create-a-design-system-with-claude)
-- [Dùng Claude Design cho prototype và UX](https://academy.claude.com/tutorials/using-claude-design-for-prototypes-and-ux)
+- [Get started with Claude Design](https://support.claude.com/en/articles/14604416-get-started-with-claude-design)
+- [Set up your design system](https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design)
+- [Create a design system with Claude](https://academy.claude.com/tutorials/create-a-design-system-with-claude)
+- [Use Claude Design for prototypes and UX](https://academy.claude.com/tutorials/using-claude-design-for-prototypes-and-ux)

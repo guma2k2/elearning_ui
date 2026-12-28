@@ -18,7 +18,7 @@ import {
   ROUTES,
   courseDetailRoute,
 } from "@/utils/constants";
-import { formatCurrency } from "@/utils/format";
+import { formatCurrency, formatTotalDuration } from "@/utils/format";
 
 export interface SearchFilterState {
   keyword?: string;
@@ -277,7 +277,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-xs text-muted-foreground">
                           {course.totalLectures} lectures &bull;{" "}
-                          {course.totalDurationCourse}
+                          {formatTotalDuration(course.totalDurationCourse)}
                         </span>
                         {course.level && (
                           <Badge variant="secondary">{course.level}</Badge>

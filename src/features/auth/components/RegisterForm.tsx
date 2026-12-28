@@ -19,22 +19,25 @@ import {
 import { FieldGroup } from "@/components/ui/Field";
 import { useRegisterMutation } from "@/features/auth/api/authApi";
 import {
-  registerSchema,
+  createRegisterSchema,
   type RegisterFormValues,
 } from "@/features/auth/schemas/authSchemas";
+import { usePasswordPolicyQuery } from "@/hooks/usePasswordPolicyQuery";
 import {
   API_ERROR_CODES,
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
 import { ROUTES } from "@/utils/constants";
+import { describePasswordPolicy } from "@/utils/passwordPolicy";
 
 export function RegisterForm() {
   const router = useRouter();
   const registerMutation = useRegisterMutation();
+  const { data: passwordPolicy } = usePasswordPolicyQuery();
 
   const { control, handleSubmit, reset } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(createRegisterSchema(passwordPolicy)),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
 
@@ -93,6 +96,7 @@ export function RegisterForm() {
               control={control}
               name="password"
               label="Password"
+              description={describePasswordPolicy(passwordPolicy)}
               type="password"
               autoComplete="new-password"
             />

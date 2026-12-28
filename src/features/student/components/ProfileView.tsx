@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Upload, User } from "lucide-react";
+import { ChangePasswordCard } from "@/components/ChangePasswordCard";
 import { FormInput, FormSelect } from "@/components/Form";
 import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
 import { Button } from "@/components/ui/Button";
@@ -18,7 +19,11 @@ import {
 import { FieldGroup } from "@/components/ui/Field";
 import type { SelectOption } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useUpdateProfileMutation } from "@/features/student/api/studentApi";
+import {
+  useChangePasswordMutation,
+  useUpdateProfileMutation,
+} from "@/features/student/api/studentApi";
+import { ChangeEmailCard } from "@/features/student/components/ChangeEmailCard";
 import {
   profileSchema,
   type ProfileFormValues,
@@ -36,6 +41,7 @@ export function ProfileView() {
   const user = useAuthStore((state) => state.user);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const updateMutation = useUpdateProfileMutation();
+  const changePasswordMutation = useChangePasswordMutation();
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -46,18 +52,14 @@ export function ProfileView() {
       ? {
           firstName: user.firstName,
           lastName: user.lastName,
-          email: user.email,
           gender: user.gender,
           dateOfBirth: user.dateOfBirth,
-          password: "",
         }
       : {
           firstName: "",
           lastName: "",
-          email: "",
           gender: "",
           dateOfBirth: "",
-          password: "",
         },
   });
 
@@ -65,7 +67,7 @@ export function ProfileView() {
     return (
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         <Skeleton className="h-9 w-56" />
-        <FormCardSkeleton fields={5} showAvatar />
+        <FormCardSkeleton fields={4} showAvatar />
       </div>
     );
   }
@@ -86,17 +88,15 @@ export function ProfileView() {
         id: user.id,
         firstName: values.firstName,
         lastName: values.lastName,
-        email: values.email,
         ...(values.gender && { gender: values.gender }),
         ...(values.dateOfBirth && splitDate(values.dateOfBirth)),
-        password: values.password,
       },
     });
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div>
         <h1 className="text-3xl font-bold tracking-tight">
           Profile & Settings
         </h1>
@@ -162,13 +162,6 @@ export function ProfileView() {
                 />
               </div>
 
-              <FormInput
-                control={control}
-                name="email"
-                label="Email"
-                type="email"
-              />
-
               <FormSelect
                 control={control}
                 name="gender"
@@ -183,15 +176,6 @@ export function ProfileView() {
                 type="date"
               />
 
-              <FormInput
-                control={control}
-                name="password"
-                label="New password"
-                type="password"
-                placeholder="Leave blank to keep current password"
-                autoComplete="new-password"
-              />
-
               <div className="pt-2">
                 <Button type="submit" disabled={updateMutation.isPending}>
                   {updateMutation.isPending && (
@@ -204,6 +188,9 @@ export function ProfileView() {
           </form>
         </CardContent>
       </Card>
+
+      <ChangeEmailCard currentEmail={user.email} />
+      <ChangePasswordCard mutation={changePasswordMutation} />
     </div>
   );
 }

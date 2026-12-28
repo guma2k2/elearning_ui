@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createNewEmailSchema } from "@/utils/newEmail";
 
 export const reviewSchema = z.object({
   ratingStar: z.number().int().min(1, "Please select a rating.").max(5),
@@ -21,17 +22,28 @@ export const profileSchema = z.object({
     .trim()
     .min(1, "Last name is required.")
     .max(20, "Last name cannot exceed 20 characters."),
-  email: z
-    .email("Please enter a valid email address.")
-    .max(50, "Email cannot exceed 50 characters."),
   gender: z.enum(["", "MALE", "FEMALE"]),
   dateOfBirth: z.string(),
-  password: z
-    .string()
-    .refine(
-      (value) => value === "" || value.length >= 6,
-      "Password must be at least 6 characters."
-    ),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export function createEmailChangeRequestSchema(currentEmail: string) {
+  return z.object({ newEmail: createNewEmailSchema(currentEmail) });
+}
+
+export type EmailChangeRequestFormValues = z.infer<
+  ReturnType<typeof createEmailChangeRequestSchema>
+>;
+
+const emailCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, "Enter the 6-digit code.");
+
+export const emailCodesSchema = z.object({
+  currentEmailCode: emailCodeSchema,
+  newEmailCode: emailCodeSchema,
+});
+
+export type EmailCodesFormValues = z.infer<typeof emailCodesSchema>;

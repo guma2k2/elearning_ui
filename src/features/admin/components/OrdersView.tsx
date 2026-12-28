@@ -94,11 +94,10 @@ export function OrdersView() {
             aria-label="Order date"
           />
         </div>
-        <div className="w-36">
+        <div className="w-80">
           <FormInput
             control={filterForm.control}
             name="orderId"
-            inputMode="numeric"
             placeholder="Order ID"
             aria-label="Order ID"
           />

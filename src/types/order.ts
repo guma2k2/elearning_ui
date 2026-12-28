@@ -22,7 +22,7 @@ export interface OrderDetail {
 }
 
 export interface Order {
-  id: number;
+  id: string;
   student: string;
   coupon: string;
   createdAt: string;

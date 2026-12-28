@@ -9,6 +9,11 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
   year: "numeric",
 });
 
+const dateTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "short",
+  timeStyle: "medium",
+});
+
 export function formatCurrency(price: number): string {
   return currencyFormatter.format(price);
 }
@@ -20,21 +25,35 @@ export function formatDuration(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
 }
 
-/** Converts "dd/MM/yyyy HH:mm:ss" from the API to a datetime-local value. */
-export function toDateTimeLocal(apiTimestamp: string): string {
-  const [date, time] = apiTimestamp.split(" ");
-  return `${date.split("/").reverse().join("-")}T${time}`;
+/** Formats the length of a course. The API returns null when it is unknown. */
+export function formatTotalDuration(totalSeconds: number | null): string {
+  const wholeSeconds = Math.floor(totalSeconds ?? 0);
+  const hours = Math.floor(wholeSeconds / 3600);
+  const minutes = Math.floor((wholeSeconds % 3600) / 60);
+  const seconds = wholeSeconds % 60;
+  if (hours > 0) {
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  }
+  return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
 }
 
-/** Converts a datetime-local value to the "yyyy-MM-dd HH:mm:ss" the API reads. */
-export function toApiTimestamp(dateTimeLocal: string): string {
-  const [date, time] = dateTimeLocal.split("T");
-  // Browsers leave out the seconds when they are zero.
-  return `${date} ${time.length === 5 ? `${time}:00` : time}`;
+export function getBrowserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-export function formatDate(apiTimestamp: string): string {
-  return dateFormatter.format(new Date(toDateTimeLocal(apiTimestamp)));
+/** Converts a UTC time from the API to a datetime-local value in the browser's time zone. */
+export function toDateTimeLocal(utcTimestamp: string): string {
+  const date = new Date(utcTimestamp);
+  const offsetMs = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 19);
+}
+
+export function formatDate(utcTimestamp: string): string {
+  return dateFormatter.format(new Date(utcTimestamp));
+}
+
+export function formatDateTime(utcTimestamp: string): string {
+  return dateTimeFormatter.format(new Date(utcTimestamp));
 }
 
 /** Splits "yyyy-MM-dd" into the separate fields the API expects. */

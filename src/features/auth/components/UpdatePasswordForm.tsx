@@ -19,11 +19,13 @@ import {
 import { FieldGroup } from "@/components/ui/Field";
 import { useUpdatePasswordMutation } from "@/features/auth/api/authApi";
 import {
-  updatePasswordSchema,
+  createUpdatePasswordSchema,
   type UpdatePasswordFormValues,
 } from "@/features/auth/schemas/authSchemas";
+import { usePasswordPolicyQuery } from "@/hooks/usePasswordPolicyQuery";
 import { getApiErrorMessage } from "@/types/api";
 import { ROUTES } from "@/utils/constants";
+import { describePasswordPolicy } from "@/utils/passwordPolicy";
 
 interface UpdatePasswordFormProps {
   resetToken: string;
@@ -34,9 +36,10 @@ export function UpdatePasswordForm({
 }: UpdatePasswordFormProps) {
   const router = useRouter();
   const updateMutation = useUpdatePasswordMutation();
+  const { data: passwordPolicy } = usePasswordPolicyQuery();
 
   const { control, handleSubmit, reset } = useForm<UpdatePasswordFormValues>({
-    resolver: zodResolver(updatePasswordSchema),
+    resolver: zodResolver(createUpdatePasswordSchema(passwordPolicy)),
     defaultValues: { password: "", confirmPassword: "" },
   });
 
@@ -78,6 +81,7 @@ export function UpdatePasswordForm({
               control={control}
               name="password"
               label="New password"
+              description={describePasswordPolicy(passwordPolicy)}
               type="password"
               autoComplete="new-password"
             />
