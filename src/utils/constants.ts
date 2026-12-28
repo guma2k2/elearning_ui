@@ -127,6 +127,26 @@ export function courseDetailRoute(id: number | string): string {
   return `/courses/${id}`;
 }
 
+export function cartCheckoutRoute(couponCode?: string): string {
+  return withCouponCode(`${ROUTES.PAYMENT}/checkout`, couponCode);
+}
+
+export function courseCheckoutRoute(
+  courseId: number,
+  couponCode?: string
+): string {
+  return withCouponCode(
+    `${ROUTES.PAYMENT}/checkout/course/${courseId}`,
+    couponCode
+  );
+}
+
+function withCouponCode(route: string, couponCode?: string): string {
+  return couponCode
+    ? `${route}?couponCode=${encodeURIComponent(couponCode)}`
+    : route;
+}
+
 export function courseLearningRoute(slug: string): string {
   return `/course/${encodeURIComponent(slug)}/learning`;
 }

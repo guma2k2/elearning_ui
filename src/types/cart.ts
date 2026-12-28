@@ -1,10 +1,13 @@
 import type { CourseListItem } from "@/types/course";
 import type { OwnReview } from "@/types/review";
 
+export type CartAvailability = "AVAILABLE" | "OWNED" | "NOT_ON_SALE";
+
 export interface CartItem {
   id: number;
   course: CourseListItem;
   buyLater: boolean;
+  availability: CartAvailability;
 }
 
 export interface Coupon {

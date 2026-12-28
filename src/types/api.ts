@@ -19,6 +19,7 @@ export const API_ERROR_CODES = {
   ACCOUNT_NOT_VERIFIED: "account_not_verified",
   MFA_NOT_SUPPORTED: "mfa_not_supported",
   PAYMENT_FAILED: "payment_failed",
+  PAYMENT_UNDER_REVIEW: "payment_under_review",
   UNAUTHENTICATED: "unauthenticated",
 } as const;
 
@@ -42,10 +43,16 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   invalid_code: "The code is wrong or has expired.",
   staff_password_login_required:
     "Admins and instructors must sign in with a password.",
+  course_not_found: "This course is not available anymore.",
+  course_already_enrolled: "You already own this course.",
   coupon_not_found: "This coupon does not exist.",
   coupon_expired: "This coupon is not active.",
+  coupon_used_up: "This coupon has no uses left.",
+  coupon_already_used: "You have already used this coupon.",
+  order_expired:
+    "This order was not paid in time. Please order again.",
   payment_already_processed:
-    "This order was already processed. Please create a new one.",
+    "This order was already processed. Check your purchase history before ordering again.",
   question_already_answered: "Answered questions cannot be deleted.",
   promotion_conflict:
     "This course is already in this promotion or in one that overlaps with it.",

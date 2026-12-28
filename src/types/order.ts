@@ -6,6 +6,13 @@ export type OrderStatus =
   | "FAILURE"
   | (string & {});
 
+export type OrderFailureCode =
+  | "PAYMENT_FAILED"
+  | "EXPIRED"
+  | "REPLACED"
+  | "CANCELLED_BY_ADMIN"
+  | "UNDER_REVIEW";
+
 export interface OrderDetailPost {
   courseId: number;
 }
@@ -19,6 +26,8 @@ export interface OrderDetail {
   id: number;
   course: CourseBrief;
   price: number;
+  /** What the student pays, after the promotion and the coupon. */
+  finalPrice: number;
 }
 
 export interface Order {
@@ -27,6 +36,12 @@ export interface Order {
   coupon: string;
   createdAt: string;
   status: OrderStatus;
+  failureCode: OrderFailureCode | null;
   totalPrice: number;
   orderDetails: OrderDetail[];
+}
+
+export interface OrderStatusResponse {
+  status: OrderStatus;
+  failureCode: OrderFailureCode | null;
 }
