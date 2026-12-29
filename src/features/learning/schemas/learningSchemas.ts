@@ -1,35 +1,21 @@
 import { z } from "zod";
 
-export const noteSchema = z.object({
-  content: z
-    .string()
-    .trim()
-    .min(1, "Note content is required.")
-    .max(500, "Notes cannot exceed 500 characters."),
-});
+export const MAX_NOTE_LENGTH = 500;
+export const MAX_QUESTION_TITLE_LENGTH = 255;
+/** For the details of a question and for an answer. */
+export const MAX_QUESTION_TEXT_LENGTH = 5000;
 
-export type NoteFormValues = z.infer<typeof noteSchema>;
+// Without texts, because the buttons stay off until the forms are valid.
+
+export function createPostSchema(maxLength: number) {
+  return z.object({ content: z.string().trim().min(1).max(maxLength) });
+}
+
+export type PostFormValues = z.infer<ReturnType<typeof createPostSchema>>;
 
 export const questionLectureSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Question title is required.")
-    .max(255, "Question title cannot exceed 255 characters."),
-  description: z
-    .string()
-    .trim()
-    .max(5000, "Question details cannot exceed 5,000 characters."),
+  title: z.string().trim().min(1).max(MAX_QUESTION_TITLE_LENGTH),
+  description: z.string().trim().max(MAX_QUESTION_TEXT_LENGTH),
 });
 
 export type QuestionLectureFormValues = z.infer<typeof questionLectureSchema>;
-
-export const answerLectureSchema = z.object({
-  content: z
-    .string()
-    .trim()
-    .min(1, "Answer cannot be empty.")
-    .max(5000, "Answer cannot exceed 5,000 characters."),
-});
-
-export type AnswerLectureFormValues = z.infer<typeof answerLectureSchema>;

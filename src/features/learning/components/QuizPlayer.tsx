@@ -1,26 +1,40 @@
 import { useRef, useState } from "react";
-import { HelpCircle, Loader2, RotateCcw } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { QuizQuestion } from "@/components/QuizQuestion";
-import { Badge } from "@/components/ui/Badge";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
 import {
   isQuizChangedError,
   useSubmitQuizMutation,
 } from "@/features/learning/api/learningApi";
+import { QuestionTiles } from "@/features/learning/components/QuestionTiles";
+import { QuizHeader } from "@/features/learning/components/QuizHeader";
 import { QuizResult } from "@/features/learning/components/QuizResult";
+import { useSubmitOnce } from "@/features/learning/hooks/useSubmitOnce";
+import { useMessages } from "@/i18n/LanguageProvider";
+import { getApiErrorMessage } from "@/types/api";
 import type { LearnQuestion, LearnQuiz } from "@/types/learning";
 
 interface QuizPlayerProps {
   slug: string;
+  sectionTitle: string;
   quiz: LearnQuiz;
+  onPreviousLesson: (() => void) | undefined;
+  onNextLesson: (() => void) | undefined;
 }
 
-export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
+export function QuizPlayer({
+  slug,
+  sectionTitle,
+  quiz,
+  onPreviousLesson,
+  onNextLesson,
+}: QuizPlayerProps) {
   const { questions } = quiz;
+  const { apiErrors, quiz: texts } = useMessages();
   const submitMutation = useSubmitQuizMutation(slug, quiz.id);
-  // Two fast clicks arrive before the button is disabled.
-  const isSubmittingRef = useRef(false);
+  const submitOnce = useSubmitOnce(submitMutation.isPending);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [chosenIds, setChosenIds] = useState<Record<number, number[]>>({});
 
@@ -34,42 +48,51 @@ export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
     submitMutation.reset();
     setQuestionIndex(0);
     setChosenIds({});
+    titleRef.current?.focus();
   };
+
+  const header = (
+    <QuizHeader sectionTitle={sectionTitle} quiz={quiz} titleRef={titleRef} />
+  );
 
   if (submitMutation.data) {
     return (
-      <QuizResult
-        quiz={quiz}
-        result={submitMutation.data}
-        getChosenIds={getChosenIds}
-        onRetry={handleRestart}
-      />
+      <>
+        {header}
+        <QuizResult
+          quiz={quiz}
+          result={submitMutation.data}
+          getChosenIds={getChosenIds}
+          onRetry={handleRestart}
+          onPreviousLesson={onPreviousLesson}
+          onNextLesson={onNextLesson}
+        />
+      </>
     );
   }
 
   if (questions.length === 0) {
     return (
-      <Card className="mx-auto max-w-2xl">
-        <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
-          <HelpCircle className="h-10 w-10 text-muted-foreground" />
-          <h2 className="text-xl font-semibold">{quiz.title}</h2>
-          <p className="text-sm text-muted-foreground">
-            This quiz has no questions yet.
-          </p>
-        </CardContent>
-      </Card>
+      <>
+        {header}
+        <p className="text-sm text-muted-foreground">{texts.empty}</p>
+      </>
     );
   }
 
-  const currentIndex = Math.min(questionIndex, questions.length - 1);
+  const isAnswered = (question: LearnQuestion) =>
+    getChosenIds(question).length > 0;
+  const lastIndex = questions.length - 1;
+  const answeredCount = questions.filter(isAnswered).length;
+  const isComplete = answeredCount === questions.length;
+  const lastOpenIndex = isComplete
+    ? lastIndex
+    : questions.findIndex((question) => !isAnswered(question));
+  const currentIndex = Math.min(questionIndex, lastOpenIndex);
   const question = questions[currentIndex];
-  const currentIds = getChosenIds(question);
-  const isLastQuestion = currentIndex === questions.length - 1;
-  const isComplete = questions.every((item) => getChosenIds(item).length > 0);
+  const { error, isPending } = submitMutation;
 
-  const handleSubmit = () => {
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
+  const handleSubmit = () =>
     submitMutation.mutate(
       {
         answers: questions.map((item) => ({
@@ -77,101 +100,83 @@ export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
           answerIds: getChosenIds(item),
         })),
       },
-      {
-        onError: (error) => {
-          if (isQuizChangedError(error)) {
-            setQuestionIndex(0);
-          }
-        },
-        onSettled: () => {
-          isSubmittingRef.current = false;
-        },
-      }
+      { onSuccess: () => titleRef.current?.focus() }
     );
-  };
 
   return (
-    <Card className="mx-auto w-full max-w-3xl">
-      <CardContent className="space-y-6 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
-          <div>
-            <p className="text-xs font-medium text-primary">
-              Quiz &bull; Question {currentIndex + 1} of {questions.length}
-            </p>
-            <h2 className="mt-1 text-xl font-bold">{quiz.title}</h2>
-          </div>
-          <div className="flex items-center gap-2">
-            {typeof quiz.bestScore === "number" && (
-              <Badge variant="secondary">Best score {quiz.bestScore}%</Badge>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleRestart}
-              disabled={submitMutation.isPending}
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Restart
-            </Button>
-          </div>
-        </div>
+    <>
+      {header}
+      <QuestionTiles
+        count={questions.length}
+        currentIndex={currentIndex}
+        lastOpenIndex={lastOpenIndex}
+        isAnswered={(index) => isAnswered(questions[index])}
+        onOpen={setQuestionIndex}
+        disabled={isPending}
+      >
+        <span className="ml-auto tabular-nums text-muted-foreground">
+          {texts.answered(answeredCount, questions.length)}
+        </span>
+      </QuestionTiles>
 
-        {quiz.description && (
-          <p className="whitespace-pre-line text-sm text-muted-foreground">
-            {quiz.description}
-          </p>
-        )}
+      <QuizQuestion
+        key={question.id}
+        id={question.id}
+        title={question.title}
+        type={question.type}
+        answers={question.answers.map(({ id, answerText }) => ({
+          id,
+          text: answerText,
+        }))}
+        selectedIds={getChosenIds(question)}
+        onChange={(ids) =>
+          setChosenIds((prev) => ({ ...prev, [question.id]: ids }))
+        }
+        disabled={isPending}
+      />
 
-        <QuizQuestion
-          key={question.id}
-          id={question.id}
-          title={question.title}
-          type={question.type}
-          answers={question.answers.map(({ id, answerText }) => ({
-            id,
-            text: answerText,
-          }))}
-          selectedIds={currentIds}
-          onChange={(ids) =>
-            setChosenIds((prev) => ({ ...prev, [question.id]: ids }))
+      {error && (
+        <Alert
+          variant="destructive"
+          title={
+            isQuizChangedError(error)
+              ? texts.changed
+              : getApiErrorMessage(error, texts.submitFailed, apiErrors)
           }
-          disabled={submitMutation.isPending}
         />
+      )}
 
-        <div className="flex flex-wrap justify-end gap-2 pt-2">
-          {currentIndex > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setQuestionIndex(currentIndex - 1)}
-              disabled={submitMutation.isPending}
-            >
-              Previous
-            </Button>
-          )}
-          {isLastQuestion ? (
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              disabled={!isComplete || submitMutation.isPending}
-            >
-              {submitMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Submit quiz
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              onClick={() => setQuestionIndex(currentIndex + 1)}
-              disabled={currentIds.length === 0}
-            >
-              Next question
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+      <div className="flex flex-wrap justify-between gap-3 border-t pt-5">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => setQuestionIndex(currentIndex - 1)}
+          disabled={currentIndex === 0 || isPending}
+        >
+          {texts.back}
+        </Button>
+        {currentIndex === lastIndex ? (
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => submitOnce(handleSubmit)}
+            disabled={!isComplete || isPending}
+          >
+            {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {texts.submit}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => setQuestionIndex(currentIndex + 1)}
+            disabled={!isAnswered(question)}
+          >
+            {texts.next}
+          </Button>
+        )}
+      </div>
+    </>
   );
 }

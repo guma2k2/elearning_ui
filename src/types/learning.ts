@@ -97,11 +97,12 @@ export interface Note {
   content: string;
   second: number;
   lectureId: number;
+  lectureTitle: string;
 }
 
-export type NotePost = Omit<Note, "id">;
+export type NotePost = Omit<Note, "id" | "lectureTitle">;
 
-export type NotePut = Omit<Note, "lectureId">;
+export type NotePut = Omit<Note, "lectureId" | "lectureTitle">;
 
 export interface LectureRef {
   id: number;

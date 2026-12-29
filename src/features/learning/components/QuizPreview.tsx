@@ -1,74 +1,71 @@
 import { useState } from "react";
 import { QuizQuestion } from "@/components/QuizQuestion";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
+import { QuestionTiles } from "@/features/learning/components/QuestionTiles";
+import { QuizHeader } from "@/features/learning/components/QuizHeader";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { LearnQuiz } from "@/types/learning";
 
+interface QuizPreviewProps {
+  sectionTitle: string;
+  quiz: LearnQuiz;
+}
+
 /** What the course owner and admins see: the solution, and nothing to submit. */
-export function QuizPreview({ quiz }: { quiz: LearnQuiz }) {
+export function QuizPreview({ sectionTitle, quiz }: QuizPreviewProps) {
+  const { questions } = quiz;
+  const { quiz: texts } = useMessages();
   const [questionIndex, setQuestionIndex] = useState(0);
-  const question = quiz.questions.at(questionIndex);
+  const question = questions.at(questionIndex);
 
   return (
-    <Card className="mx-auto w-full max-w-3xl">
-      <CardContent className="space-y-6 p-6 sm:p-8">
-        <div className="border-b pb-4">
-          <p className="text-xs font-medium text-primary">
-            Quiz preview
-            {question && (
-              <>
-                {" "}
-                &bull; Question {questionIndex + 1} of {quiz.questions.length}
-              </>
-            )}
-          </p>
-          <h2 className="mt-1 text-xl font-bold">{quiz.title}</h2>
-        </div>
+    <>
+      <QuizHeader sectionTitle={sectionTitle} quiz={quiz} />
 
-        {quiz.description && (
-          <p className="whitespace-pre-line text-sm text-muted-foreground">
-            {quiz.description}
-          </p>
-        )}
-
-        {question ? (
-          <>
-            <QuizQuestion
-              id={question.id}
-              title={question.title}
-              type={question.type}
-              answers={question.answers.map(({ answerText, ...answer }) => ({
-                ...answer,
-                text: answerText,
-              }))}
-              selectedIds={[]}
-              disabled
-              showSolution
-            />
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={questionIndex === 0}
-                onClick={() => setQuestionIndex(questionIndex - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                type="button"
-                disabled={questionIndex === quiz.questions.length - 1}
-                onClick={() => setQuestionIndex(questionIndex + 1)}
-              >
-                Next question
-              </Button>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            This quiz has no questions yet.
-          </p>
-        )}
-      </CardContent>
-    </Card>
+      {question ? (
+        <>
+          <QuestionTiles
+            count={questions.length}
+            currentIndex={questionIndex}
+            lastOpenIndex={questions.length - 1}
+            isAnswered={() => false}
+            onOpen={setQuestionIndex}
+          />
+          <QuizQuestion
+            id={question.id}
+            title={question.title}
+            type={question.type}
+            answers={question.answers.map(({ answerText, ...answer }) => ({
+              ...answer,
+              text: answerText,
+            }))}
+            selectedIds={[]}
+            disabled
+            showSolution
+          />
+          <div className="flex flex-wrap justify-between gap-3 border-t pt-5">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={questionIndex === 0}
+              onClick={() => setQuestionIndex(questionIndex - 1)}
+            >
+              {texts.back}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              disabled={questionIndex === questions.length - 1}
+              onClick={() => setQuestionIndex(questionIndex + 1)}
+            >
+              {texts.next}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">{texts.empty}</p>
+      )}
+    </>
   );
 }
