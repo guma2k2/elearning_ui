@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StarRating } from "@/components/ui/StarRating";
 import { useCourseReviewsInfiniteQuery } from "@/features/catalog/api/catalogApi";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { Course } from "@/types/course";
 import { getAverageRating } from "@/features/catalog/rating";
 import { formatDate } from "@/utils/format";
@@ -14,6 +15,7 @@ interface CourseHeroProps {
 }
 
 export function CourseHero({ course }: CourseHeroProps) {
+  const { levels } = useMessages().course;
   const ratingsQuery = useCourseReviewsInfiniteQuery(course.id);
   const ratingSummary = ratingsQuery.data?.pages[0];
   const breadcrumbs = course.breadcrumb
@@ -63,7 +65,7 @@ export function CourseHero({ course }: CourseHeroProps) {
                 variant="secondary"
                 className="bg-inverse-raised text-inverse-foreground"
               >
-                {course.level}
+                {levels[course.level]}
               </Badge>
             )}
           </div>

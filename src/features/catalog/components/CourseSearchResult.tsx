@@ -1,50 +1,62 @@
+"use client";
+
 import Link from "next/link";
+import { CourseFacts } from "@/components/CourseFacts";
 import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
+import { StarRating } from "@/components/ui/StarRating";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { CourseListItem } from "@/types/course";
 import { courseDetailRoute } from "@/utils/constants";
-import { formatTotalDuration } from "@/utils/format";
+
+/** Shared with the skeleton. On phones the price goes below the text. */
+export const RESULT_GRID_CLASS =
+  "grid grid-cols-[112px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-1 py-5 sm:grid-cols-[224px_minmax(0,1fr)_auto] sm:gap-5";
 
 interface CourseSearchResultProps {
   course: CourseListItem;
 }
 
 export function CourseSearchResult({ course }: CourseSearchResultProps) {
+  const messages = useMessages();
+
   return (
     <Link
       href={courseDetailRoute(course.id)}
-      className="group flex flex-col gap-4 p-4 transition-colors hover:bg-muted/40 sm:flex-row"
+      className={`${RESULT_GRID_CLASS} group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-56">
-        <CourseImage
-          course={course}
-          sizes="(max-width: 640px) 100vw, 224px"
-        />
+      <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
+        <CourseImage course={course} sizes="(max-width: 640px) 112px, 224px" />
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5">
-        <h3 className="text-base font-semibold group-hover:text-primary">
+      <div className="flex min-w-0 flex-col items-start gap-1.5 text-xs text-muted-foreground">
+        <h2 className="max-w-full break-words text-base font-semibold leading-snug text-foreground group-hover:text-primary">
           {course.title}
-        </h3>
+        </h2>
         {course.headline && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {course.headline}
-          </p>
+          <p className="hidden text-sm sm:block">{course.headline}</p>
         )}
-        <p className="text-xs text-muted-foreground">{course.createdBy}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-muted-foreground">
-            {course.totalLectures} lectures &bull;{" "}
-            {formatTotalDuration(course.totalDurationCourse)}
-          </span>
-          {course.level && <Badge variant="secondary">{course.level}</Badge>}
-        </div>
+        <p>{course.createdBy}</p>
+        {course.ratingCount > 0 && (
+          <StarRating
+            rating={course.averageRating}
+            count={course.ratingCount}
+          />
+        )}
+        <p className="flex flex-wrap items-center gap-2">
+          <CourseFacts course={course} />
+          {course.level && (
+            <Badge variant="secondary">
+              {messages.course.levels[course.level]}
+            </Badge>
+          )}
+        </p>
       </div>
 
-      <div className="flex shrink-0 flex-row items-center gap-2 sm:flex-col sm:items-end sm:gap-0.5">
+      <div className="col-start-2 flex items-baseline gap-2 sm:col-start-auto sm:flex-col sm:items-end sm:gap-0.5">
         {course.free ? (
-          <Badge>Free</Badge>
+          <Badge>{messages.common.free}</Badge>
         ) : (
           <Price
             amount={course.discountedPrice}

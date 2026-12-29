@@ -1,3 +1,5 @@
+import type { CourseLevel } from "@/utils/constants";
+
 export interface Answer {
   id?: number;
   answerText: string;
@@ -60,7 +62,8 @@ export interface CourseInstructor {
 export interface CourseListItem {
   id: number;
   title: string;
-  level?: string;
+  /** Empty until one is saved. */
+  level?: CourseLevel | "";
   headline?: string;
   slug: string;
   image?: string;
@@ -71,6 +74,9 @@ export interface CourseListItem {
   totalDurationCourse: number | null;
   totalLectures: number;
   createdBy: string;
+  /** Counts only published reviews, like the average. */
+  ratingCount: number;
+  averageRating: number;
 }
 
 export interface CourseBrief {
@@ -86,7 +92,7 @@ export interface Course {
   id: number;
   title: string;
   categoryId: number;
-  level?: string;
+  level?: CourseLevel | "";
   headline?: string;
   objectives?: string[];
   requirements?: string[];

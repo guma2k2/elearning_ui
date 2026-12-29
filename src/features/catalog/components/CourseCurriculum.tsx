@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp, HelpCircle, Video } from "lucide-react";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { Course } from "@/types/course";
 import { formatTotalDuration } from "@/utils/format";
 
@@ -10,6 +11,7 @@ interface CourseCurriculumProps {
 }
 
 export function CourseCurriculum({ course }: CourseCurriculumProps) {
+  const { durationUnits } = useMessages().course;
   const [expandedSections, setExpandedSections] = useState<Set<number>>(
     () => new Set()
   );
@@ -33,7 +35,8 @@ export function CourseCurriculum({ course }: CourseCurriculumProps) {
         <p className="text-sm text-muted-foreground">
           {course.sections.length} sections &bull;{" "}
           {course.totalLectureCourse} lectures &bull;{" "}
-          {formatTotalDuration(course.totalDurationCourse)} total length
+          {formatTotalDuration(course.totalDurationCourse, durationUnits)} total
+          length
         </p>
       </div>
 

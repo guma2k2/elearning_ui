@@ -1,4 +1,7 @@
+"use client";
+
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
 interface CardGridSkeletonProps {
@@ -12,12 +15,13 @@ export function CardGridSkeleton({
   className,
   showProgress = false,
 }: CardGridSkeletonProps) {
+  const { course } = useMessages();
   const items = Array.from({ length: count }, (_, i) => i);
 
   return (
     <div
       aria-busy="true"
-      aria-label="Loading cards"
+      aria-label={course.loadingCourses}
       className={cn(
         "grid gap-4 sm:grid-cols-2 lg:grid-cols-4",
         className

@@ -3,23 +3,11 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function PublicLoading() {
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border bg-card p-6 md:p-10">
-        <div className="max-w-2xl space-y-4">
-          <Skeleton className="h-6 w-36 rounded-full" />
-          <Skeleton className="h-10 w-5/6" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-          <div className="flex gap-3 pt-2">
-            <Skeleton className="h-11 w-36 rounded-md" />
-            <Skeleton className="h-11 w-32 rounded-md" />
-          </div>
-        </div>
-      </div>
-
+    <div className="mx-auto flex max-w-7xl flex-col gap-14 px-4 pb-[72px] pt-8 sm:px-6 lg:px-8">
+      <Skeleton className="h-[420px] rounded-xl lg:h-[340px]" />
       <div className="space-y-4">
         <Skeleton className="h-8 w-64" />
-        <CardGridSkeleton count={4} />
+        <CardGridSkeleton />
       </div>
     </div>
   );

@@ -1,182 +1,60 @@
 "use client";
 
-import Link from "next/link";
-import { useRef } from "react";
-import type { UseQueryResult } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  TrendingUp,
-} from "lucide-react";
-import { CourseCard } from "@/components/CourseCard";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
-import { CardGridSkeleton } from "@/components/skeletons/CardGridSkeleton";
-import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useMyLearningPreviewQuery } from "@/features/catalog/api/catalogApi";
 import {
-  useBestSellerCoursesQuery,
-  useCoursesByCategoryQuery,
-  useMyLearningPreviewQuery,
-} from "@/features/catalog/api/catalogApi";
+  BestSellers,
+  CategoryCourses,
+} from "@/features/catalog/components/HomeCourses";
+import { HomeLearning } from "@/features/catalog/components/HomeLearning";
+import { HomeWelcome } from "@/features/catalog/components/HomeWelcome";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore, useIsStudent } from "@/store/authStore";
-import type { CourseListItem } from "@/types/course";
-import { ROUTES } from "@/utils/constants";
-
-interface CourseCarouselSectionProps {
-  title: string;
-  query: UseQueryResult<CourseListItem[]>;
-}
-
-function CourseCarouselSection({
-  title,
-  query,
-}: CourseCarouselSectionProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const handleScroll = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction === "left" ? -360 : 360 });
-  };
-
-  return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-        <div className="hidden items-center gap-1.5 sm:flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 rounded-full"
-            onClick={() => handleScroll("left")}
-            aria-label={`Scroll ${title} left`}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 rounded-full"
-            onClick={() => handleScroll("right")}
-            aria-label={`Scroll ${title} right`}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      {query.isPending ? (
-        <CardGridSkeleton count={4} />
-      ) : query.isLoadingError ? (
-        <LoadErrorAlert
-          title="Unable to load these courses."
-          onRetry={query.refetch}
-        />
-      ) : query.data.length === 0 ? (
-        <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-          No courses found in this section yet.
-        </div>
-      ) : (
-        <div
-          ref={scrollRef}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 motion-safe:scroll-smooth"
-        >
-          {query.data.map((course) => (
-            <div
-              key={course.id}
-              className="w-[260px] shrink-0 snap-start sm:w-[280px]"
-            >
-              <CourseCard course={course} />
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
 
 export function CatalogHome() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { course, home } = useMessages();
+  const isHydrated = useAuthStore((state) => state.isHydrated);
   const isStudent = useIsStudent();
-  const myLearningQuery = useMyLearningPreviewQuery(isStudent);
-  const { data: categories } = useParentCategoriesQuery();
+  const learningQuery = useMyLearningPreviewQuery(isStudent);
+  const categoriesQuery = useParentCategoriesQuery();
   const hasMounted = useHasMounted();
-  const featuredCategory = hasMounted ? categories?.[0]?.name : undefined;
-  const featuredQuery = useCoursesByCategoryQuery(featuredCategory);
-  const bestSellersQuery = useBestSellerCoursesQuery();
+  const firstCategory = hasMounted
+    ? categoriesQuery.data?.[0]?.name
+    : undefined;
+
+  const isStartPending = !isHydrated || (isStudent && learningQuery.isPending);
+  const learningItems = learningQuery.data ?? [];
+  const showsWelcome =
+    !isStartPending &&
+    !learningQuery.isLoadingError &&
+    learningItems.length === 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="rounded-2xl border bg-card p-6 shadow-sm md:p-10">
-        <div className="max-w-2xl space-y-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
-            <TrendingUp className="h-3.5 w-3.5" />
-            Learn in-demand skills
-          </span>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Build skills for your future with{" "}
-            <span className="whitespace-nowrap">E-Learning</span>
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Explore practical courses taught by experienced instructors across
-            web development, data, design, and more.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button size="lg" asChild>
-              <Link href={ROUTES.COURSES_SEARCH}>
-                Explore courses
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            {!isAuthenticated && (
-              <Button variant="outline" size="lg" asChild>
-                <Link href={ROUTES.REGISTER}>Get started free</Link>
-              </Button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {isStudent && myLearningQuery.data?.length !== 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-2xl font-bold tracking-tight">My learning</h2>
-            <Button variant="link" className="px-0" asChild>
-              <Link href={ROUTES.MY_LEARNING}>View all</Link>
-            </Button>
-          </div>
-          {myLearningQuery.isPending ? (
-            <CardGridSkeleton count={4} />
-          ) : myLearningQuery.isLoadingError ? (
-            <LoadErrorAlert
-              title="Unable to load your courses."
-              onRetry={myLearningQuery.refetch}
-            />
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
-              {myLearningQuery.data.slice(0, 5).map((item) => (
-                <CourseCard key={item.id} course={item.course} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {featuredCategory && (
-        <CourseCarouselSection
-          title={`${featuredCategory} courses`}
-          query={featuredQuery}
-        />
-      )}
-
-      <CourseCarouselSection
-        title="Best seller courses"
-        query={bestSellersQuery}
-      />
-    </div>
+    <>
+      {showsWelcome && <HomeWelcome />}
+      <div className="mx-auto flex max-w-7xl flex-col gap-14 px-4 pb-[72px] pt-8 sm:px-6 lg:px-8">
+        {isStartPending && (
+          <Skeleton className="h-[420px] rounded-xl lg:h-[340px]" />
+        )}
+        {learningQuery.isLoadingError && (
+          <LoadErrorAlert
+            title={home.myCoursesFailed}
+            onRetry={learningQuery.refetch}
+          />
+        )}
+        {learningItems.length > 0 && <HomeLearning items={learningItems} />}
+        <BestSellers />
+        {firstCategory && <CategoryCourses category={firstCategory} />}
+        {hasMounted && categoriesQuery.isLoadingError && (
+          <LoadErrorAlert
+            title={course.coursesFailed}
+            onRetry={categoriesQuery.refetch}
+          />
+        )}
+      </div>
+    </>
   );
 }

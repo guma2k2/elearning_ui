@@ -1,3 +1,6 @@
+import type { Messages } from "@/i18n/en";
+import type { Language } from "@/i18n/language";
+
 const currencyFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
@@ -22,16 +25,30 @@ export function formatDuration(seconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
 }
 
+export function formatRating(rating: number, language: Language): string {
+  return rating.toLocaleString(language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
 /** Formats the length of a course. The API returns null when it is unknown. */
-export function formatTotalDuration(totalSeconds: number | null): string {
+export function formatTotalDuration(
+  totalSeconds: number | null,
+  { hour, minute, second }: Messages["course"]["durationUnits"]
+): string {
   const wholeSeconds = Math.floor(totalSeconds ?? 0);
   const hours = Math.floor(wholeSeconds / 3600);
   const minutes = Math.floor((wholeSeconds % 3600) / 60);
   const seconds = wholeSeconds % 60;
   if (hours > 0) {
-    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+    return minutes > 0
+      ? `${hours}${hour} ${minutes}${minute}`
+      : `${hours}${hour}`;
   }
-  return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+  return seconds > 0
+    ? `${minutes}${minute} ${seconds}${second}`
+    : `${minutes}${minute}`;
 }
 
 export function getBrowserTimeZone(): string {
