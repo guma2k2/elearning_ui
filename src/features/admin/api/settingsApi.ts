@@ -5,6 +5,7 @@ import { axiosClient } from "@/services/axiosClient";
 import type {
   NotificationSettings,
   PasswordPolicySettings,
+  RevenueShareSettings,
   SignInLockSettings,
 } from "@/types/admin";
 import { PASSWORD_POLICY_QUERY_KEY } from "@/utils/constants";
@@ -12,6 +13,7 @@ import { PASSWORD_POLICY_QUERY_KEY } from "@/utils/constants";
 interface SettingsGroups {
   "password-policy": PasswordPolicySettings;
   "account-lockout": SignInLockSettings;
+  "revenue-share": RevenueShareSettings;
   notifications: NotificationSettings;
 }
 

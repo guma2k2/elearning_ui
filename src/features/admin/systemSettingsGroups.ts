@@ -1,4 +1,8 @@
-export const SYSTEM_SETTINGS_GROUPS = ["security", "notifications"] as const;
+export const SYSTEM_SETTINGS_GROUPS = [
+  "security",
+  "share",
+  "notifications",
+] as const;
 
 export type SystemSettingsGroup = (typeof SYSTEM_SETTINGS_GROUPS)[number];
 

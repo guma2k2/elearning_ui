@@ -1478,10 +1478,12 @@ export const vi: Messages = {
     settings: {
       groups: {
         security: "Chính sách bảo mật",
+        share: "Chia doanh thu",
         notifications: "Thông báo",
       },
       groupTexts: {
         security: "Quy tắc mật khẩu và đăng nhập cho mọi người.",
+        share: "Cách chia tiền của mỗi lượt bán.",
         notifications: "Những tin mà trang web tự động gửi.",
       },
       loadFailed: "Không thể tải các cài đặt này",
@@ -1520,6 +1522,16 @@ export const vi: Messages = {
           `Sau ${tries} lần sai mật khẩu, không ai có thể đăng nhập bằng email này và mật khẩu trong ${minutes} phút. Học viên có thể mở khóa bằng "Quên mật khẩu?", và bạn có thể mở khóa cho từng người trong Học viên hoặc Nhân viên.`,
         offEffect:
           "Không có khóa, nhưng mọi người vẫn chỉ được thử 10 lần trong 15 phút.",
+      },
+      share: {
+        title: "Chia doanh thu",
+        text: "Phần giảng viên nhận từ mỗi lượt bán khóa học của họ. Khóa học của quản trị viên không có thu nhập.",
+        instructorGets: "Giảng viên nhận",
+        unit: "% của lượt bán",
+        example: (price) => `Từ một lượt bán ${price}:`,
+        instructor: (amount) => `Giảng viên nhận ${amount}`,
+        website: (amount) => `Trang web giữ ${amount}`,
+        hint: "Thay đổi chỉ áp dụng cho các đơn hàng được thanh toán sau khi bạn lưu.",
       },
       notifications: {
         title: "Thông báo",

@@ -1,11 +1,12 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Bell, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Bell, Percent, ShieldCheck, type LucideIcon } from "lucide-react";
 import { LeaveGuard } from "@/components/LeaveGuard";
 import { SideNav } from "@/components/settings/SideNav";
 import { NotificationSettingsCard } from "@/features/admin/components/settings/NotificationSettingsCard";
 import { PasswordPolicyCard } from "@/features/admin/components/settings/PasswordPolicyCard";
+import { RevenueShareCard } from "@/features/admin/components/settings/RevenueShareCard";
 import { SignInLockCard } from "@/features/admin/components/settings/SignInLockCard";
 import {
   SYSTEM_SETTINGS_GROUPS,
@@ -18,6 +19,7 @@ import { useUnsavedStore } from "@/store/unsavedStore";
 
 const GROUP_ICONS: Record<SystemSettingsGroup, LucideIcon> = {
   security: ShieldCheck,
+  share: Percent,
   notifications: Bell,
 };
 
@@ -54,11 +56,14 @@ export function SystemSettingsView() {
           openPart={openGroup}
           onOpen={showGroup}
         />
-        {/* Both groups stay in the page, so the browser's back button keeps what was typed. */}
+        {/* All groups stay in the page, so the browser's back button keeps what was typed. */}
         <div key={discardCount}>
           <div hidden={openGroup !== "security"} className="space-y-6">
             <PasswordPolicyCard />
             <SignInLockCard />
+          </div>
+          <div hidden={openGroup !== "share"}>
+            <RevenueShareCard />
           </div>
           <div hidden={openGroup !== "notifications"}>
             <NotificationSettingsCard />

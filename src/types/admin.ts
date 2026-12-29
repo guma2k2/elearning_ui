@@ -209,6 +209,11 @@ export type NotificationSettings = Record<
   NotificationChannels
 >;
 
+export interface RevenueShareSettings {
+  /** What an instructor gets of each sale, from 0 to 100. */
+  instructorPercent: number;
+}
+
 export interface SignInLockSettings {
   enabled: boolean;
   /** Wrong passwords until the lock. */

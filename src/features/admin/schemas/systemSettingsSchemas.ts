@@ -4,6 +4,7 @@ import type { Messages } from "@/i18n/en";
 export const PASSWORD_LENGTH = { min: 8, max: 72 } as const;
 export const LOCK_TRIES = { min: 5, max: 20 } as const;
 export const LOCK_MINUTES = { min: 1, max: 1440 } as const;
+export const SHARE_PERCENT = { min: 0, max: 100 } as const;
 
 function wholeNumber(
   { min, max }: { min: number; max: number },
@@ -59,6 +60,10 @@ export function createSignInLockSchema(messages: Messages) {
         message: messages.admin.settings.lock.resetTooLong,
       }
     );
+}
+
+export function createRevenueShareSchema(messages: Messages) {
+  return z.object({ instructorPercent: wholeNumber(SHARE_PERCENT, messages) });
 }
 
 export type SignInLockFormValues = z.input<
