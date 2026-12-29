@@ -10,7 +10,7 @@ import { FieldGroup } from "@/components/ui/Field";
 import { useRegisterMutation } from "@/features/auth/api/authApi";
 import { AuthCard, AuthLink } from "@/features/auth/components/AuthCard";
 import { SocialSignIn } from "@/features/auth/components/SocialSignIn";
-import { SubmitButton } from "@/features/auth/components/SubmitButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   createRegisterSchema,
   type RegisterFormValues,

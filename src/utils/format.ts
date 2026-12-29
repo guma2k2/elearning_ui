@@ -7,12 +7,7 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
 });
 
 // Dates look the same in both languages: 18/12/2026 and 18/12/2026, 19:42.
-const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "short" });
-
-const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "short",
-  timeStyle: "short",
-});
+const DATE_LOCALE = "en-GB";
 
 export function formatCurrency(price: number): string {
   return currencyFormatter.format(price);
@@ -62,12 +57,24 @@ export function toDateTimeLocal(utcTimestamp: string): string {
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 19);
 }
 
-export function formatDate(utcTimestamp: string): string {
-  return dateFormatter.format(new Date(utcTimestamp));
+/** Without a time zone, the browser's is used. */
+export function formatDate(utcTimestamp: string, timeZone?: string): string {
+  return new Date(utcTimestamp).toLocaleDateString(DATE_LOCALE, {
+    dateStyle: "short",
+    timeZone,
+  });
 }
 
-export function formatDateTime(utcTimestamp: string): string {
-  return dateTimeFormatter.format(new Date(utcTimestamp));
+/** Without a time zone, the browser's is used. */
+export function formatDateTime(
+  utcTimestamp: string,
+  timeZone?: string
+): string {
+  return new Date(utcTimestamp).toLocaleString(DATE_LOCALE, {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone,
+  });
 }
 
 /** Splits "yyyy-MM-dd" into the separate fields the API expects. */

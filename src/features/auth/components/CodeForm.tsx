@@ -2,18 +2,16 @@ import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
-import { FormBase } from "@/components/Form";
+import { FormCodeInput } from "@/components/FormCodeInput";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldGroup } from "@/components/ui/Field";
-import { Input } from "@/components/ui/Input";
 import {
   isHiddenAccountError,
   useSendCodeMutation,
   useVerifyCodeMutation,
 } from "@/features/auth/api/authApi";
-import { SubmitButton } from "@/features/auth/components/SubmitButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
-  CODE_LENGTH,
   codeSchema,
   type CodeFormValues,
 } from "@/features/auth/schemas/authSchemas";
@@ -21,6 +19,7 @@ import { useMessages } from "@/i18n/LanguageProvider";
 import { useCodeSentStore } from "@/store/codeSentStore";
 import { getApiErrorMessage } from "@/types/api";
 import type { VerifyType } from "@/types/auth";
+import { CODE_LENGTH } from "@/utils/constants";
 import { formatDuration } from "@/utils/format";
 
 const CODE_LIFETIME_MS = 15 * 60 * 1000;
@@ -100,22 +99,13 @@ export function CodeForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <FieldGroup className="gap-5">
-        <FormBase control={control} name="code" label={auth.code}>
-          {(field) => (
-            <Input
-              {...field}
-              onChange={(event) => {
-                clearErrors("code");
-                field.onChange(
-                  event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH)
-                );
-              }}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-            />
-          )}
-        </FormBase>
+        <FormCodeInput
+          control={control}
+          name="code"
+          label={auth.code}
+          onChange={() => clearErrors("code")}
+          autoFocus
+        />
 
         <div className="space-y-2">
           <p className="tabular-nums text-muted-foreground">

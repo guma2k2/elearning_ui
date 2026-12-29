@@ -23,6 +23,8 @@ export const API_ERROR_CODES = {
   USER_EMAIL_DUPLICATED: "user_email_duplicated",
   PASSWORD_POLICY_VIOLATED: "password_policy_violated",
   INVALID_CODE: "invalid_code",
+  CURRENT_PASSWORD_INCORRECT: "current_password_incorrect",
+  REVIEW_ALREADY_EXISTS: "review_already_exists",
   MFA_NOT_SUPPORTED: "mfa_not_supported",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",

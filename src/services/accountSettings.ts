@@ -4,6 +4,12 @@ import type { AuthUser } from "@/types/auth";
 import { ROLES } from "@/utils/constants";
 import { splitDate } from "@/utils/format";
 
+/** Puts what the API returned into the session and into the pages that are open. */
+export async function applyUpdatedUser(user: AuthUser): Promise<void> {
+  await authBffClient.put("/session", user);
+  useAuthStore.getState().setUser(user);
+}
+
 /** Saves settings in the account and in the session. All other values stay as they are. */
 export async function saveAccountSettings(
   user: AuthUser,
@@ -23,6 +29,5 @@ export async function saveAccountSettings(
           ...splitDate(user.dateOfBirth),
           ...settings,
         });
-  await authBffClient.put("/session", updatedUser);
-  useAuthStore.getState().setUser(updatedUser);
+  await applyUpdatedUser(updatedUser);
 }

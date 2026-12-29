@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/Alert";
 import { FieldGroup } from "@/components/ui/Field";
 import { useResetPasswordMutation } from "@/features/auth/api/authApi";
 import { AuthCard, BackToSignIn } from "@/features/auth/components/AuthCard";
-import { SubmitButton } from "@/features/auth/components/SubmitButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   createResetPasswordSchema,
   type ResetPasswordFormValues,
