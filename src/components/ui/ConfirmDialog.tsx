@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
@@ -32,6 +32,18 @@ export function ConfirmDialog({
   destructive = false,
   isPending = false,
 }: ConfirmDialogProps) {
+  // Two fast clicks arrive before the button is disabled.
+  const isConfirmedRef = useRef(false);
+  useEffect(() => {
+    if (!isPending) isConfirmedRef.current = false;
+  }, [isPending]);
+
+  const handleConfirm = () => {
+    if (isConfirmedRef.current) return;
+    isConfirmedRef.current = true;
+    onConfirm();
+  };
+
   const handleOpenChange = (nextOpen: boolean) => {
     if (!isPending) onOpenChange(nextOpen);
   };
@@ -55,7 +67,7 @@ export function ConfirmDialog({
           type="button"
           variant={destructive ? "destructive" : "default"}
           disabled={isPending}
-          onClick={onConfirm}
+          onClick={handleConfirm}
         >
           {isPending && (
             <Loader2 className="h-4 w-4 animate-spin" />

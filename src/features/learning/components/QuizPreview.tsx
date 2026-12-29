@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { QuizQuestion } from "@/components/QuizQuestion";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
-import { QuizSolution } from "@/features/learning/components/QuizSolution";
 import type { LearnQuiz } from "@/types/learning";
 
 /** What the course owner and admins see: the solution, and nothing to submit. */
@@ -13,7 +13,7 @@ export function QuizPreview({ quiz }: { quiz: LearnQuiz }) {
     <Card className="mx-auto w-full max-w-3xl">
       <CardContent className="space-y-6 p-6 sm:p-8">
         <div className="border-b pb-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">
+          <p className="text-xs font-medium text-primary">
             Quiz preview
             {question && (
               <>
@@ -33,12 +33,17 @@ export function QuizPreview({ quiz }: { quiz: LearnQuiz }) {
 
         {question ? (
           <>
-            <p className="text-base font-medium">{question.title}</p>
-            <QuizSolution
+            <QuizQuestion
+              id={question.id}
+              title={question.title}
+              type={question.type}
               answers={question.answers.map(({ answerText, ...answer }) => ({
                 ...answer,
                 text: answerText,
               }))}
+              selectedIds={[]}
+              disabled
+              showSolution
             />
             <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button

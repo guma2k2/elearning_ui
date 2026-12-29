@@ -5,9 +5,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Loader2, Pencil, Trash2 } from "lucide-react";
 import { FormTextarea } from "@/components/Form";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FieldGroup } from "@/components/ui/Field";
 import {
   useCreateNoteMutation,
@@ -37,8 +39,10 @@ export function NotesTab({
   currentSecond,
   onSeek,
 }: NotesTabProps) {
-  const [scope, setScope] = useState<"section" | "course">("section");
+  const [selectedScope, setScope] = useState<"section" | "course">("section");
+  const scope = sectionId === undefined ? "course" : selectedScope;
   const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
 
   const targetId = scope === "section" ? sectionId : courseId;
   const notesQuery = useNotesQuery(scope, targetId);
@@ -82,8 +86,6 @@ export function NotesTab({
     );
   };
 
-  const notes = notesQuery.data ?? [];
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -98,6 +100,7 @@ export function NotesTab({
             type="button"
             size="sm"
             variant={scope === "section" ? "default" : "outline"}
+            aria-pressed={scope === "section"}
             onClick={() => setScope("section")}
           >
             Current section
@@ -106,6 +109,7 @@ export function NotesTab({
             type="button"
             size="sm"
             variant={scope === "course" ? "default" : "outline"}
+            aria-pressed={scope === "course"}
             onClick={() => setScope("course")}
           >
             All lectures
@@ -149,13 +153,18 @@ export function NotesTab({
         </form>
       )}
 
-      {notesQuery.isLoading ? (
+      {notesQuery.isPending ? (
         <ListCardsSkeleton count={3} />
-      ) : notes.length === 0 ? (
+      ) : notesQuery.isLoadingError ? (
+        <LoadErrorAlert
+          title="Unable to load your notes."
+          onRetry={notesQuery.refetch}
+        />
+      ) : notesQuery.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">No notes yet.</p>
       ) : (
         <div className="space-y-3">
-          {notes.map((note) => (
+          {notesQuery.data.map((note) => (
             <div
               key={note.id}
               className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4"
@@ -173,34 +182,48 @@ export function NotesTab({
                 </button>
                 <p className="whitespace-pre-line text-sm">{note.content}</p>
               </div>
-              {note.id !== undefined && (
-                <div className="flex shrink-0 gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => setEditingNote(note)}
-                    aria-label="Edit note"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
-                    onClick={() => deleteMutation.mutate(note.id!)}
-                    disabled={deleteMutation.isPending}
-                    aria-label="Delete note"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              )}
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => setEditingNote(note)}
+                  aria-label="Edit note"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-destructive hover:text-destructive"
+                  onClick={() => setNoteToDelete(note)}
+                  aria-label="Delete note"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>
+      )}
+
+      {noteToDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setNoteToDelete(null)}
+          title="Delete this note?"
+          description={`The note at ${formatDuration(noteToDelete.second)} will be deleted.`}
+          confirmLabel="Delete note"
+          destructive
+          isPending={deleteMutation.isPending}
+          onConfirm={() =>
+            deleteMutation.mutate(noteToDelete.id, {
+              onSuccess: () => setNoteToDelete(null),
+            })
+          }
+        />
       )}
     </div>
   );

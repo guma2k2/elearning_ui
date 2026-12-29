@@ -34,13 +34,18 @@ export function LessonSidebar({
                     <button
                       type="button"
                       onClick={() => onSelect(item)}
+                      aria-current={isActive}
                       className={cn(
                         "flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-muted/50",
                         isActive && "bg-accent font-medium text-primary"
                       )}
                     >
                       {item.finished ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                        <CheckCircle2
+                          role="img"
+                          aria-label="Completed"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                        />
                       ) : (
                         <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                       )}

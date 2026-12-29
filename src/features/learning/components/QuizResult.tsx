@@ -1,7 +1,7 @@
-import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { RotateCcw } from "lucide-react";
+import { QuizQuestion } from "@/components/QuizQuestion";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
-import { QuizSolution } from "@/features/learning/components/QuizSolution";
 import type {
   LearnQuestion,
   LearnQuiz,
@@ -48,29 +48,10 @@ export function QuizResult({
             );
             return (
               <li key={question.id} className="space-y-3">
-                <div className="flex items-start gap-2">
-                  {questionResult &&
-                    (questionResult.correct ? (
-                      <CheckCircle2
-                        className="mt-1 h-4 w-4 shrink-0 text-emerald-600"
-                        aria-label="Right"
-                      />
-                    ) : (
-                      <XCircle
-                        className="mt-1 h-4 w-4 shrink-0 text-destructive"
-                        aria-label="Wrong"
-                      />
-                    ))}
-                  <p className="font-medium">
-                    {question.title}
-                    {!questionResult && (
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        Not graded
-                      </span>
-                    )}
-                  </p>
-                </div>
-                <QuizSolution
+                <QuizQuestion
+                  id={question.id}
+                  title={question.title}
+                  type={question.type}
                   answers={question.answers.map(({ id, answerText }) => ({
                     id,
                     text: answerText,
@@ -78,8 +59,16 @@ export function QuizResult({
                       (answer) => answer.id === id
                     ),
                   }))}
-                  chosenIds={getChosenIds(question)}
+                  selectedIds={getChosenIds(question)}
+                  result={
+                    questionResult &&
+                    (questionResult.correct ? "correct" : "incorrect")
+                  }
+                  disabled
                 />
+                {!questionResult && (
+                  <p className="text-sm text-muted-foreground">Not graded</p>
+                )}
               </li>
             );
           })}

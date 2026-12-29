@@ -1,20 +1,21 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { FormTextarea } from "@/components/Form";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FieldGroup } from "@/components/ui/Field";
 import {
   useCreateAnswerMutation,
   useDeleteAnswerMutation,
-  useDeleteQuestionMutation,
 } from "@/features/learning/api/learningApi";
 import {
   answerLectureSchema,
   type AnswerLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
 import { useAuthStore } from "@/store/authStore";
-import type { QuestionLecture } from "@/types/learning";
+import type { AnswerLecture, QuestionLecture } from "@/types/learning";
 import { ROLES } from "@/utils/constants";
 import { formatDate } from "@/utils/format";
 import { isSameUser } from "@/utils/user";
@@ -69,17 +70,21 @@ interface QuestionCardProps {
   question: QuestionLecture;
   isExpanded: boolean;
   onToggle: () => void;
+  onDelete: () => void;
 }
 
 export function QuestionCard({
   question,
   isExpanded,
   onToggle,
+  onDelete,
 }: QuestionCardProps) {
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === ROLES.ADMIN;
-  const deleteQuestionMutation = useDeleteQuestionMutation();
   const deleteAnswerMutation = useDeleteAnswerMutation();
+  const [answerToDelete, setAnswerToDelete] = useState<AnswerLecture | null>(
+    null
+  );
   const canDeleteQuestion = isAdmin || isSameUser(user, question.student);
 
   return (
@@ -98,8 +103,7 @@ export function QuestionCard({
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-destructive hover:text-destructive"
-            onClick={() => deleteQuestionMutation.mutate(question.id)}
-            disabled={deleteQuestionMutation.isPending}
+            onClick={onDelete}
             aria-label="Delete question"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -119,6 +123,7 @@ export function QuestionCard({
         size="sm"
         className="h-8 px-2 text-xs"
         onClick={onToggle}
+        aria-expanded={isExpanded}
       >
         <MessageSquare className="h-3.5 w-3.5" />
         {question.answers.length} repl
@@ -147,7 +152,7 @@ export function QuestionCard({
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 text-destructive hover:text-destructive"
-                  onClick={() => deleteAnswerMutation.mutate(answer)}
+                  onClick={() => setAnswerToDelete(answer)}
                   aria-label="Delete reply"
                 >
                   <Trash2 className="h-3 w-3" />
@@ -160,6 +165,23 @@ export function QuestionCard({
             <ReplyForm questionId={question.id} role={user.role} />
           )}
         </div>
+      )}
+
+      {answerToDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setAnswerToDelete(null)}
+          title="Delete this reply?"
+          description="The reply will be deleted."
+          confirmLabel="Delete reply"
+          destructive
+          isPending={deleteAnswerMutation.isPending}
+          onConfirm={() =>
+            deleteAnswerMutation.mutate(answerToDelete, {
+              onSuccess: () => setAnswerToDelete(null),
+            })
+          }
+        />
       )}
     </div>
   );

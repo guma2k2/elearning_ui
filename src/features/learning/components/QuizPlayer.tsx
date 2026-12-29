@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { HelpCircle, Loader2, RotateCcw } from "lucide-react";
+import { QuizQuestion } from "@/components/QuizQuestion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -9,7 +10,6 @@ import {
 } from "@/features/learning/api/learningApi";
 import { QuizResult } from "@/features/learning/components/QuizResult";
 import type { LearnQuestion, LearnQuiz } from "@/types/learning";
-import { cn } from "@/utils/cn";
 
 interface QuizPlayerProps {
   slug: string;
@@ -64,19 +64,8 @@ export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
   const currentIndex = Math.min(questionIndex, questions.length - 1);
   const question = questions[currentIndex];
   const currentIds = getChosenIds(question);
-  const isMultiple = question.type === "MULTIPLE_CHOICE";
   const isLastQuestion = currentIndex === questions.length - 1;
   const isComplete = questions.every((item) => getChosenIds(item).length > 0);
-
-  const handleChoose = (answerId: number) => {
-    const others = currentIds.filter((id) => id !== answerId);
-    const next = !isMultiple
-      ? [answerId]
-      : others.length < currentIds.length
-        ? others
-        : [...others, answerId];
-    setChosenIds((prev) => ({ ...prev, [question.id]: next }));
-  };
 
   const handleSubmit = () => {
     if (isSubmittingRef.current) return;
@@ -106,7 +95,7 @@ export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
       <CardContent className="space-y-6 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-primary">
+            <p className="text-xs font-medium text-primary">
               Quiz &bull; Question {currentIndex + 1} of {questions.length}
             </p>
             <h2 className="mt-1 text-xl font-bold">{quiz.title}</h2>
@@ -134,41 +123,21 @@ export function QuizPlayer({ slug, quiz }: QuizPlayerProps) {
           </p>
         )}
 
-        <fieldset
+        <QuizQuestion
           key={question.id}
-          className="space-y-2.5"
+          id={question.id}
+          title={question.title}
+          type={question.type}
+          answers={question.answers.map(({ id, answerText }) => ({
+            id,
+            text: answerText,
+          }))}
+          selectedIds={currentIds}
+          onChange={(ids) =>
+            setChosenIds((prev) => ({ ...prev, [question.id]: ids }))
+          }
           disabled={submitMutation.isPending}
-        >
-          <legend className="mb-3 text-base font-medium">
-            {question.title}
-            {isMultiple && (
-              <span className="block text-sm font-normal text-muted-foreground">
-                Choose all correct answers.
-              </span>
-            )}
-          </legend>
-          {question.answers.map((answer) => {
-            const isChosen = currentIds.includes(answer.id);
-            return (
-              <label
-                key={answer.id}
-                className={cn(
-                  "flex w-full cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
-                  isChosen ? "border-primary bg-accent" : "hover:bg-muted/50"
-                )}
-              >
-                <input
-                  type={isMultiple ? "checkbox" : "radio"}
-                  name={`question-${question.id}`}
-                  checked={isChosen}
-                  onChange={() => handleChoose(answer.id)}
-                  className="h-4 w-4 shrink-0 accent-primary"
-                />
-                {answer.answerText}
-              </label>
-            );
-          })}
-        </fieldset>
+        />
 
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           {currentIndex > 0 && (

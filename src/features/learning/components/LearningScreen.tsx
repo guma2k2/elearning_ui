@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/Tabs";
 import { useCourseProgressQuery } from "@/features/learning/api/learningApi";
 import { LearningHeader } from "@/features/learning/components/LearningHeader";
 import { LecturePlayer } from "@/features/learning/components/LecturePlayer";
@@ -21,7 +26,7 @@ interface LearningScreenProps {
 export function LearningScreen({ slug, data }: LearningScreenProps) {
   const { course } = data;
   const isStudent = useIsStudent();
-  const { data: progressPercent = 0 } = useCourseProgressQuery(slug, isStudent);
+  const { data: progressPercent } = useCourseProgressQuery(slug, isStudent);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   // Set once, so loading the course again does not move the student.
@@ -31,9 +36,7 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
       : null
   );
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState<"overview" | "notes" | "qa">(
-    "overview"
-  );
+  const [activeTab, setActiveTab] = useState("overview");
   const [currentSecond, setCurrentSecond] = useState(0);
 
   const lessons = course.sections.flatMap((section) =>
@@ -76,7 +79,7 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="bg-black p-0 sm:p-4">
             {!activeItem ? (
-              <div className="flex aspect-video items-center justify-center text-sm text-slate-300">
+              <div className="flex aspect-video items-center justify-center text-sm text-inverse-muted">
                 No lessons available in this course yet.
               </div>
             ) : activeItem.type === "quiz" ? (
@@ -119,51 +122,30 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
             />
           )}
 
-          <div className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 sm:p-6">
-            <div className="flex gap-2 border-b pb-3">
-              <Button
-                type="button"
-                size="sm"
-                variant={activeTab === "overview" ? "default" : "ghost"}
-                onClick={() => setActiveTab("overview")}
-              >
-                Overview
-              </Button>
-              {isStudent && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={activeTab === "notes" ? "default" : "ghost"}
-                  onClick={() => setActiveTab("notes")}
-                >
-                  Notes
-                </Button>
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6"
+          >
+            <TabsList aria-label="About this course">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              {isStudent && <TabsTrigger value="notes">Notes</TabsTrigger>}
+              <TabsTrigger value="qa">Q&amp;A</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="overview" className="space-y-4">
+              <h3 className="text-lg font-semibold">About this course</h3>
+              {course.headline && (
+                <p className="text-sm font-medium">{course.headline}</p>
               )}
-              <Button
-                type="button"
-                size="sm"
-                variant={activeTab === "qa" ? "default" : "ghost"}
-                onClick={() => setActiveTab("qa")}
-              >
-                Q&amp;A
-              </Button>
-            </div>
+              {course.description && (
+                <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                  {course.description}
+                </p>
+              )}
+            </TabsContent>
 
-            {activeTab === "overview" && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold">About this course</h3>
-                {course.headline && (
-                  <p className="text-sm font-medium">{course.headline}</p>
-                )}
-                {course.description && (
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                    {course.description}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {activeTab === "notes" && (
+            <TabsContent value="notes">
               <NotesTab
                 courseId={course.id}
                 sectionId={activeLesson?.section.id}
@@ -171,16 +153,16 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
                 currentSecond={currentSecond}
                 onSeek={handleSeek}
               />
-            )}
+            </TabsContent>
 
-            {activeTab === "qa" && (
+            <TabsContent value="qa">
               <QuestionsTab
                 courseId={course.id}
                 sectionId={activeLesson?.section.id}
                 lectureId={currentLectureId}
               />
-            )}
-          </div>
+            </TabsContent>
+          </Tabs>
         </div>
 
         {sidebarOpen && (
