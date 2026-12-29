@@ -41,10 +41,7 @@ function CourseCarouselSection({
   const handleScroll = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollBy({
-      left: direction === "left" ? -360 : 360,
-      behavior: "smooth",
-    });
+    el.scrollBy({ left: direction === "left" ? -360 : 360 });
   };
 
   return (
@@ -88,7 +85,7 @@ function CourseCarouselSection({
       ) : (
         <div
           ref={scrollRef}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 motion-safe:scroll-smooth"
         >
           {courses.map((course) => (
             <div

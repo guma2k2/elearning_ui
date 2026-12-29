@@ -8,13 +8,20 @@ import {
   type FieldValues,
 } from "react-hook-form";
 import {
+  DateTimeInput,
+  type DateTimeInputProps,
+} from "@/components/ui/DateTimeInput";
+import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { RadioGroup, type RadioGroupProps } from "@/components/ui/RadioGroup";
 import { Select, type SelectProps } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 
@@ -237,6 +244,45 @@ export const FormCheckbox: FormControlFunc<
           onChange={(event) => field.onChange(event.target.checked)}
           className={className ?? "h-4 w-4 shrink-0 rounded border-input accent-primary"}
         />
+      )}
+    </FormBase>
+  );
+};
+
+export const FormDateTimeInput: FormControlFunc<
+  Omit<DateTimeInputProps, "name" | "value" | "defaultValue">
+> = ({ control, label, labelAction, name, description, ...inputProps }) => {
+  return (
+    <FormBase
+      control={control}
+      label={label}
+      labelAction={labelAction}
+      name={name}
+      description={description}
+    >
+      {(field) => (
+        <DateTimeInput {...field} {...inputProps} value={field.value ?? ""} />
+      )}
+    </FormBase>
+  );
+};
+
+export const FormRadioGroup: FormControlFunc<
+  Pick<RadioGroupProps, "options" | "orientation">
+> = ({ control, label, name, description, options, orientation }) => {
+  return (
+    <FormBase control={control} name={name}>
+      {(field) => (
+        <FieldSet>
+          <FieldLegend variant="label">{label}</FieldLegend>
+          {description && <FieldDescription>{description}</FieldDescription>}
+          <RadioGroup
+            {...field}
+            role="presentation"
+            options={options}
+            orientation={orientation}
+          />
+        </FieldSet>
       )}
     </FormBase>
   );

@@ -12,7 +12,8 @@ export function Price({ amount, originalAmount, className }: PriceProps) {
     <>
       <span className={className}>{formatCurrency(amount)}</span>
       {amount < originalAmount && (
-        <del className="text-xs text-muted-foreground line-through">
+        <del className="relative text-xs text-muted-foreground line-through">
+          <span className="sr-only">Original price </span>
           {formatCurrency(originalAmount)}
         </del>
       )}

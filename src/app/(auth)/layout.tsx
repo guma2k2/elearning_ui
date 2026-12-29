@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ROUTES } from "@/utils/constants";
@@ -12,14 +11,8 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
     <div className="flex min-h-screen flex-col bg-muted/30">
       <header className="border-b bg-background">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-          <Link href={ROUTES.HOME}>
-            <Image
-              src="/images/logo-udemy.svg"
-              alt="E-Learning"
-              width={92}
-              height={34}
-              priority
-            />
+          <Link href={ROUTES.HOME} className="text-lg font-bold tracking-tight">
+            E-Learning
           </Link>
         </div>
       </header>
