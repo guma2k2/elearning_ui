@@ -6,6 +6,7 @@ import {
   BookOpen,
   FolderTree,
   GraduationCap,
+  Landmark,
   LayoutDashboard,
   Percent,
   ReceiptText,
@@ -45,6 +46,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
         { label: menu.orders, href: ADMIN_ROUTES.ORDERS, icon: ReceiptText },
         { label: menu.payments, href: ADMIN_ROUTES.PAYMENTS, icon: Banknote },
         { label: menu.refunds, href: ADMIN_ROUTES.REFUNDS, icon: Undo2 },
+        { label: menu.payouts, href: ADMIN_ROUTES.PAYOUTS, icon: Landmark },
         { label: menu.coupons, href: ADMIN_ROUTES.COUPONS, icon: Tag },
         {
           label: menu.promotions,

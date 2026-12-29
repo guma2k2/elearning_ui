@@ -8,9 +8,11 @@ import {
   useRefundCountQuery,
   useUnmatchedTransferCountQuery,
 } from "@/features/admin/api/paymentsApi";
+import { useDuePayoutCountQuery } from "@/features/admin/api/payoutsApi";
 import { useWaitingReviewCountQuery } from "@/features/admin/api/reviewsApi";
 import { adminCoursesRoute } from "@/features/admin/courseFilters";
 import { paymentsRoute } from "@/features/admin/paymentFilters";
+import { getPayoutMonths } from "@/features/admin/payoutFilters";
 import { reviewsRoute } from "@/features/admin/reviewFilters";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import { ADMIN_ROUTES } from "@/utils/constants";
@@ -54,6 +56,12 @@ export function WaitingList() {
       query: useRefundCountQuery(),
       getText: waiting.refundsToSend,
       href: ADMIN_ROUTES.REFUNDS,
+    },
+    {
+      key: "payouts",
+      query: useDuePayoutCountQuery(getPayoutMonths(new Date())[0]),
+      getText: waiting.instructorsToPay,
+      href: ADMIN_ROUTES.PAYOUTS,
     },
   ];
 

@@ -952,6 +952,7 @@ export const en = {
       orders: "Orders",
       payments: "Payments",
       refunds: "Refunds",
+      payouts: "Payouts",
       coupons: "Coupons",
       promotions: "Promotions",
       categories: "Categories",
@@ -983,6 +984,8 @@ export const en = {
         count === 1 ? "transfer without an order" : "transfers without an order",
       refundsToSend: (count: number): string =>
         count === 1 ? "refund to send" : "refunds to send",
+      instructorsToPay: (count: number): string =>
+        count === 1 ? "instructor to pay" : "instructors to pay",
       nothing: "Nothing is waiting for you.",
       loadFailed: "Unable to load everything that is waiting.",
     },
@@ -1281,6 +1284,68 @@ export const en = {
       confirm: "I sent the money",
       done: (amount: string, student: string) =>
         `Marked ${amount} to ${student} as sent back.`,
+    },
+    payouts: {
+      intro:
+        "Send each instructor their share by bank transfer, then mark it as paid here.",
+      views: { due: "To pay", paid: "Paid" },
+      until: "Until the end of",
+      earlierMonths: "Unpaid money from earlier months is included.",
+      instructor: "Instructor",
+      bankAccount: "Bank account",
+      noAccount: "No bank account yet",
+      bank: "Bank",
+      accountNumber: "Account number",
+      accountName: "Account name",
+      amount: "Amount",
+      due: {
+        loadFailed: "Unable to load the payouts.",
+        none: "Everyone is paid",
+        noneText: "No instructor has unpaid money for this month.",
+        sales: "Sales",
+        toPay: "To pay",
+        pay: "Pay",
+        payTo: (name: string) => `Pay ${name}`,
+        noAccountHint:
+          "An instructor without a bank account can't be paid yet. They add it on their Earnings page, and the money stays until then.",
+      },
+      paid: {
+        loadFailed: "Unable to load the payouts.",
+        none: "Nothing was paid yet",
+        noneText: "Payouts appear here after you mark them as paid.",
+        paidOn: (date: string) => `Paid on ${date}`,
+        month: "Month",
+        sentTo: "Sent to",
+        reference: "Bank reference",
+      },
+      dialog: {
+        text: (count: number, month: string) =>
+          `${count} ${count === 1 ? "sale" : "sales"} until the end of ${month}.`,
+        reference: "Reference of your bank transfer",
+        referenceHint:
+          "Enter the reference that your bank gave you. The instructor sees it in their list of payouts.",
+        referenceRequired: "Enter the reference of your bank transfer.",
+        referenceTooLong: "Use at most 100 characters.",
+        hint: "This page does not send any money. Make the transfer first, then mark it as paid.",
+        confirm: "Mark as paid",
+        confirmAnyway: "Mark as paid anyway",
+        done: (amount: string, name: string) =>
+          `Marked ${amount} to ${name} as paid.`,
+        alreadyPaid: (name: string) =>
+          `There is nothing left to pay to ${name}. Someone has already marked it as paid. Look in "Paid" before you send money again.`,
+        accountChanged: "The bank account has changed. Nothing was marked yet.",
+        accountChangedText:
+          'If you have already sent the money to the old account, use "Mark as paid anyway". The history will then show the new account.',
+        amountChanged: "The amount has changed. Nothing was marked yet.",
+        amountChangedText:
+          "Your transfer must match the new amount before you mark it as paid.",
+        before: "Before:",
+        now: "Now:",
+        checkFailed:
+          "Unable to check this payout again. Nothing was marked. Please try again.",
+        noAnswer:
+          "There was no answer, so this may have been saved. You can safely try again. The same sales are never marked twice.",
+      },
     },
     sales: {
       statuses: {
@@ -1836,6 +1901,8 @@ export const en = {
     order_expired:
       "This order was not paid in time. Please order again.",
     payment_not_found: "This payment does not exist anymore.",
+    payout_account_missing:
+      "This instructor has no bank account anymore. Nothing was marked.",
     payment_not_refundable: "There is nothing to refund for this payment.",
     payment_already_processed:
       "This order was already processed. Check your purchase history before ordering again.",
