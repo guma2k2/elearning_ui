@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
+import { useMessages } from "@/i18n/LanguageProvider";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -32,6 +33,7 @@ export function ConfirmDialog({
   destructive = false,
   isPending = false,
 }: ConfirmDialogProps) {
+  const { common } = useMessages();
   // Two fast clicks arrive before the button is disabled.
   const isConfirmedRef = useRef(false);
   useEffect(() => {
@@ -61,7 +63,7 @@ export function ConfirmDialog({
           disabled={isPending}
           onClick={() => onOpenChange(false)}
         >
-          Cancel
+          {common.cancel}
         </Button>
         <Button
           type="button"

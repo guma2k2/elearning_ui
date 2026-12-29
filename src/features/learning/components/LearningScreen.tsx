@@ -17,10 +17,13 @@ import { QuestionsTab } from "@/features/learning/components/QuestionsTab";
 import { useIsWideScreen } from "@/features/learning/hooks/useIsWideScreen";
 import { getItemKey } from "@/features/learning/itemKey";
 import { getNumberedSections } from "@/features/learning/numberedSections";
-import { EnglishContent } from "@/i18n/EnglishContent";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
-import type { CourseLearnResponse, LearnItem } from "@/types/learning";
+import type {
+  CourseLearnResponse,
+  LearnItem,
+  Note,
+} from "@/types/learning";
 
 interface LearningScreenProps {
   slug: string;
@@ -64,10 +67,17 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [selectedTab, setSelectedTab] = useState("overview");
   const [currentSecond, setCurrentSecond] = useState(0);
+  const [startSecond, setStartSecond] = useState<number>();
   const activeTab =
     isWide && selectedTab === "lessons" ? "overview" : selectedTab;
 
-  const handleSelect = (item: LearnItem) => {
+  // The lesson scrolls on its own beside the list, and with the page without it.
+  const scrollToTop = () => {
+    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  };
+
+  const openLesson = (item: LearnItem, second?: number) => {
     const key = getItemKey(item);
     if (key === activeKey) return;
     const section = sections.find(({ lessons: sectionLessons }) =>
@@ -78,9 +88,8 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
     }
     setSelectedKey(key);
     setCurrentSecond(0);
-    // The lesson scrolls on its own beside the list, and with the page without it.
-    mainRef.current?.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
+    setStartSecond(second);
+    scrollToTop();
   };
 
   const handleToggleSection = (sectionId: number) =>
@@ -90,12 +99,23 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
         : [...unfoldedIds, sectionId]
     );
 
-  const handleSeek = (second: number) => {
+  const handleOpenNote = ({ lectureId, second }: Note) => {
+    if (lectureId !== currentLectureId) {
+      const lesson = lessons.find(
+        ({ item }) => item.type === "lecture" && item.id === lectureId
+      );
+      if (lesson) openLesson(lesson.item, second);
+      return;
+    }
     if (videoRef.current) {
       videoRef.current.currentTime = second;
       void videoRef.current.play().catch(() => undefined);
+      scrollToTop();
     }
   };
+
+  const previousItem = lessons[activeIndex - 1]?.item;
+  const nextItem = lessons[activeIndex + 1]?.item;
 
   const listProps = {
     sections,
@@ -104,7 +124,7 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
     onSearchChange: setSearch,
     unfoldedIds,
     onToggleSection: handleToggleSection,
-    onSelect: handleSelect,
+    onSelect: (item: LearnItem) => openLesson(item),
   };
 
   return (
@@ -140,17 +160,23 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
               <LessonContent
                 key={activeKey}
                 slug={slug}
+                sectionTitle={activeLesson.section.title}
                 item={activeLesson.item}
                 videoRef={videoRef}
+                startSecond={startSecond}
                 onSecondChange={setCurrentSecond}
+                onPreviousLesson={
+                  previousItem && (() => openLesson(previousItem))
+                }
+                onNextLesson={nextItem && (() => openLesson(nextItem))}
               />
               <LessonToolbar
                 slug={slug}
                 sectionTitle={activeLesson.section.title}
                 lesson={activeLesson}
-                previousItem={lessons[activeIndex - 1]?.item}
-                nextItem={lessons[activeIndex + 1]?.item}
-                onSelect={handleSelect}
+                previousItem={previousItem}
+                nextItem={nextItem}
+                onSelect={openLesson}
               />
             </>
           ) : (
@@ -192,25 +218,24 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
             </TabsContent>
 
             <TabsContent value="notes">
-              <EnglishContent>
-                <NotesTab
-                  courseId={course.id}
-                  sectionId={activeLesson?.section.id}
-                  lectureId={currentLectureId}
-                  currentSecond={currentSecond}
-                  onSeek={handleSeek}
-                />
-              </EnglishContent>
+              <NotesTab
+                courseId={course.id}
+                sectionId={activeLesson?.section.id}
+                lectureId={currentLectureId}
+                hasVideo={
+                  activeItem?.type === "lecture" && Boolean(activeItem.videoId)
+                }
+                currentSecond={currentSecond}
+                onOpen={handleOpenNote}
+              />
             </TabsContent>
 
             <TabsContent value="qa">
-              <EnglishContent>
-                <QuestionsTab
-                  courseId={course.id}
-                  sectionId={activeLesson?.section.id}
-                  lectureId={currentLectureId}
-                />
-              </EnglishContent>
+              <QuestionsTab
+                courseId={course.id}
+                sectionId={activeLesson?.section.id}
+                lectureId={currentLectureId}
+              />
             </TabsContent>
           </Tabs>
         </main>

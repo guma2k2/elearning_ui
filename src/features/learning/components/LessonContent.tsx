@@ -2,39 +2,52 @@ import type { RefObject } from "react";
 import { LecturePlayer } from "@/features/learning/components/LecturePlayer";
 import { QuizPlayer } from "@/features/learning/components/QuizPlayer";
 import { QuizPreview } from "@/features/learning/components/QuizPreview";
-import { EnglishContent } from "@/i18n/EnglishContent";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import type { LearnItem } from "@/types/learning";
 
 interface LessonContentProps {
   slug: string;
+  sectionTitle: string;
   item: LearnItem;
   videoRef: RefObject<HTMLVideoElement | null>;
+  startSecond: number | undefined;
   onSecondChange: (second: number) => void;
+  onPreviousLesson: (() => void) | undefined;
+  onNextLesson: (() => void) | undefined;
 }
 
 /** The video, text or quiz of a lesson. Needs a key per lesson. */
 export function LessonContent({
   slug,
+  sectionTitle,
   item,
   videoRef,
+  startSecond,
   onSecondChange,
+  onPreviousLesson,
+  onNextLesson,
 }: LessonContentProps) {
   const { learning } = useMessages();
   const isStudent = useIsStudent();
 
   if (item.type === "quiz") {
     return (
-      <EnglishContent>
-        <section className="border-b px-4 py-8 sm:px-6">
+      <section className="border-b">
+        <div className="mx-auto max-w-3xl space-y-6 px-4 pb-10 pt-8 sm:px-6">
           {isStudent ? (
-            <QuizPlayer slug={slug} quiz={item} />
+            <QuizPlayer
+              slug={slug}
+              sectionTitle={sectionTitle}
+              quiz={item}
+              onPreviousLesson={onPreviousLesson}
+              onNextLesson={onNextLesson}
+            />
           ) : (
-            <QuizPreview quiz={item} />
+            <QuizPreview sectionTitle={sectionTitle} quiz={item} />
           )}
-        </section>
-      </EnglishContent>
+        </div>
+      </section>
     );
   }
 
@@ -46,6 +59,7 @@ export function LessonContent({
             slug={slug}
             lecture={item}
             videoRef={videoRef}
+            startSecond={startSecond}
             onSecondChange={onSecondChange}
           />
         </div>

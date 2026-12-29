@@ -1,189 +1,190 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, MessageSquare, Trash2 } from "lucide-react";
-import { FormTextarea } from "@/components/Form";
+import { Trash2 } from "lucide-react";
+import { PersonAvatar } from "@/components/PersonAvatar";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { FieldGroup } from "@/components/ui/Field";
 import {
   useCreateAnswerMutation,
   useDeleteAnswerMutation,
+  useDeleteQuestionMutation,
 } from "@/features/learning/api/learningApi";
-import {
-  answerLectureSchema,
-  type AnswerLectureFormValues,
-} from "@/features/learning/schemas/learningSchemas";
+import { PostForm } from "@/features/learning/components/PostForm";
+import { MAX_QUESTION_TEXT_LENGTH } from "@/features/learning/schemas/learningSchemas";
 import { useDateFormat } from "@/hooks/useDateFormat";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
 import type { AnswerLecture, QuestionLecture } from "@/types/learning";
 import { ROLES } from "@/utils/constants";
 import { isSameUser } from "@/utils/user";
 
-interface ReplyFormProps {
-  questionId: number;
-  role: string;
+interface DeleteButtonProps {
+  label: string;
+  title: string;
+  isPending: boolean;
+  onConfirm: (close: () => void) => void;
 }
 
-function ReplyForm({ questionId, role }: ReplyFormProps) {
-  const createAnswerMutation = useCreateAnswerMutation();
-  const { control, handleSubmit, reset } = useForm<AnswerLectureFormValues>({
-    resolver: zodResolver(answerLectureSchema),
-    defaultValues: { content: "" },
-  });
-
-  const onSubmit = (values: AnswerLectureFormValues) => {
-    createAnswerMutation.mutate(
-      { role, questionLectureId: questionId, content: values.content },
-      { onSuccess: () => reset({ content: "" }) }
-    );
-  };
+function DeleteButton({
+  label,
+  title,
+  isPending,
+  onConfirm,
+}: DeleteButtonProps) {
+  const { questions: texts } = useMessages();
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <FieldGroup className="gap-2">
-        <FormTextarea
-          control={control}
-          name="content"
-          rows={2}
-          placeholder="Write a reply..."
-          aria-label="Reply content"
-        />
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={createAnswerMutation.isPending}
-          >
-            {createAnswerMutation.isPending && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            )}
-            Reply
-          </Button>
-        </div>
-      </FieldGroup>
-    </form>
-  );
-}
-
-interface QuestionCardProps {
-  question: QuestionLecture;
-  isExpanded: boolean;
-  onToggle: () => void;
-  onDelete: () => void;
-}
-
-export function QuestionCard({
-  question,
-  isExpanded,
-  onToggle,
-  onDelete,
-}: QuestionCardProps) {
-  const user = useAuthStore((state) => state.user);
-  const { formatDate } = useDateFormat();
-  const isAdmin = user?.role === ROLES.ADMIN;
-  const deleteAnswerMutation = useDeleteAnswerMutation();
-  const [answerToDelete, setAnswerToDelete] = useState<AnswerLecture | null>(
-    null
-  );
-  const canDeleteQuestion = isAdmin || isSameUser(user, question.student);
-
-  return (
-    <div className="space-y-3 rounded-lg border bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h4 className="font-semibold">{question.title}</h4>
-          <p className="text-xs text-muted-foreground">
-            {question.student.firstName} {question.student.lastName}{" "}
-            &bull; {formatDate(question.createdAt)}
-          </p>
-        </div>
-        {canDeleteQuestion && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-destructive hover:text-destructive"
-            onClick={onDelete}
-            aria-label="Delete question"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
-        )}
-      </div>
-
-      {question.description && (
-        <p className="whitespace-pre-line text-sm text-muted-foreground">
-          {question.description}
-        </p>
-      )}
-
+    <>
       <Button
         type="button"
         variant="ghost"
-        size="sm"
-        className="h-8 px-2 text-xs"
-        onClick={onToggle}
-        aria-expanded={isExpanded}
+        size="icon"
+        className="-my-2 ml-auto h-9 w-9 shrink-0 text-muted-foreground"
+        onClick={() => setIsOpen(true)}
+        aria-label={label}
       >
-        <MessageSquare className="h-3.5 w-3.5" />
-        {question.answers.length} repl
-        {question.answers.length === 1 ? "y" : "ies"}
+        <Trash2 className="h-4 w-4" />
       </Button>
-
-      {isExpanded && (
-        <div className="space-y-3 border-t pt-3">
-          {question.answers.map((answer) => (
-            <div
-              key={`${answer.user.role}-${answer.id}`}
-              className="flex items-start justify-between gap-3 rounded-md bg-muted/40 p-3 text-sm"
-            >
-              <div className="space-y-1">
-                <p className="text-xs font-medium">
-                  {answer.user.firstName} {answer.user.lastName}{" "}
-                  <span className="font-normal text-muted-foreground">
-                    &bull; {formatDate(answer.createdAt)}
-                  </span>
-                </p>
-                <p className="whitespace-pre-line">{answer.content}</p>
-              </div>
-              {(isAdmin || isSameUser(user, answer.user)) && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 text-destructive hover:text-destructive"
-                  onClick={() => setAnswerToDelete(answer)}
-                  aria-label="Delete reply"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              )}
-            </div>
-          ))}
-
-          {user && (
-            <ReplyForm questionId={question.id} role={user.role} />
-          )}
-        </div>
-      )}
-
-      {answerToDelete && (
+      {isOpen && (
         <ConfirmDialog
           open
-          onOpenChange={() => setAnswerToDelete(null)}
-          title="Delete this reply?"
-          description="The reply will be deleted."
-          confirmLabel="Delete reply"
+          onOpenChange={setIsOpen}
+          title={title}
+          description={texts.deleteText}
+          confirmLabel={texts.delete}
           destructive
-          isPending={deleteAnswerMutation.isPending}
-          onConfirm={() =>
-            deleteAnswerMutation.mutate(answerToDelete, {
-              onSuccess: () => setAnswerToDelete(null),
-            })
-          }
+          isPending={isPending}
+          onConfirm={() => onConfirm(() => setIsOpen(false))}
         />
       )}
-    </div>
+    </>
+  );
+}
+
+function AnswerItem({ answer }: { answer: AnswerLecture }) {
+  const { questions: texts } = useMessages();
+  const { formatDate } = useDateFormat();
+  const user = useAuthStore((state) => state.user);
+  const deleteMutation = useDeleteAnswerMutation();
+  const { role, firstName, lastName } = answer.user;
+  const canDelete = user?.role === ROLES.ADMIN || isSameUser(user, answer.user);
+
+  return (
+    <li className="space-y-2 rounded-lg bg-accent p-4">
+      <div className="flex items-start gap-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-2 break-words">
+          <strong className="font-semibold">
+            {firstName} {lastName}
+          </strong>
+          {role !== ROLES.STUDENT && (
+            <Badge variant="secondary">
+              {role === ROLES.ADMIN ? texts.admin : texts.instructor}
+            </Badge>
+          )}
+          <span className="tabular-nums">{formatDate(answer.createdAt)}</span>
+        </p>
+        {canDelete && (
+          <DeleteButton
+            label={texts.deleteAnswer}
+            title={texts.deleteAnswerTitle}
+            isPending={deleteMutation.isPending}
+            onConfirm={(close) =>
+              deleteMutation.mutate(answer, { onSettled: close })
+            }
+          />
+        )}
+      </div>
+      <p className="whitespace-pre-line break-words">{answer.content}</p>
+    </li>
+  );
+}
+
+export function QuestionCard({ question }: { question: QuestionLecture }) {
+  const { questions: texts } = useMessages();
+  const { formatDate } = useDateFormat();
+  const user = useAuthStore((state) => state.user);
+  const answerMutation = useCreateAnswerMutation();
+  const deleteMutation = useDeleteQuestionMutation();
+  const [isReplying, setIsReplying] = useState(false);
+  const { student, answers } = question;
+  const name = `${student.firstName} ${student.lastName}`;
+  const canDelete = user?.role === ROLES.ADMIN || isSameUser(user, student);
+
+  const closeReply = () => {
+    answerMutation.reset();
+    setIsReplying(false);
+  };
+
+  return (
+    <li className="flex gap-4 border-t pt-5 text-sm">
+      <PersonAvatar
+        name={name}
+        photo={student.photo}
+        className="h-10 w-10 bg-muted"
+      />
+      <div className="min-w-0 flex-1 space-y-2 break-words">
+        <div className="flex items-start gap-2">
+          <p className="min-w-0 tabular-nums text-muted-foreground">
+            {name}, {formatDate(question.createdAt)}
+          </p>
+          {canDelete && (
+            <DeleteButton
+              label={texts.deleteQuestion}
+              title={texts.deleteQuestionTitle}
+              isPending={deleteMutation.isPending}
+              onConfirm={(close) =>
+                deleteMutation.mutate(question.id, { onSettled: close })
+              }
+            />
+          )}
+        </div>
+        <h3 className="text-base font-semibold">{question.title}</h3>
+        {question.description && (
+          <p className="whitespace-pre-line">{question.description}</p>
+        )}
+
+        {answers.length === 0 ? (
+          <p className="text-muted-foreground">{texts.noAnswers}</p>
+        ) : (
+          <ul className="space-y-2 pt-2">
+            {answers.map((answer) => (
+              <AnswerItem
+                key={`${answer.user.role}-${answer.id}`}
+                answer={answer}
+              />
+            ))}
+          </ul>
+        )}
+
+        {user &&
+          (isReplying ? (
+            <PostForm
+              label={texts.yourAnswer}
+              submitLabel={texts.reply}
+              maxLength={MAX_QUESTION_TEXT_LENGTH}
+              isPending={answerMutation.isPending}
+              error={answerMutation.error}
+              onSubmit={(content) =>
+                answerMutation.mutate(
+                  { role: user.role, questionLectureId: question.id, content },
+                  { onSuccess: closeReply }
+                )
+              }
+              onCancel={closeReply}
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="-ml-3"
+              onClick={() => setIsReplying(true)}
+            >
+              {texts.reply}
+            </Button>
+          ))}
+      </div>
+    </li>
   );
 }

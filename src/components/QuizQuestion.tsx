@@ -1,4 +1,5 @@
 import { CircleCheck, CircleX } from "lucide-react";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { QuestionType } from "@/types/course";
 import { cn } from "@/utils/cn";
 
@@ -37,6 +38,7 @@ export function QuizQuestion({
   disabled = false,
   showSolution = false,
 }: QuizQuestionProps) {
+  const { quiz: texts } = useMessages();
   const isMultiple = type === "MULTIPLE_CHOICE";
   const isGraded = result !== undefined;
   const isLocked = disabled || isGraded;
@@ -54,9 +56,9 @@ export function QuizQuestion({
 
   return (
     <fieldset disabled={isLocked} className="space-y-3">
-      <legend className="text-base font-medium">{title}</legend>
+      <legend className="whitespace-pre-line break-words text-base font-medium">{title}</legend>
       <p className="text-sm text-muted-foreground">
-        {isMultiple ? "Choose all that apply." : "Choose one answer."}
+        {isMultiple ? texts.chooseAll : texts.chooseOne}
       </p>
 
       {answers.map((answer) => {
@@ -84,7 +86,7 @@ export function QuizQuestion({
               onChange={() => toggle(answer.id)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-primary focus-visible:outline-none"
             />
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1 whitespace-pre-line break-words">
               {answer.text}
               {hasSolution && answer.reason && (
                 <span className="mt-1 block text-xs">{answer.reason}</span>
@@ -93,13 +95,13 @@ export function QuizQuestion({
             {isRight && (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium">
                 <CircleCheck className="h-4 w-4 text-success" aria-hidden />
-                Correct answer
+                {texts.correctAnswer}
               </span>
             )}
             {isWrong && (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium">
                 <CircleX className="h-4 w-4 text-destructive" aria-hidden />
-                Not correct
+                {texts.notCorrect}
               </span>
             )}
           </label>
@@ -120,9 +122,7 @@ export function QuizQuestion({
           ) : (
             <CircleX className="h-4 w-4 text-destructive" aria-hidden />
           )}
-          {result === "correct"
-            ? "You got this question right."
-            : "You got this question wrong."}
+          {result === "correct" ? texts.gotRight : texts.gotWrong}
         </p>
       )}
     </fieldset>

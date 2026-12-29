@@ -12,6 +12,8 @@ interface LecturePlayerProps {
   slug: string;
   lecture: LearnLecture;
   videoRef: RefObject<HTMLVideoElement | null>;
+  /** Plays from here, instead of waiting at the saved position. */
+  startSecond: number | undefined;
   onSecondChange: (second: number) => void;
 }
 
@@ -19,6 +21,7 @@ export function LecturePlayer({
   slug,
   lecture,
   videoRef,
+  startSecond,
   onSecondChange,
 }: LecturePlayerProps) {
   const { apiErrors, learning } = useMessages();
@@ -31,8 +34,8 @@ export function LecturePlayer({
   );
   // Where a newly loaded video has to continue. Null while the video is ready.
   const resumeRef = useRef<{ second: number; play: boolean } | null>({
-    second: lecture.watchingSecond,
-    play: false,
+    second: startSecond ?? lecture.watchingSecond,
+    play: startSecond !== undefined,
   });
   const failedAtRef = useRef<number | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
