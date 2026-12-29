@@ -32,6 +32,8 @@ export const en = {
     loading: "Loading",
     closeDialog: "Close dialog",
     openCalendar: "Open calendar",
+    oneLess: (label: string) => `${label}: one less`,
+    oneMore: (label: string) => `${label}: one more`,
     cancel: "Cancel",
     saveFailed: "Unable to save. Please try again.",
   },
@@ -826,6 +828,7 @@ export const en = {
       categories: "Categories",
       students: "Students",
       staff: "Staff",
+      settings: "System settings",
       profile: "Profile",
     },
     show: "Show",
@@ -1163,6 +1166,60 @@ export const en = {
       deactivateText:
         "They are signed out on every device and can't sign in. You can activate the account again.",
       wasDeactivated: (name: string) => `${name} can no longer sign in.`,
+      unlock: "Unlock sign-in",
+      unlocked: (name: string) => `${name} can try to sign in again now.`,
+      twoStep: {
+        badge: "Two-step",
+        remove: "Remove two-step sign-in",
+        title: (name: string) => `Remove two-step sign-in of ${name}?`,
+        text: "Only do this after you have checked that they are who they say. They are signed out on every device, and can then sign in with only their password.",
+        confirm: "Remove",
+        removed: (name: string) =>
+          `${name} can now sign in with only the password.`,
+        alreadyOff: (name: string) =>
+          `Two-step sign-in of ${name} is already off.`,
+      },
+    },
+    settings: {
+      text: "Password and sign-in rules for everyone.",
+      loadFailed: "Unable to load these settings",
+      wholeNumber: (min: number, max: number) =>
+        `Enter a whole number from ${min} to ${max}.`,
+      correctFirst: "Correct the numbers above to see it here.",
+      policy: {
+        title: "Password policy",
+        text: "For new passwords of students and staff. Passwords that people already have keep working.",
+        whichRules: "Which rules",
+        default: "Default",
+        custom: "Custom",
+        minLength: "Minimum length",
+        minLengthUnit: "8 to 72",
+        maxLength: "Maximum length",
+        maxLengthUnit: "up to 72",
+        maxBelowMin: "This must not be below the minimum.",
+        mustHave: "A password must have",
+        specialExample: "A special character, such as ! or #",
+        effect: "People will see:",
+        defaultEffect: "Use at least 8 characters.",
+        customEffect: (min: number, max: number, needed: string) =>
+          `Use ${min} to ${max} characters${needed && `, with ${needed}`}.`,
+      },
+      lock: {
+        title: "Sign-in lock",
+        text: "Stops someone who keeps guessing a password. It also applies to admins.",
+        switch: "Lock sign-in after too many wrong passwords",
+        threshold: "Lock after",
+        tries: "wrong tries",
+        lockoutMinutes: "Locked for",
+        minutes: "minutes",
+        resetAfterMinutes: "Forget wrong tries after",
+        resetTooLong: "This must not be longer than the lock.",
+        effect: "What happens:",
+        onEffect: (tries: number, minutes: number) =>
+          `After ${tries} wrong passwords, nobody can sign in with this email and a password for ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Students can end the lock with "Forgot password?", and you can unlock one person in Students or Staff.`,
+        offEffect:
+          "There is no lock, but people can still try only 10 times in 15 minutes.",
+      },
     },
     students: {
       loadFailed: "Unable to load the students.",

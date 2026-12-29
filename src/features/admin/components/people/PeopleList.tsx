@@ -1,10 +1,19 @@
 import Link from "next/link";
-import { Ban, Check, Pencil, Trash2, User } from "lucide-react";
+import {
+  Ban,
+  Check,
+  LockOpen,
+  Pencil,
+  ShieldOff,
+  Trash2,
+  User,
+} from "lucide-react";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { DropdownMenuItem } from "@/components/ui/DropdownMenu";
 import {
   useActivateMutation,
+  useUnlockSignInMutation,
   type AccountArea,
   type Person,
 } from "@/features/admin/api/peopleApi";
@@ -16,15 +25,16 @@ import { isSameUser } from "@/utils/user";
 
 const COLUMNS: Record<AccountArea, string> = {
   students:
-    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_104px_40px] md:gap-4",
+    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_132px_40px] md:gap-4",
   users:
-    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_96px_104px_40px] md:gap-4",
+    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_96px_132px_40px] md:gap-4",
 };
 
 interface PeopleListProps<TPerson extends Person> {
   area: AccountArea;
   people: readonly TPerson[];
   onDeactivate: (person: TPerson) => void;
+  onRemoveTwoStep: (person: TPerson) => void;
   /** Only staff can be edited and deleted. */
   onEdit?: (person: TPerson) => void;
   onDelete?: (person: TPerson) => void;
@@ -34,6 +44,7 @@ export function PeopleList<TPerson extends Person>({
   area,
   people,
   onDeactivate,
+  onRemoveTwoStep,
   onEdit,
   onDelete,
 }: PeopleListProps<TPerson>) {
@@ -41,9 +52,11 @@ export function PeopleList<TPerson extends Person>({
   const texts = admin.people;
   const currentUser = useAuthStore((state) => state.user);
   const { mutate: activate, isPending } = useActivateMutation(area);
+  const { mutate: unlock, isPending: isUnlocking } =
+    useUnlockSignInMutation(area);
 
   const renderPerson = (person: TPerson) => {
-    const { id, firstName, lastName, email, active } = person;
+    const { id, firstName, lastName, email, active, mfaEnabled } = person;
     const name = `${firstName} ${lastName}`;
     const isMe = "role" in person && isSameUser(currentUser, person);
     return (
@@ -85,10 +98,13 @@ export function PeopleList<TPerson extends Person>({
               {person.role === ROLES.ADMIN ? admin.role : teach.role}
             </span>
           )}
-          <span>
+          <span className="flex flex-wrap gap-1">
             <Badge variant={active ? "success" : "secondary"}>
               {active ? texts.active : texts.deactivated}
             </Badge>
+            {mfaEnabled && (
+              <Badge variant="outline">{texts.twoStep.badge}</Badge>
+            )}
           </span>
         </div>
         <RowMenu name={name}>
@@ -105,6 +121,21 @@ export function PeopleList<TPerson extends Person>({
                 <DropdownMenuItem onClick={() => onEdit(person)}>
                   <Pencil className="h-4 w-4" />
                   {admin.rows.edit}
+                </DropdownMenuItem>
+              )}
+              {active && (
+                <DropdownMenuItem
+                  disabled={isUnlocking}
+                  onClick={() => unlock(person)}
+                >
+                  <LockOpen className="h-4 w-4" />
+                  {texts.unlock}
+                </DropdownMenuItem>
+              )}
+              {mfaEnabled && (
+                <DropdownMenuItem onClick={() => onRemoveTwoStep(person)}>
+                  <ShieldOff className="h-4 w-4" />
+                  {texts.twoStep.remove}
                 </DropdownMenuItem>
               )}
               {active ? (

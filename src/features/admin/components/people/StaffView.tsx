@@ -11,6 +11,7 @@ import { DeactivateDialog } from "@/features/admin/components/people/DeactivateD
 import { DeleteStaffDialog } from "@/features/admin/components/people/DeleteStaffDialog";
 import { PeopleList } from "@/features/admin/components/people/PeopleList";
 import { PeopleSection } from "@/features/admin/components/people/PeopleSection";
+import { RemoveTwoStepDialog } from "@/features/admin/components/people/RemoveTwoStepDialog";
 import { StaffDialog } from "@/features/admin/components/people/StaffDialog";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminUser } from "@/types/admin";
@@ -18,7 +19,7 @@ import { ADMIN_ROUTES } from "@/utils/constants";
 
 type OpenDialog =
   | { kind: "form"; user?: AdminUser }
-  | { kind: "deactivate" | "delete"; user: AdminUser };
+  | { kind: "deactivate" | "removeTwoStep" | "delete"; user: AdminUser };
 
 export function StaffView({ filters }: { filters: PeopleFilters }) {
   const { admin } = useMessages();
@@ -50,6 +51,9 @@ export function StaffView({ filters }: { filters: PeopleFilters }) {
             people={users}
             onEdit={(user) => setDialog({ kind: "form", user })}
             onDeactivate={(user) => setDialog({ kind: "deactivate", user })}
+            onRemoveTwoStep={(user) =>
+              setDialog({ kind: "removeTwoStep", user })
+            }
             onDelete={(user) => setDialog({ kind: "delete", user })}
           />
         )}
@@ -60,6 +64,13 @@ export function StaffView({ filters }: { filters: PeopleFilters }) {
       )}
       {dialog?.kind === "deactivate" && (
         <DeactivateDialog
+          area="users"
+          person={dialog.user}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog?.kind === "removeTwoStep" && (
+        <RemoveTwoStepDialog
           area="users"
           person={dialog.user}
           onClose={closeDialog}

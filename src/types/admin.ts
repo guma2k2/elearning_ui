@@ -2,6 +2,7 @@ import type { AuthUser } from "@/types/auth";
 import type { Coupon } from "@/types/cart";
 import type { QuestionType } from "@/types/course";
 import type { Order } from "@/types/order";
+import type { PasswordPolicy } from "@/types/passwordPolicy";
 import type { ROLES } from "@/utils/constants";
 
 export type StaffRole = typeof ROLES.ADMIN | typeof ROLES.INSTRUCTOR;
@@ -35,6 +36,7 @@ export interface AdminUser {
   gender: AuthUser["gender"];
   dateOfBirth: string;
   role: StaffRole;
+  mfaEnabled: boolean;
 }
 
 /** When editing, the API keeps the email and password that are left out. */
@@ -65,6 +67,7 @@ export interface AdminStudent {
   active: boolean;
   gender: string;
   dateOfBirth: string;
+  mfaEnabled: boolean;
 }
 
 export interface CategoryPost {
@@ -184,4 +187,18 @@ export interface VideoUpload {
   id: string;
   uploadUrl: string;
   headers: Record<string, string>;
+}
+
+export interface PasswordPolicySettings extends PasswordPolicy {
+  /** When false, a new password only needs 8 characters. */
+  enabled: boolean;
+}
+
+export interface SignInLockSettings {
+  enabled: boolean;
+  /** Wrong passwords until the lock. */
+  threshold: number;
+  lockoutMinutes: number;
+  /** Minutes without a wrong password until the count starts again. */
+  resetAfterMinutes: number;
 }
