@@ -17,7 +17,7 @@ import {
   createQuestionSchema,
   type QuestionFormValues,
 } from "@/features/teach/schemas/curriculumSchemas";
-import { sortAnswers } from "@/features/teach/sortAnswers";
+import { sortAnswers } from "@/utils/sortAnswers";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useMessages } from "@/i18n/LanguageProvider";

@@ -6,9 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { SearchX } from "lucide-react";
 import { EmptyPanel } from "@/components/EmptyPanel";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
-import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
+import { CourseSkeleton } from "@/components/skeletons/CourseSkeleton";
 import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { useEditedCourseQuery } from "@/features/teach/api/editorApi";
 import { useIsContentBusy } from "@/features/teach/api/curriculumApi";
 import { ContentPart } from "@/features/teach/components/editor/ContentPart";
@@ -35,19 +34,6 @@ const NOT_FOUND_CODES: readonly (string | undefined)[] = [
   API_ERROR_CODES.COURSE_NOT_FOUND,
   API_ERROR_CODES.UNAUTHORIZED,
 ];
-
-function EditorSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Skeleton className="h-3.5 w-28" />
-        <Skeleton className="h-8 w-72 max-w-full" />
-      </div>
-      <Skeleton className="h-11 w-full" />
-      <FormCardSkeleton fields={6} className="max-w-3xl" />
-    </div>
-  );
-}
 
 function LoadedEditor({ course }: { course: AdminCourse }) {
   const { editor } = useMessages();
@@ -103,7 +89,7 @@ export function CourseEditor({ courseId }: { courseId: number }) {
   const { editor } = useMessages();
   const courseQuery = useEditedCourseQuery(courseId);
 
-  if (courseQuery.isPending) return <EditorSkeleton />;
+  if (courseQuery.isPending) return <CourseSkeleton />;
   if (courseQuery.isLoadingError) {
     return NOT_FOUND_CODES.includes(getApiErrorCode(courseQuery.error)) ? (
       <EmptyPanel

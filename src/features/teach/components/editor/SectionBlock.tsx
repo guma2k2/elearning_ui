@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { DragHandle } from "@/features/teach/components/editor/DragHandle";
 import { ItemRow } from "@/features/teach/components/editor/ItemRow";
-import { getItemKey, getSectionKey } from "@/features/teach/contentOrder";
+import { getSectionKey } from "@/features/teach/contentOrder";
 import type { OpenItem } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { CurriculumItem, Section } from "@/types/course";
 import { cn } from "@/utils/cn";
+import { getItemKey } from "@/utils/itemKey";
 
 interface SectionBlockProps {
   section: Section;

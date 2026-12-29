@@ -1,26 +1,33 @@
 import { toast } from "sonner";
 import { ReasonDialog } from "@/components/ReasonDialog";
-import { useTakeOffSaleMutation } from "@/features/admin/api/coursesApi";
+import { useRefuseCourseMutation } from "@/features/admin/api/coursesApi";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { AdminCourse } from "@/types/course";
 
-interface TakeOffSaleDialogProps {
+interface RefuseCourseDialogProps {
   course: AdminCourse;
+  /** The API has one request for both. */
+  action: "refuse" | "takeOffSale";
   onClose: () => void;
 }
 
-export function TakeOffSaleDialog({ course, onClose }: TakeOffSaleDialogProps) {
+export function RefuseCourseDialog({
+  course,
+  action,
+  onClose,
+}: RefuseCourseDialogProps) {
   const { admin, apiErrors, teach } = useMessages();
-  const { mutate, error, isPending } = useTakeOffSaleMutation(course.id);
+  const { mutate, error, isPending } = useRefuseCourseMutation(course.id);
   const submitOnce = useSubmitOnce(isPending);
+  const texts = admin.courses[action];
 
   return (
     <ReasonDialog
-      title={admin.courses.takeOffSaleTitle(course.title)}
-      description={admin.courses.takeOffSaleText}
-      submitLabel={admin.courses.takeOffSale}
+      title={texts.title(course.title)}
+      description={texts.text}
+      submitLabel={texts.confirm}
       isPending={isPending}
       error={
         error ? getApiErrorMessage(error, teach.tryLater, apiErrors) : undefined
@@ -29,7 +36,7 @@ export function TakeOffSaleDialog({ course, onClose }: TakeOffSaleDialogProps) {
         submitOnce(() =>
           mutate(reason, {
             onSuccess: () => {
-              toast.success(admin.courses.takenOffSale);
+              toast.success(texts.done);
               onClose();
             },
           })

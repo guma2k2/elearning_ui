@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/Button";
 import type { DeletedContent } from "@/features/teach/components/editor/DeleteContentDialog";
 import { LessonForm } from "@/features/teach/components/editor/LessonForm";
 import { QuizForm } from "@/features/teach/components/editor/QuizForm";
-import { getItemKey } from "@/features/teach/contentOrder";
 import type { OpenItem } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { CurriculumItem, Section } from "@/types/course";
+import { getItemKey } from "@/utils/itemKey";
 
 interface ItemEditorProps {
   courseId: number;

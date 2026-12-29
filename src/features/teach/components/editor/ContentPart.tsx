@@ -11,7 +11,7 @@ import { OrderBar } from "@/features/teach/components/editor/OrderBar";
 import { SectionBlock } from "@/features/teach/components/editor/SectionBlock";
 import { SectionForm } from "@/features/teach/components/editor/SectionForm";
 import { SectionMenu } from "@/features/teach/components/editor/SectionMenu";
-import { getItemKey, getSectionKey } from "@/features/teach/contentOrder";
+import { getSectionKey } from "@/features/teach/contentOrder";
 import { useContentOrder } from "@/features/teach/hooks/useContentOrder";
 import {
   OPEN_ITEM_ID,
@@ -24,6 +24,7 @@ import { useMessages } from "@/i18n/LanguageProvider";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AdminCourse } from "@/types/course";
 import { cn } from "@/utils/cn";
+import { getItemKey } from "@/utils/itemKey";
 
 const OPEN_ITEM_FORMS = [OPEN_ITEM_ID, QUESTION_FORM_ID];
 

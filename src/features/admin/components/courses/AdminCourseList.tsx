@@ -6,13 +6,13 @@ import {
   AdminCourseMenu,
   type AdminCourseAction,
 } from "@/features/admin/components/courses/AdminCourseMenu";
-import { TakeOffSaleDialog } from "@/features/admin/components/courses/TakeOffSaleDialog";
+import { RefuseCourseDialog } from "@/features/admin/components/courses/RefuseCourseDialog";
 import { useDateFormat } from "@/hooks/useDateFormat";
 import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminCourse } from "@/types/course";
 import { getCategoryName } from "@/utils/categoryOptions";
-import { COURSE_STATUS, adminCourseEditRoute } from "@/utils/constants";
+import { COURSE_STATUS, adminCourseCheckRoute } from "@/utils/constants";
 import { wasEditedAfterReview } from "@/utils/courseStatus";
 
 interface ChosenAction {
@@ -52,7 +52,7 @@ export function AdminCourseList({
           <CourseRow
             key={course.id}
             course={course}
-            href={adminCourseEditRoute(course.id)}
+            href={adminCourseCheckRoute(course.id)}
             details={admin.courses.by(
               getCategoryName(course, categories),
               course.createdBy
@@ -68,7 +68,11 @@ export function AdminCourseList({
       </CourseRows>
 
       {chosen?.action === "takeOffSale" && (
-        <TakeOffSaleDialog course={chosen.course} onClose={close} />
+        <RefuseCourseDialog
+          course={chosen.course}
+          action="takeOffSale"
+          onClose={close}
+        />
       )}
       {chosen && chosen.action !== "takeOffSale" && (
         <CourseActionDialog

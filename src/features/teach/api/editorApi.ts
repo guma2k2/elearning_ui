@@ -12,7 +12,6 @@ import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import type { CourseUpdatePayload } from "@/types/admin";
 import type { AdminCourse } from "@/types/course";
 import {
-  COURSE_STATUS,
   DEFAULT_COURSE_LEVEL,
 } from "@/utils/constants";
 import { uploadImage } from "@/utils/media";
@@ -40,8 +39,8 @@ export function useEditedCourseQuery(courseId: number) {
   return useQuery({
     queryKey: staffCourseKey(courseId),
     queryFn: () => fetchCourse(courseId),
-    // An admin approves the version on the screen, so it is only replaced after
-    // an action on this page.
+    // The forms show this version, so it is only replaced after an action on
+    // this page.
     staleTime: Infinity,
     gcTime: 0,
   });
@@ -86,28 +85,6 @@ export function useUpdateCourseMutation(courseId: number) {
       };
       await axiosClient.put(courseUrl(courseId), payload);
     },
-    onSuccess: () => invalidateCourse(queryClient, courseId),
-    onError: (error) => reloadChangedCourse(queryClient, courseId, error),
-  });
-}
-
-type ReviewDecision =
-  | { type: "approve"; contentUpdatedAt: string | null }
-  | { type: "refuse"; reason: string };
-
-export function useReviewMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (decision: ReviewDecision) =>
-      axiosClient.put(
-        `${courseUrl(courseId)}/status`,
-        decision.type === "approve"
-          ? {
-              status: COURSE_STATUS.PUBLISHED,
-              contentUpdatedAt: decision.contentUpdatedAt ?? undefined,
-            }
-          : { status: COURSE_STATUS.UNPUBLISHED, reason: decision.reason }
-      ),
     onSuccess: () => invalidateCourse(queryClient, courseId),
     onError: (error) => reloadChangedCourse(queryClient, courseId, error),
   });
