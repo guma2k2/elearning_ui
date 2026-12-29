@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -28,7 +29,7 @@ type ReasonFormValues = z.infer<ReturnType<typeof createReasonSchema>>;
 
 interface ReasonDialogProps {
   title: string;
-  /** Says who will see the reason. */
+  /** Says what happens and who will see the reason. */
   description: string;
   submitLabel: string;
   isPending: boolean;
@@ -52,11 +53,16 @@ export function ReasonDialog({
     resolver: zodResolver(createReasonSchema(messages)),
     defaultValues: { reason: "" },
   });
+  const reasonLength = useWatch({ control, name: "reason" }).length;
+
+  // An error after closing would go unnoticed.
+  const close = () => !isPending && onClose();
 
   return (
-    <Dialog open onOpenChange={onClose}>
+    <Dialog open onOpenChange={close}>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <form
         onSubmit={handleSubmit(({ reason }) => onSubmit(reason))}
@@ -66,15 +72,17 @@ export function ReasonDialog({
           control={control}
           name="reason"
           label={messages.reason.label}
-          description={description}
           rows={3}
           maxLength={MAX_REASON_LENGTH}
         />
+        <p className="mt-1.5 text-right text-xs tabular-nums text-muted-foreground">
+          {reasonLength}/{MAX_REASON_LENGTH}
+        </p>
         {error && (
           <Alert variant="destructive" title={error} className="mt-4" />
         )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={close}>
             {messages.reason.back}
           </Button>
           <Button type="submit" variant="destructive" disabled={isPending}>

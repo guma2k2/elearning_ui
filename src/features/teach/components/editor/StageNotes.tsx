@@ -1,5 +1,5 @@
 import { Alert } from "@/components/ui/Alert";
-import { getCourseStage } from "@/features/teach/courseStatus";
+import { getCourseStage } from "@/utils/courseStatus";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminCourse } from "@/types/course";
 

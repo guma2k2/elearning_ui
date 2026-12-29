@@ -1,7 +1,7 @@
 import { useFormContext, useWatch } from "react-hook-form";
 import { FormBase, FormRadioGroup } from "@/components/Form";
 import { Input } from "@/components/ui/Input";
-import type { PriceFormValues } from "@/features/teach/schemas/teachSchemas";
+import type { PriceFormValues } from "@/utils/courseSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
 
 /** Longer numbers would lose digits. */

@@ -7,11 +7,11 @@ import {
 } from "@tanstack/react-query";
 import {
   fetchCourse,
-  invalidateCourse,
   reloadChangedCourse,
 } from "@/features/teach/api/editorApi";
 import { applyOrder, type ContentOrder } from "@/features/teach/contentOrder";
 import type { UploadedVideo } from "@/features/teach/hooks/useVideoUpload";
+import { invalidateCourse } from "@/hooks/useStaffCourseMutations";
 import { axiosClient } from "@/services/axiosClient";
 import type {
   LecturePost,

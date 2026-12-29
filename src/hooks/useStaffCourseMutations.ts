@@ -1,10 +1,21 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateCourse } from "@/features/teach/api/editorApi";
+import {
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { axiosClient } from "@/services/axiosClient";
 import type { CourseCreateInput } from "@/types/admin";
 import { STAFF_COURSES_QUERY_KEY } from "@/utils/constants";
+
+export const staffCourseKey = (courseId: number) =>
+  ["admin", "course", courseId] as const;
+
+export function invalidateCourse(queryClient: QueryClient, courseId: number) {
+  void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
+  return queryClient.invalidateQueries({ queryKey: staffCourseKey(courseId) });
+}
 
 export function useCreateCourseMutation() {
   const queryClient = useQueryClient();

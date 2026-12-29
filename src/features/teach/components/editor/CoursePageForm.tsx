@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { PriceFields } from "@/components/courses/PriceFields";
 import { FormInput, FormSelect, FormTextarea } from "@/components/Form";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { SettingsFooter } from "@/components/settings/SettingsSection";
 import { FieldGroup } from "@/components/ui/Field";
 import { useUpdateCourseMutation } from "@/features/teach/api/editorApi";
-import { toCategoryOptions } from "@/features/teach/categoryOptions";
-import { PriceFields } from "@/features/teach/components/PriceFields";
 import { CourseCardPreview } from "@/features/teach/components/editor/CourseCardPreview";
 import { CoverPicker } from "@/features/teach/components/editor/CoverPicker";
 import { KEEP_TYPED, REPLACE_TYPED } from "@/features/teach/formReset";
 import {
-  MAX_COURSE_TITLE_LENGTH,
   MAX_LINE_LENGTH,
   createCoursePageSchema,
   type CoursePageFormValues,
@@ -27,7 +25,9 @@ import {
   getApiErrorMessage,
 } from "@/types/api";
 import type { AdminCourse } from "@/types/course";
+import { toCategoryOptions } from "@/utils/categoryOptions";
 import { COURSE_LEVEL_VALUES, DEFAULT_COURSE_LEVEL } from "@/utils/constants";
+import { MAX_COURSE_TITLE_LENGTH } from "@/utils/courseSchemas";
 import type { ChosenPhoto } from "@/utils/media";
 
 const isTitleTaken = (error: unknown) =>

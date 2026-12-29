@@ -95,31 +95,6 @@ export const categorySchema = z.object({
 
 export type CategoryFormValues = z.infer<typeof categorySchema>;
 
-function hasValidPrice({ free, price }: { free: boolean; price: number }) {
-  return free || price > 0;
-}
-
-const PRICE_ISSUE = {
-  message: "Paid courses need a price above 0.",
-  path: ["price"],
-};
-
-export const courseCreateSchema = z
-  .object({
-    title: z
-      .string()
-      .trim()
-      .min(1, "Course title is required.")
-      .max(60, "Course title cannot exceed 60 characters."),
-    categoryId: z.string().min(1, "Category is required."),
-    level: z.string(),
-    price: z.number().int("Price must be a whole number."),
-    free: z.boolean(),
-  })
-  .refine(hasValidPrice, PRICE_ISSUE);
-
-export type CourseCreateFormValues = z.infer<typeof courseCreateSchema>;
-
 // Compared as times, because the browser leaves out seconds that are 0.
 function endsAfterStart(range: { startTime: string; endTime: string }) {
   return new Date(range.endTime) > new Date(range.startTime);

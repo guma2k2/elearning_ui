@@ -3,22 +3,27 @@
 import { useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 import { AdminDrawer } from "@/components/layout/AdminDrawer";
 import {
   AdminSidebar,
   type AdminNavItem,
 } from "@/components/layout/AdminSidebar";
+import { GuardedLink } from "@/components/layout/GuardedLink";
+import { LanguageMenu } from "@/components/layout/LanguageMenu";
 import { Button } from "@/components/ui/Button";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { cn } from "@/utils/cn";
+import { useAuthStore } from "@/store/authStore";
+import type { AuthUser } from "@/types/auth";
 import { ADMIN_ROUTES } from "@/utils/constants";
 
 interface StaffLayoutProps {
   roleLabel: string;
   items: ReadonlyArray<AdminNavItem>;
-  /** The right part of the top bar. */
-  tools: ReactNode;
-  className?: string;
+  /** Where the name of the website leads on phones. */
+  homeHref: string;
+  /** The user that the server knows, until the store is ready. */
+  user: AuthUser;
   children: ReactNode;
 }
 
@@ -26,12 +31,13 @@ interface StaffLayoutProps {
 export function StaffLayout({
   roleLabel,
   items,
-  tools,
-  className,
+  homeHref,
+  user,
   children,
 }: StaffLayoutProps) {
   const pathname = usePathname();
   const { staff } = useMessages();
+  const storeUser = useAuthStore((state) => state.user);
   const drawerRef = useRef<HTMLDialogElement>(null);
 
   const sidebarProps = {
@@ -45,7 +51,7 @@ export function StaffLayout({
   };
 
   return (
-    <div className={cn("flex min-h-screen", className)}>
+    <div className="flex min-h-screen">
       <div className="sticky top-0 hidden h-screen lg:block">
         <AdminSidebar {...sidebarProps} />
       </div>
@@ -68,7 +74,16 @@ export function StaffLayout({
           >
             <Menu className="h-5 w-5" />
           </Button>
-          {tools}
+          <GuardedLink
+            href={homeHref}
+            className="rounded-md text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          >
+            E-Learning
+          </GuardedLink>
+          <div className="ml-auto flex items-center gap-1">
+            <LanguageMenu />
+            <AccountMenu user={storeUser ?? user} isInStaffArea />
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>

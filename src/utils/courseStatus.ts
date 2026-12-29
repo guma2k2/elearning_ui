@@ -25,3 +25,11 @@ export function getCourseStage({
       return reason ? "needsChanges" : "draft";
   }
 }
+
+export function wasEditedAfterReview({
+  contentUpdatedAt,
+  reviewedAt,
+}: AdminCourse): boolean {
+  if (!contentUpdatedAt) return false;
+  return !reviewedAt || new Date(contentUpdatedAt) > new Date(reviewedAt);
+}

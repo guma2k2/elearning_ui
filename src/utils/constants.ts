@@ -84,18 +84,22 @@ export const ADMIN_ROUTES = {
   REVIEWS: "/admin/reviews",
 } as const;
 
+/** Instructors can open the other pages of the staff area too. */
+export const ADMIN_ONLY_PREFIXES = [
+  ADMIN_ROUTES.USERS,
+  ADMIN_ROUTES.STUDENTS,
+  ADMIN_ROUTES.CATEGORIES,
+  ADMIN_ROUTES.COUPONS,
+  ADMIN_ROUTES.PROMOTIONS,
+  ADMIN_ROUTES.ORDERS,
+  ADMIN_ROUTES.REVIEWS,
+] as const;
+
 export const COURSE_STATUS = {
   PUBLISHED: "PUBLISHED",
   UNDER_REVIEW: "UNDER_REVIEW",
   UNPUBLISHED: "UNPUBLISHED",
 } as const;
-
-export const COURSE_STATUSES = [
-  { value: "ALL", label: "All statuses" },
-  { value: "PUBLISHED", label: "Published" },
-  { value: "UNDER_REVIEW", label: "Under review" },
-  { value: "UNPUBLISHED", label: "Unpublished" },
-] as const;
 
 export const REVIEW_STATUS = {
   PUBLISHED: "PUBLISHED",
@@ -133,13 +137,6 @@ export type CourseLevel = (typeof COURSE_LEVEL_VALUES)[number];
 
 /** The API returns an empty level until one is saved. */
 export const DEFAULT_COURSE_LEVEL = "AllLevel";
-
-export const COURSE_LEVELS = [
-  { value: "AllLevel", label: "All levels" },
-  { value: "Beginner", label: "Beginner" },
-  { value: "Intermediate", label: "Intermediate" },
-  { value: "Expert", label: "Expert" },
-] as const;
 
 export const RATING_FILTER_VALUES = ["4.5", "4.0", "3.5", "3.0"] as const;
 

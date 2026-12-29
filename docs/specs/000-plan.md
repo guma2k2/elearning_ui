@@ -18,7 +18,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 003 | [Shop pages](003-shop-pages.md) | Header, home, search with the level filter, ratings on cards, course page, cart, checkout, purchase history | |
 | 004 | [Student account and learning](004-student-account-and-learning.md) | Sign-in pages, My learning, account settings, lessons, quiz | 003 |
 | 005 | [Instructor area](005-instructor-area.md) | Own menu, my courses, course editor, deleting content, editing questions, dashboard, profile | 003 (its first pull request) |
-| 006 | Admin pages | Course check, lists, dashboard, categories, coupons, promotions, students, staff, profile | 005 |
+| 006 | [Admin pages](006-admin-pages.md) | Course check, lists, dashboard, categories, coupons, promotions, students, staff, profile | 005 |
 | 007 | Account security | Two-step sign-in, signed-in devices, password and lock settings, unlocking an account | 004, 006 |
 | 008 | Bank transfer and payment admin | SePay, payments to check, transfers without an order, refunds | 003, 006 |
 | 009 | Notifications | Bell, realtime messages, notification settings | 003, 005, 006 |

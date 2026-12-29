@@ -1,5 +1,10 @@
 import { PromotionsView } from "@/features/admin/components/PromotionsView";
+import { EnglishContent } from "@/i18n/EnglishContent";
 
 export default function AdminPromotionsPage() {
-  return <PromotionsView />;
+  return (
+    <EnglishContent>
+      <PromotionsView />
+    </EnglishContent>
+  );
 }

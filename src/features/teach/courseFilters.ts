@@ -1,5 +1,6 @@
 import type { PublicationStatus } from "@/types/course";
 import { ADMIN_ROUTES, COURSE_STATUS } from "@/utils/constants";
+import { getPageParam, getParam, type SearchParams } from "@/utils/listParams";
 
 export interface CourseFilters {
   keyword: string;
@@ -8,18 +9,14 @@ export interface CourseFilters {
   pageNum: number;
 }
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
 /** Reads the filters from the address and ignores unknown values. */
 export function parseCourseFilters(params: SearchParams): CourseFilters {
-  const getFirst = (name: string) => [params[name] ?? []].flat()[0];
-  const status = getFirst("status");
-  const pageNum = Number(getFirst("pageNum"));
+  const status = getParam(params, "status");
 
   return {
-    keyword: getFirst("keyword") ?? "",
+    keyword: getParam(params, "keyword") ?? "",
     status: Object.values(COURSE_STATUS).find((value) => value === status),
-    pageNum: Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 0,
+    pageNum: getPageParam(params),
   };
 }
 

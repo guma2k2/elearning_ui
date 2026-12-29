@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { TeachShell } from "@/features/teach/components/TeachShell";
-import { EnglishContent } from "@/i18n/EnglishContent";
 import { getServerSession } from "@/lib/authCookies";
 import { ROLES, ROUTES, isAdminRole } from "@/utils/constants";
 
@@ -23,9 +22,5 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
     return <TeachShell user={session.user}>{children}</TeachShell>;
   }
 
-  return (
-    <EnglishContent>
-      <AdminShell user={session.user}>{children}</AdminShell>
-    </EnglishContent>
-  );
+  return <AdminShell user={session.user}>{children}</AdminShell>;
 }

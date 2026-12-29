@@ -1,5 +1,6 @@
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { PriceFields } from "@/components/courses/PriceFields";
 import { FormInput, FormSelect } from "@/components/Form";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -13,15 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { useCreateCourseMutation } from "@/features/teach/api/coursesApi";
-import { toCategoryOptions } from "@/features/teach/categoryOptions";
-import { PriceFields } from "@/features/teach/components/PriceFields";
-import {
-  MAX_COURSE_TITLE_LENGTH,
-  createNewCourseSchema,
-  type NewCourseFormValues,
-} from "@/features/teach/schemas/teachSchemas";
 import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
+import { useCreateCourseMutation } from "@/hooks/useStaffCourseMutations";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import {
@@ -29,7 +23,13 @@ import {
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
+import { toCategoryOptions } from "@/utils/categoryOptions";
 import { COURSE_LEVEL_VALUES, DEFAULT_COURSE_LEVEL } from "@/utils/constants";
+import {
+  MAX_COURSE_TITLE_LENGTH,
+  createNewCourseSchema,
+  type NewCourseFormValues,
+} from "@/utils/courseSchemas";
 
 interface NewCourseDialogProps {
   onClose: () => void;
