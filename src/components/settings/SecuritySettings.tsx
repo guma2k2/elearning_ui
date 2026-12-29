@@ -1,3 +1,4 @@
+import { DeviceList } from "@/components/settings/DeviceList";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { TwoStepSettings } from "@/components/settings/TwoStepSettings";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -16,7 +17,11 @@ export function SecuritySettings({ isStudent, isOpen }: SecuritySettingsProps) {
       text={settings.securityText}
       isOpen={isOpen}
     >
-      <TwoStepSettings isStudent={isStudent} isOpen={isOpen} />
+      <div className="flex flex-col gap-6">
+        <TwoStepSettings isStudent={isStudent} isOpen={isOpen} />
+        <hr />
+        <DeviceList isOpen={isOpen} />
+      </div>
     </SettingsSection>
   );
 }

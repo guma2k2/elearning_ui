@@ -28,6 +28,7 @@ export const API_ERROR_CODES = {
   MFA_CHALLENGE_EXPIRED: "mfa_challenge_expired",
   MFA_ALREADY_ENABLED: "mfa_already_enabled",
   MFA_NOT_ENABLED: "mfa_not_enabled",
+  SESSION_NOT_FOUND: "session_not_found",
   TOO_MANY_REQUESTS: "too_many_requests",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
