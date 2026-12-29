@@ -2,12 +2,16 @@
 
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { Toaster as SonnerToaster, type ToasterProps } from "sonner";
+import { useMessages } from "@/i18n/LanguageProvider";
 
 export function Toaster(props: ToasterProps) {
+  const { common } = useMessages();
+
   return (
     <SonnerToaster
       position="top-right"
       closeButton
+      containerAriaLabel={common.messages}
       icons={{
         success: <CircleCheck className="h-4 w-4 text-success" />,
         error: <CircleAlert className="h-4 w-4 text-destructive" />,
@@ -16,6 +20,7 @@ export function Toaster(props: ToasterProps) {
       }}
       toastOptions={{
         unstyled: true,
+        closeButtonAriaLabel: common.closeMessage,
         classNames: {
           toast:
             "flex w-full items-start gap-3 rounded-lg border bg-popover p-4 pr-10 text-sm text-popover-foreground shadow-lg",

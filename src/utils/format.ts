@@ -3,15 +3,12 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 
-const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+// Dates look the same in both languages: 18/12/2026 and 18/12/2026, 19:42.
+const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "short" });
 
-const dateTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
+const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "short",
-  timeStyle: "medium",
+  timeStyle: "short",
 });
 
 export function formatCurrency(price: number): string {

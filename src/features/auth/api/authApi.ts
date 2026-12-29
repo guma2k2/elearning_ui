@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { saveAccountSettings } from "@/services/accountSettings";
 import { authBffClient, axiosClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -20,35 +21,18 @@ import type {
   VerifyRequest,
 } from "@/types/auth";
 import {
-  ROLES,
   ROUTES,
   getHomeRouteForRole,
   getSafeRedirectPath,
   type SocialProvider,
 } from "@/utils/constants";
-import { getBrowserTimeZone, splitDate } from "@/utils/format";
+import { getBrowserTimeZone } from "@/utils/format";
 
 /** Accounts have no time zone until one is saved, and then count as UTC. */
 async function saveMissingTimeZone(user: AuthUser): Promise<void> {
   if (user.timezone !== null) return;
-  const timezone = getBrowserTimeZone();
   try {
-    const { data: updatedUser } =
-      user.role === ROLES.STUDENT
-        ? await axiosClient.put<AuthUser>("/students/profile", {
-            id: user.id,
-            timezone,
-          })
-        : await axiosClient.put<AuthUser>(`/admin/users/${user.id}`, {
-            firstName: user.firstName,
-            lastName: user.lastName,
-            gender: user.gender,
-            active: user.active,
-            ...splitDate(user.dateOfBirth),
-            timezone,
-          });
-    await authBffClient.put("/session", updatedUser);
-    useAuthStore.getState().setUser(updatedUser);
+    await saveAccountSettings(user, { timezone: getBrowserTimeZone() });
   } catch {
     // The login itself succeeded, and the next one tries again.
   }

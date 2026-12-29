@@ -1,5 +1,8 @@
+"use client";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { useMessages } from "@/i18n/LanguageProvider";
 
 interface LoadErrorAlertProps {
   title: string;
@@ -8,6 +11,8 @@ interface LoadErrorAlertProps {
 
 /** Shown while a query has no data. A retry sets the query back to pending, which hides it. */
 export function LoadErrorAlert({ title, onRetry }: LoadErrorAlertProps) {
+  const { common } = useMessages();
+
   return (
     <Alert
       variant="destructive"
@@ -20,7 +25,7 @@ export function LoadErrorAlert({ title, onRetry }: LoadErrorAlertProps) {
           className="text-foreground"
           onClick={() => onRetry()}
         >
-          Try again
+          {common.tryAgain}
         </Button>
       }
     />

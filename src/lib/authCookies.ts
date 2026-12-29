@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { setLanguageCookie } from "@/lib/requestLanguage";
 import type { AuthUser, SessionResponse } from "@/types/auth";
 import { AUTH_COOKIES } from "@/utils/constants";
 
@@ -49,6 +50,7 @@ export async function setAuthCookies(
 /**
  * Updates the stored user without writing the token again. A password change can
  * replace the token meanwhile, and writing the old one back would end the session.
+ * The website follows the language of the account.
  */
 export async function setUserCookie(
   token: string,
@@ -60,6 +62,7 @@ export async function setUserCookie(
     encodeURIComponent(JSON.stringify(user)),
     getBaseCookieOptions(parseJwtMaxAge(token))
   );
+  await setLanguageCookie(user.language);
 }
 
 export async function clearAuthCookies(): Promise<void> {

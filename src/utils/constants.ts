@@ -16,6 +16,8 @@ export const AUTH_COOKIES = {
 
 export const OAUTH_STATE_COOKIE = "oauth2_state";
 
+export const LANGUAGE_COOKIE = "language";
+
 export const SOCIAL_PROVIDERS = ["google", "github"] as const;
 
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
@@ -136,6 +138,14 @@ export const PRICE_FILTER_OPTIONS = [
   { value: "false", label: "Paid" },
   { value: "true", label: "Free" },
 ] as const;
+
+export function categorySearchRoute(category: string, child?: string): string {
+  const params = new URLSearchParams({
+    catName: category,
+    ...(child && { categoryName: child }),
+  });
+  return `${ROUTES.COURSES_SEARCH}?${params.toString()}`;
+}
 
 export function courseDetailRoute(id: number | string): string {
   return `/courses/${id}`;
