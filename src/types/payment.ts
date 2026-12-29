@@ -50,6 +50,18 @@ export interface UnmatchedTransfer {
   paidAt: string;
 }
 
+/** Money that a student paid for courses they already had. */
+export interface PaymentRefund {
+  paymentId: string;
+  orderId: string;
+  studentEmail: string;
+  method: PaymentMethod;
+  amount: number;
+  refundAmount: number;
+  payDate: string;
+  bankTranNo: string | null;
+}
+
 export type TransferDecision =
   | { decision: "ASSIGN"; orderId: string }
   | { decision: "CLOSE" };
