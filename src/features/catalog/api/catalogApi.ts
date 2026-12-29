@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { catalogKeys } from "@/features/catalog/api/catalogKeys";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type { CartItem, LearningCourseItem } from "@/types/cart";
@@ -102,6 +103,7 @@ export function useMyLearningPreviewQuery(enabled: boolean) {
 
 export function useAddToCartMutation() {
   const queryClient = useQueryClient();
+  const { apiErrors, buying } = useMessages();
 
   return useMutation({
     mutationFn: async (courseId: number) => {
@@ -112,16 +114,17 @@ export function useAddToCartMutation() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: catalogKeys.carts() });
-      toast.success("Added to cart.");
+      toast.success(buying.added);
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to add course to cart."));
+      toast.error(getApiErrorMessage(error, buying.addFailed, apiErrors));
     },
   });
 }
 
 export function useEnrollFreeCourseMutation() {
   const queryClient = useQueryClient();
+  const { apiErrors, buying } = useMessages();
 
   return useMutation({
     mutationFn: async (courseId: number) => {
@@ -133,7 +136,7 @@ export function useEnrollFreeCourseMutation() {
       void queryClient.invalidateQueries({ queryKey: catalogKeys.myLearning() });
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to enroll in this course."));
+      toast.error(getApiErrorMessage(error, buying.enrollFailed, apiErrors));
     },
   });
 }

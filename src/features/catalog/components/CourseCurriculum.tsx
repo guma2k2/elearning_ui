@@ -1,93 +1,125 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, HelpCircle, Video } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  FileText,
+  Video,
+} from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useMessages } from "@/i18n/LanguageProvider";
-import type { Course } from "@/types/course";
+import type { Course, CurriculumItem, Section } from "@/types/course";
 import { formatTotalDuration } from "@/utils/format";
+
+function getSectionSeconds(section: Section): number {
+  return section.curriculums.reduce(
+    (total, item) =>
+      total + (item.type === "lecture" ? (item.duration ?? 0) : 0),
+    0
+  );
+}
+
+function CurriculumRow({ item }: { item: CurriculumItem }) {
+  const { coursePage } = useMessages();
+  // The public outline has no video id. A lesson without a length is a text.
+  const hasVideo = item.type === "lecture" && Boolean(item.duration);
+  const Icon =
+    item.type === "quiz" ? CircleHelp : hasVideo ? Video : FileText;
+
+  return (
+    <li className="flex items-center gap-3 py-2 pl-11 pr-4">
+      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1 break-words">{item.title}</span>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+        {item.type === "quiz"
+          ? coursePage.quiz
+          : hasVideo
+            ? item.formattedDuration
+            : coursePage.text}
+      </span>
+    </li>
+  );
+}
 
 interface CourseCurriculumProps {
   course: Course;
 }
 
 export function CourseCurriculum({ course }: CourseCurriculumProps) {
-  const { durationUnits } = useMessages().course;
-  const [expandedSections, setExpandedSections] = useState<Set<number>>(
-    () => new Set()
-  );
+  const { sections, totalDurationCourse, totalLectureCourse } = course;
+  const { course: courseTexts, coursePage } = useMessages();
+  const [openIds, setOpenIds] = useState([sections[0].id]);
+  const areAllOpen = openIds.length === sections.length;
 
-  const toggleSection = (sectionId: number) => {
-    setExpandedSections((prev) => {
-      const next = new Set(prev);
-      if (next.has(sectionId)) {
-        next.delete(sectionId);
-      } else {
-        next.add(sectionId);
-      }
-      return next;
-    });
-  };
+  const toggleSection = (id: number) =>
+    setOpenIds(
+      openIds.includes(id)
+        ? openIds.filter((openId) => openId !== id)
+        : [...openIds, id]
+    );
+
+  const summary = [
+    coursePage.sections(sections.length),
+    courseTexts.lessons(totalLectureCourse),
+    totalDurationCourse &&
+      coursePage.videoLength(
+        formatTotalDuration(totalDurationCourse, courseTexts.durationUnits)
+      ),
+  ];
 
   return (
     <section className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-xl font-bold">Course content</h2>
-        <p className="text-sm text-muted-foreground">
-          {course.sections.length} sections &bull;{" "}
-          {course.totalLectureCourse} lectures &bull;{" "}
-          {formatTotalDuration(course.totalDurationCourse, durationUnits)} total
-          length
-        </p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold">{coursePage.content}</h2>
+          <p className="text-muted-foreground">
+            {summary.filter(Boolean).join(", ")}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() =>
+            setOpenIds(areAllOpen ? [] : sections.map(({ id }) => id))
+          }
+        >
+          {areAllOpen ? coursePage.closeAll : coursePage.openAll}
+        </Button>
       </div>
 
       <div className="divide-y overflow-hidden rounded-xl border">
-        {course.sections.map((section) => {
-          const isOpen = expandedSections.has(section.id);
+        {sections.map((section) => {
+          const isOpen = openIds.includes(section.id);
+          const Chevron = isOpen ? ChevronUp : ChevronDown;
+          const seconds = getSectionSeconds(section);
           return (
-            <div key={section.id} className="bg-card">
-              <button
-                type="button"
-                onClick={() => toggleSection(section.id)}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors hover:bg-muted/50"
-              >
-                <div className="flex items-center gap-2 font-semibold">
-                  {isOpen ? (
-                    <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  )}
-                  <span className="text-sm sm:text-base">
+            <div key={section.id}>
+              <h3>
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.id)}
+                  aria-expanded={isOpen}
+                  className="flex min-h-[52px] w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <Chevron className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 break-words font-semibold">
                     {section.title}
                   </span>
-                </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {section.curriculums.length} items
-                </span>
-              </button>
-
-              {isOpen && (
-                <ul className="divide-y border-t bg-muted/20">
+                  <span className="shrink-0 text-right text-xs text-muted-foreground max-sm:max-w-[40%]">
+                    {courseTexts.lessons(section.curriculums.length)}
+                    {seconds > 0 &&
+                      `, ${formatTotalDuration(seconds, courseTexts.durationUnits)}`}
+                  </span>
+                </button>
+              </h3>
+              {isOpen && section.curriculums.length > 0 && (
+                <ul className="pb-3">
                   {section.curriculums.map((item) => (
-                    <li
-                      key={`${item.type}-${item.id ?? item.number}`}
-                      className="flex items-center justify-between gap-4 px-6 py-2.5 text-sm"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {item.type === "lecture" ? (
-                          <Video className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        ) : (
-                          <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        )}
-                        <span>{item.title}</span>
-                      </div>
-                      {item.type === "lecture" &&
-                        item.formattedDuration && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {item.formattedDuration}
-                          </span>
-                        )}
-                    </li>
+                    <CurriculumRow key={`${item.type}-${item.id}`} item={item} />
                   ))}
                 </ul>
               )}

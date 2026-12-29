@@ -106,8 +106,12 @@ export interface Course {
   price: number;
   /** The price after the running promotion. Always 0 in the admin list and after a save. */
   discountedPrice: number;
+  /** Includes the quizzes. */
   totalLectureCourse: number;
   totalDurationCourse: number | null;
+  /** Counts only published reviews, like the average. */
+  ratingCount: number;
+  averageRating: number;
   createdBy: string;
   sections: Section[];
   user: CourseInstructor | null;
