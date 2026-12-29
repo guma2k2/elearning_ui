@@ -1,10 +1,12 @@
-import { CouponsView } from "@/features/admin/components/CouponsView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { CouponsView } from "@/features/admin/components/coupons/CouponsView";
+import { getPageParam, type SearchParams } from "@/utils/listParams";
 
-export default function AdminCouponsPage() {
-  return (
-    <EnglishContent>
-      <CouponsView />
-    </EnglishContent>
-  );
+interface AdminCouponsPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminCouponsPage({
+  searchParams,
+}: AdminCouponsPageProps) {
+  return <CouponsView pageNum={getPageParam(await searchParams)} />;
 }

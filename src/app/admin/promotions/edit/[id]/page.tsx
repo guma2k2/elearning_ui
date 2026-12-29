@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { AssignPromotionCoursesView } from "@/features/admin/components/AssignPromotionCoursesView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { PromotionCoursesView } from "@/features/admin/components/promotions/PromotionCoursesView";
 
 interface AssignPromotionPageProps {
   params: Promise<{ id: string }>;
@@ -14,9 +13,5 @@ export default async function AdminAssignPromotionPage({
   if (!Number.isInteger(promotionId) || promotionId <= 0) {
     notFound();
   }
-  return (
-    <EnglishContent>
-      <AssignPromotionCoursesView promotionId={promotionId} />
-    </EnglishContent>
-  );
+  return <PromotionCoursesView promotionId={promotionId} />;
 }

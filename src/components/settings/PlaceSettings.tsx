@@ -19,9 +19,9 @@ import {
   type PlaceFormValues,
 } from "@/utils/settingsSchemas";
 import {
-  VIETNAM_TIME_ZONE,
   describeTimeZone,
   getResolvedBrowserTimeZone,
+  getTimeZoneLabel,
   listTimeZones,
   resolveTimeZone,
   type TimeZoneEntry,
@@ -63,10 +63,8 @@ export function PlaceSettings({ user, text, isOpen }: PlaceSettingsProps) {
     setValue("language", user.language);
   }, [setValue, user.language]);
 
-  const getLabel = ({ timeZone, city, offset }: TimeZoneEntry) => {
-    const name = timeZone === VIETNAM_TIME_ZONE ? settings.vietnamCity : city;
-    return offset === null ? name : `(UTC${offset}) ${name}`;
-  };
+  const getLabel = (entry: TimeZoneEntry) =>
+    getTimeZoneLabel(entry, settings.vietnamCity);
 
   const hideSaved = () => {
     if (saveMutation.isSuccess) saveMutation.reset();

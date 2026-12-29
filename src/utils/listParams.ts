@@ -12,3 +12,8 @@ export function getPageParam(params: SearchParams): number {
   const pageNum = Number(getParam(params, "pageNum"));
   return Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 0;
 }
+
+/** The address of a page of a list without filters. */
+export function pageRoute(route: string, pageNum: number): string {
+  return pageNum > 0 ? `${route}?pageNum=${pageNum}` : route;
+}
