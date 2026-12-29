@@ -1,32 +1,40 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { FormPasswordInput } from "@/components/FormPasswordInput";
-import { FieldGroup } from "@/components/ui/Field";
-import { useChangePasswordMutation } from "@/features/student/api/studentApi";
 import {
   SettingsFooter,
   SettingsSection,
-} from "@/features/student/components/SettingsSection";
-import {
-  createChangePasswordSchema,
-  type ChangePasswordFormValues,
-} from "@/features/student/schemas/studentSchemas";
+} from "@/components/settings/SettingsSection";
+import { FieldGroup } from "@/components/ui/Field";
 import { usePasswordPolicyQuery } from "@/hooks/usePasswordPolicyQuery";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import {
   API_ERROR_CODES,
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
+import type { ChangePasswordRequest } from "@/types/auth";
+import {
+  createChangePasswordSchema,
+  type ChangePasswordFormValues,
+} from "@/utils/settingsSchemas";
 
 interface PasswordSettingsProps {
+  mutation: UseMutationResult<unknown, Error, ChangePasswordRequest>;
+  text: string;
   isOpen: boolean;
 }
 
-export function PasswordSettings({ isOpen }: PasswordSettingsProps) {
+export function PasswordSettings({
+  mutation: changeMutation,
+  text,
+  isOpen,
+}: PasswordSettingsProps) {
   const messages = useMessages();
   const { apiErrors, password: passwordTexts, settings } = messages;
-  const changeMutation = useChangePasswordMutation();
+  const submitOnce = useSubmitOnce(changeMutation.isPending);
   const { data: policy, refetch: refetchPolicy } = usePasswordPolicyQuery();
 
   const {
@@ -42,36 +50,38 @@ export function PasswordSettings({ isOpen }: PasswordSettingsProps) {
     });
 
   const onSubmit = (values: ChangePasswordFormValues) => {
-    changeMutation.mutate(values, {
-      onSuccess: () => reset(),
-      onError: (error) => {
-        const code = getApiErrorCode(error);
-        if (code === API_ERROR_CODES.CURRENT_PASSWORD_INCORRECT) {
-          setError(
-            "currentPassword",
-            { message: settings.wrongPassword },
-            { shouldFocus: true }
-          );
-        } else if (code === API_ERROR_CODES.PASSWORD_POLICY_VIOLATED) {
-          setError(
-            "newPassword",
-            { message: passwordTexts.refused },
-            { shouldFocus: true }
-          );
-          void refetchPolicy();
-        } else {
-          setError("root", {
-            message: getApiErrorMessage(error, settings.saveFailed, apiErrors),
-          });
-        }
-      },
-    });
+    submitOnce(() =>
+      changeMutation.mutate(values, {
+        onSuccess: () => reset(),
+        onError: (error) => {
+          const code = getApiErrorCode(error);
+          if (code === API_ERROR_CODES.CURRENT_PASSWORD_INCORRECT) {
+            setError(
+              "currentPassword",
+              { message: settings.wrongPassword },
+              { shouldFocus: true }
+            );
+          } else if (code === API_ERROR_CODES.PASSWORD_POLICY_VIOLATED) {
+            setError(
+              "newPassword",
+              { message: passwordTexts.refused },
+              { shouldFocus: true }
+            );
+            void refetchPolicy();
+          } else {
+            setError("root", {
+              message: getApiErrorMessage(error, settings.saveFailed, apiErrors),
+            });
+          }
+        },
+      })
+    );
   };
 
   return (
     <SettingsSection
       title={settings.password}
-      text={settings.passwordText}
+      text={text}
       isOpen={isOpen}
     >
       <form

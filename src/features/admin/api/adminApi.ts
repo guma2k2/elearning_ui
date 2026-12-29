@@ -12,6 +12,7 @@ import { adminKeys } from "@/features/admin/api/adminKeys";
 import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
 import { useEndSession } from "@/hooks/useEndSession";
 import { axiosClient } from "@/services/axiosClient";
+import { downloadExcel } from "@/services/downloadExcel";
 import {
   API_ERROR_CODES,
   getApiErrorCode,
@@ -61,29 +62,8 @@ const COURSE_CHANGED_CODES: readonly string[] = [
   API_ERROR_CODES.COURSE_CONTENT_CHANGED,
 ];
 
-// Asked for JSON, which is the default of axios, the API labels the Excel file
-// as JSON, and then the proxy cannot read it.
-const EXCEL_REQUEST = {
-  responseType: "blob",
-  headers: { Accept: "*/*" },
-} as const;
-
 function getYearRange(year: number) {
   return { from: `${year}-01-01T00:00:00`, to: `${year}-12-31T23:59:59` };
-}
-
-function triggerExcelDownload(blobData: Blob, fileName: string) {
-  const blob = new Blob([blobData], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 // Dashboard & Statistics
@@ -124,26 +104,16 @@ export function useCourseStatisticsQuery(year: number) {
 
 export function useExportTimeStatsMutation() {
   return useMutation({
-    mutationFn: async (year: number) => {
-      const res = await axiosClient.get<Blob>("/statistic/time/export", {
-        params: { year },
-        ...EXCEL_REQUEST,
-      });
-      triggerExcelDownload(res.data, "revenue-statistics.xlsx");
-    },
+    mutationFn: (year: number) =>
+      downloadExcel("/statistic/time/export", { year }, "revenue-statistics.xlsx"),
     onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
   });
 }
 
 export function useExportCourseStatsMutation() {
   return useMutation({
-    mutationFn: async (year: number) => {
-      const res = await axiosClient.get<Blob>("/statistic/course/export", {
-        params: getYearRange(year),
-        ...EXCEL_REQUEST,
-      });
-      triggerExcelDownload(res.data, "course-statistics.xlsx");
-    },
+    mutationFn: (year: number) =>
+      downloadExcel("/statistic/course/export", getYearRange(year), "course-statistics.xlsx"),
     onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
   });
 }

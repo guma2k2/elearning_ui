@@ -15,6 +15,7 @@ export interface TimeStatistic {
 }
 
 export interface CourseStatistic {
+  courseId: number;
   course: string;
   quantity: number;
   price: number;

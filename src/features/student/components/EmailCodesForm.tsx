@@ -4,7 +4,7 @@ import { FormCodeInput } from "@/components/FormCodeInput";
 import { Button } from "@/components/ui/Button";
 import { FieldGroup } from "@/components/ui/Field";
 import { useChangeEmailMutation } from "@/features/student/api/studentApi";
-import { SettingsFooter } from "@/features/student/components/SettingsSection";
+import { SettingsFooter } from "@/components/settings/SettingsSection";
 import {
   emailCodesSchema,
   type EmailCodesFormValues,

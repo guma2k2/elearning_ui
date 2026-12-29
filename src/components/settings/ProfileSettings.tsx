@@ -1,36 +1,44 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { FormDateTimeInput, FormInput, FormSelect } from "@/components/Form";
-import { FieldGroup } from "@/components/ui/Field";
-import { useUpdateProfileMutation } from "@/features/student/api/studentApi";
 import {
   PhotoPicker,
   type ChosenPhoto,
-} from "@/features/student/components/PhotoPicker";
+} from "@/components/settings/PhotoPicker";
 import {
   SettingsFooter,
   SettingsSection,
-} from "@/features/student/components/SettingsSection";
+} from "@/components/settings/SettingsSection";
+import { FieldGroup } from "@/components/ui/Field";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
+import { useMessages } from "@/i18n/LanguageProvider";
+import { getApiErrorMessage } from "@/types/api";
+import type { AuthUser, ProfileUpdate } from "@/types/auth";
+import { splitDate } from "@/utils/format";
 import {
   createProfileSchema,
   getToday,
   type ProfileFormValues,
-} from "@/features/student/schemas/studentSchemas";
-import { useMessages } from "@/i18n/LanguageProvider";
-import { getApiErrorMessage } from "@/types/api";
-import type { AuthUser } from "@/types/auth";
-import { splitDate } from "@/utils/format";
+} from "@/utils/settingsSchemas";
 
 interface ProfileSettingsProps {
   user: AuthUser;
+  mutation: UseMutationResult<void, Error, ProfileUpdate>;
+  text: string;
   isOpen: boolean;
 }
 
-export function ProfileSettings({ user, isOpen }: ProfileSettingsProps) {
+export function ProfileSettings({
+  user,
+  mutation: updateMutation,
+  text,
+  isOpen,
+}: ProfileSettingsProps) {
   const messages = useMessages();
   const { apiErrors, auth, settings } = messages;
-  const updateMutation = useUpdateProfileMutation();
+  const submitOnce = useSubmitOnce(updateMutation.isPending);
   const [chosenPhoto, setChosenPhoto] = useState<ChosenPhoto | null>(null);
 
   const { control, handleSubmit } = useForm<ProfileFormValues>({
@@ -64,25 +72,24 @@ export function ProfileSettings({ user, isOpen }: ProfileSettingsProps) {
     gender,
     dateOfBirth,
   }: ProfileFormValues) => {
-    updateMutation.mutate(
-      {
-        photoFile: chosenPhoto?.file ?? null,
-        payload: {
-          id: user.id,
+    submitOnce(() =>
+      updateMutation.mutate(
+        {
+          photoFile: chosenPhoto?.file ?? null,
           firstName,
           lastName,
           ...(gender && { gender }),
           ...(dateOfBirth && splitDate(dateOfBirth)),
         },
-      },
-      { onSuccess: () => setChosenPhoto(null) }
+        { onSuccess: () => setChosenPhoto(null) }
+      )
     );
   };
 
   return (
     <SettingsSection
       title={settings.profile}
-      text={settings.profileText}
+      text={text}
       isOpen={isOpen}
     >
       <form

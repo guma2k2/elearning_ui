@@ -4,11 +4,11 @@ import { FormInput } from "@/components/Form";
 import { Button } from "@/components/ui/Button";
 import { FieldGroup } from "@/components/ui/Field";
 import { useRequestEmailChangeMutation } from "@/features/student/api/studentApi";
-import { SettingsFooter } from "@/features/student/components/SettingsSection";
+import { SettingsFooter } from "@/components/settings/SettingsSection";
 import {
   createNewEmailFormSchema,
   type NewEmailFormValues,
-} from "@/features/student/schemas/studentSchemas";
+} from "@/utils/settingsSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 

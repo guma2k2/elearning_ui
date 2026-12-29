@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Globe, Lock, Mail, User, type LucideIcon } from "lucide-react";
+import { useMessages } from "@/i18n/LanguageProvider";
+import { cn } from "@/utils/cn";
 import {
   SETTINGS_PARTS,
   settingsPartHref,
   type SettingsPart,
-} from "@/features/student/settingsParts";
-import { useMessages } from "@/i18n/LanguageProvider";
-import { cn } from "@/utils/cn";
+} from "@/utils/settingsParts";
 
 const PART_ICONS: Record<SettingsPart, LucideIcon> = {
   profile: User,

@@ -5,7 +5,7 @@ import { NewEmailForm } from "@/features/student/components/NewEmailForm";
 import {
   SavedText,
   SettingsSection,
-} from "@/features/student/components/SettingsSection";
+} from "@/components/settings/SettingsSection";
 import { useMessages } from "@/i18n/LanguageProvider";
 
 type EmailStep =
