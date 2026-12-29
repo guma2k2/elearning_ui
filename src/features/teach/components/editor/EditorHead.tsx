@@ -12,10 +12,12 @@ import { StatusButtons } from "@/features/teach/components/editor/StatusButtons"
 import { getReadiness } from "@/features/teach/courseReadiness";
 import { STAGE_BADGES, getCourseStage } from "@/features/teach/courseStatus";
 import type { EditorPart } from "@/features/teach/editorParts";
+import { HIDDEN_BY_OPEN_ITEM } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AdminCourse } from "@/types/course";
+import { cn } from "@/utils/cn";
 import {
   ADMIN_ROUTES,
   COURSE_STATUS,
@@ -79,7 +81,7 @@ export function EditorHead({ course, onOpenPart }: EditorHeadProps) {
             {teach.stages[stage]}
           </Badge>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={cn("flex flex-wrap gap-2", HIDDEN_BY_OPEN_ITEM)}>
           <Button variant="outline" asChild>
             {/* In a new tab, so that coming back does not load a newer version to approve. */}
             <Link

@@ -21,13 +21,16 @@ const COURSE_CHANGED_CODES: readonly string[] = [
   API_ERROR_CODES.INVALID_COURSE_STATUS,
   API_ERROR_CODES.COURSE_UNDER_REVIEW,
   API_ERROR_CODES.COURSE_CONTENT_CHANGED,
+  API_ERROR_CODES.SECTION_NOT_FOUND,
+  API_ERROR_CODES.LECTURE_NOT_FOUND,
+  API_ERROR_CODES.QUIZ_NOT_FOUND,
 ];
 
 const courseKey = (courseId: number) => ["admin", "course", courseId] as const;
 
 const courseUrl = (courseId: number) => `/admin/courses/${courseId}`;
 
-async function fetchCourse(courseId: number): Promise<AdminCourse> {
+export async function fetchCourse(courseId: number): Promise<AdminCourse> {
   const response = await axiosClient.get<AdminCourse>(courseUrl(courseId));
   return response.data;
 }

@@ -1,6 +1,7 @@
 import { Check, CircleAlert } from "lucide-react";
 import { getReadiness } from "@/features/teach/courseReadiness";
 import type { EditorPart } from "@/features/teach/editorParts";
+import { HIDDEN_BY_OPEN_ITEM } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminCourse } from "@/types/course";
 import { cn } from "@/utils/cn";
@@ -16,7 +17,10 @@ export function ReadyList({ course, onOpenPart }: ReadyListProps) {
   const readyCount = readiness.filter(({ isReady }) => isReady).length;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+    <div className={cn(
+        "flex flex-wrap items-center gap-x-4 gap-y-1.5",
+        HIDDEN_BY_OPEN_ITEM
+      )}>
       <p id="ready" className="font-medium tabular-nums">
         {readyCount === readiness.length
           ? editor.allReady

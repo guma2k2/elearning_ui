@@ -1,60 +1,54 @@
 import { z } from "zod";
+import type { Messages } from "@/i18n/en";
 
-export const sectionSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Section title is required.")
-    .max(255, "Section title cannot exceed 255 characters."),
-  objective: z
-    .string()
-    .trim()
-    .max(255, "Objective cannot exceed 255 characters."),
-  number: z.number().positive(),
-});
+/** For sections, their goals and quizzes. */
+export const MAX_CONTENT_TITLE_LENGTH = 255;
+export const MAX_LESSON_TITLE_LENGTH = 80;
+export const MAX_LESSON_TEXT_LENGTH = 20_000;
+export const MAX_QUIZ_DESCRIPTION_LENGTH = 2_000;
 
-export type SectionFormValues = z.infer<typeof sectionSchema>;
-
-export function createLectureSchema(hasVideo: boolean) {
+export function createSectionSchema({ editor }: Messages) {
   return z.object({
-    title: z
+    sectionTitle: z
       .string()
       .trim()
-      .min(1, "Lecture title is required.")
-      .max(80, "Lecture title cannot exceed 80 characters."),
-    lectureDetails: z
-      .string()
-      .trim()
-      .max(20_000, "Details cannot exceed 20,000 characters."),
-    number: z.number().positive(),
-    duration: z
-      .number()
-      .int("Duration must be a whole number.")
-      .min(
-        hasVideo ? 1 : 0,
-        hasVideo
-          ? "Enter the length of the video in seconds."
-          : "Duration cannot be negative."
-      ),
+      .min(1, editor.sectionTitleRequired)
+      .max(MAX_CONTENT_TITLE_LENGTH),
+    objective: z.string().trim().max(MAX_CONTENT_TITLE_LENGTH),
   });
 }
 
-export type LectureFormValues = z.infer<ReturnType<typeof createLectureSchema>>;
+export type SectionFormValues = z.infer<ReturnType<typeof createSectionSchema>>;
 
-export const quizSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Quiz title is required.")
-    .max(255, "Quiz title cannot exceed 255 characters."),
-  description: z
-    .string()
-    .trim()
-    .max(2_000, "Description cannot exceed 2,000 characters."),
-  number: z.number().positive(),
-});
+export function createLessonSchema({ editor }: Messages, hasVideo: boolean) {
+  return z.object({
+    itemTitle: z
+      .string()
+      .trim()
+      .min(1, editor.itemTitleRequired)
+      .max(MAX_LESSON_TITLE_LENGTH),
+    lectureDetails: z.string().trim().max(MAX_LESSON_TEXT_LENGTH),
+    duration: z
+      .number()
+      .int(editor.videoLengthRequired)
+      .min(hasVideo ? 1 : 0, editor.videoLengthRequired),
+  });
+}
 
-export type QuizFormValues = z.infer<typeof quizSchema>;
+export type LessonFormValues = z.infer<ReturnType<typeof createLessonSchema>>;
+
+export function createQuizSchema({ editor }: Messages) {
+  return z.object({
+    itemTitle: z
+      .string()
+      .trim()
+      .min(1, editor.itemTitleRequired)
+      .max(MAX_CONTENT_TITLE_LENGTH),
+    quizDescription: z.string().trim().max(MAX_QUIZ_DESCRIPTION_LENGTH),
+  });
+}
+
+export type QuizFormValues = z.infer<ReturnType<typeof createQuizSchema>>;
 
 const REQUIRED_ANSWERS = 2;
 

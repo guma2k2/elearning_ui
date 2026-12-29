@@ -4,6 +4,7 @@ import { useId, useState, type DragEvent } from "react";
 import { FileUp, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
 const BYTES_PER_MB = 1024 * 1024;
@@ -35,6 +36,7 @@ export function FileUpload({
   progress,
   error,
 }: FileUploadProps) {
+  const { fileUpload } = useMessages();
   const id = useId();
   const [isDragging, setIsDragging] = useState(false);
   const isUploading = progress !== undefined;
@@ -42,9 +44,9 @@ export function FileUpload({
   const choose = (chosen: File | undefined) => {
     if (!chosen) return;
     if (!accept.includes(chosen.type)) {
-      onReject("This file type isn't supported.");
+      onReject(fileUpload.wrongType);
     } else if (chosen.size > maxSizeMb * BYTES_PER_MB) {
-      onReject(`The file must be ${maxSizeMb} MB or smaller.`);
+      onReject(fileUpload.tooBig(maxSizeMb));
     } else {
       onFileChange(chosen);
     }
@@ -79,7 +81,7 @@ export function FileUpload({
                 size="icon"
                 className="h-8 w-8"
                 onClick={() => onFileChange(null)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={fileUpload.remove(file.name)}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -88,7 +90,7 @@ export function FileUpload({
           {isUploading && (
             <Progress
               value={progress}
-              label={`Uploading ${file.name}`}
+              label={fileUpload.uploading(file.name)}
               showValue
             />
           )}
@@ -109,8 +111,10 @@ export function FileUpload({
         >
           <FileUp className="mb-1 h-5 w-5 text-muted-foreground" aria-hidden />
           <span>
-            <span className="font-medium text-primary">Choose a file</span> or
-            drop it here
+            <span className="font-medium text-primary">
+              {fileUpload.choose}
+            </span>{" "}
+            {fileUpload.orDrop}
           </span>
           <span id={`${id}-hint`} className="text-xs text-foreground">
             {hint}

@@ -7,8 +7,7 @@ import { useUnsavedStore } from "@/store/unsavedStore";
 export function LeaveGuard() {
   const { editor } = useMessages();
   const { names, pendingLeave, clearPendingLeave } = useUnsavedStore();
-  const [unsavedName] = Object.values(names);
-  const isUnsaved = unsavedName !== undefined;
+  const isUnsaved = Object.keys(names).length > 0;
 
   useEffect(() => {
     if (!isUnsaved) return;
@@ -24,12 +23,12 @@ export function LeaveGuard() {
       open
       onOpenChange={clearPendingLeave}
       title={editor.leaveTitle}
-      description={editor.leaveText(unsavedName)}
+      description={editor.leaveText(pendingLeave.name)}
       confirmLabel={editor.leave}
       destructive
       onConfirm={() => {
         clearPendingLeave();
-        pendingLeave();
+        pendingLeave.leave();
       }}
     />
   );
