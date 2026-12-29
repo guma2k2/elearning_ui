@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { ArrowLeft, PanelRight } from "lucide-react";
 import { Progress } from "@/components/ui/Progress";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { ROUTES } from "@/utils/constants";
+
+const HEADER_BUTTON_STYLES =
+  "h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-md px-2.5 font-medium hover:bg-inverse-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverse-foreground";
 
 interface LearningHeaderProps {
   title: string;
+  /** Left out in the preview. */
+  finishedText: string | undefined;
   /** Left out in the preview, and until it is known. */
   progressPercent: number | undefined;
   isSidebarOpen: boolean;
@@ -14,55 +19,46 @@ interface LearningHeaderProps {
 
 export function LearningHeader({
   title,
+  finishedText,
   progressPercent,
   isSidebarOpen,
   onToggleSidebar,
 }: LearningHeaderProps) {
+  const { learning } = useMessages();
+
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-inverse px-4 text-inverse-foreground">
-      <div className="flex min-w-0 items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hover:bg-inverse-raised hover:text-inverse-foreground"
-          asChild
-        >
-          <Link href={ROUTES.MY_LEARNING} aria-label="Back to My learning">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <h1 className="truncate text-sm font-semibold sm:text-base">
-          {title}
-        </h1>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-3">
-        {progressPercent !== undefined && (
-          <Progress
-            value={progressPercent}
-            label="Course progress"
-            showValue
-            onInverse
-            className="hidden w-36 sm:flex"
-          />
-        )}
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="hover:bg-inverse-raised hover:text-inverse-foreground"
-          onClick={onToggleSidebar}
-          aria-label="Course content"
-          aria-expanded={isSidebarOpen}
-        >
-          {isSidebarOpen ? (
-            <PanelRightClose className="h-4 w-4" />
-          ) : (
-            <PanelRightOpen className="h-4 w-4" />
-          )}
-        </Button>
-      </div>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 bg-inverse px-3 text-sm text-inverse-foreground lg:px-4">
+      <Link
+        href={ROUTES.MY_LEARNING}
+        aria-label={learning.back}
+        className={`flex ${HEADER_BUTTON_STYLES}`}
+      >
+        <ArrowLeft className="h-[18px] w-[18px]" />
+      </Link>
+      <p className="min-w-0 flex-1 truncate font-semibold">{title}</p>
+      {finishedText && (
+        <span className="hidden shrink-0 tabular-nums text-inverse-muted lg:block">
+          {finishedText}
+        </span>
+      )}
+      {progressPercent !== undefined && (
+        <Progress
+          value={progressPercent}
+          label={learning.progress}
+          showValue
+          onInverse
+          className="w-[132px] shrink-0"
+        />
+      )}
+      <button
+        type="button"
+        onClick={onToggleSidebar}
+        aria-expanded={isSidebarOpen}
+        className={`hidden lg:flex ${HEADER_BUTTON_STYLES}`}
+      >
+        <PanelRight className="h-[18px] w-[18px]" />
+        {isSidebarOpen ? learning.hideLessons : learning.showLessons}
+      </button>
     </header>
   );
 }

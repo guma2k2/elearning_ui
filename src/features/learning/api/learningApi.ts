@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { learningKeys } from "@/features/learning/api/learningKeys";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { axiosClient } from "@/services/axiosClient";
 import { saveLectureProgress } from "@/services/lectureProgress";
 import {
@@ -118,6 +119,7 @@ export function useUpdateLecture(slug: string) {
 /** Only for a lecture without a video: the API decides when a video is finished. */
 export function useFinishLectureMutation(slug: string) {
   const updateLecture = useUpdateLecture(slug);
+  const { apiErrors, learning } = useMessages();
 
   return useMutation({
     mutationFn: (lectureId: number) =>
@@ -126,7 +128,7 @@ export function useFinishLectureMutation(slug: string) {
       updateLecture(lectureId, { finished });
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to save lecture progress."));
+      toast.error(getApiErrorMessage(error, learning.markFailed, apiErrors));
     },
   });
 }
