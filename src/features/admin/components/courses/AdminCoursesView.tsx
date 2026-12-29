@@ -12,6 +12,7 @@ import { SearchForm } from "@/components/SearchForm";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
 import { PaginationBar } from "@/components/ui/PaginationBar";
+import { useCourseCountQuery } from "@/features/admin/api/coursesApi";
 import { AdminCourseList } from "@/features/admin/components/courses/AdminCourseList";
 import {
   COURSE_VIEWS,
@@ -26,16 +27,6 @@ import { useMessages } from "@/i18n/LanguageProvider";
 
 const PAGE_SIZE = 10;
 
-/** The API has no request for a number alone. */
-function useCourseCount(view: "inReview" | "edited"): number | undefined {
-  const { data } = useStaffCoursesQuery({
-    ...VIEW_QUERIES[view],
-    pageNum: 0,
-    pageSize: 1,
-  });
-  return data?.totalElements;
-}
-
 export function AdminCoursesView({ filters }: { filters: AdminCourseFilters }) {
   const router = useRouter();
   const { admin, course, teach } = useMessages();
@@ -48,8 +39,8 @@ export function AdminCoursesView({ filters }: { filters: AdminCourseFilters }) {
     pageSize: PAGE_SIZE,
   });
   const counts: Partial<Record<CourseView, number>> = {
-    inReview: useCourseCount("inReview"),
-    edited: useCourseCount("edited"),
+    inReview: useCourseCountQuery("inReview").data?.totalElements,
+    edited: useCourseCountQuery("edited").data?.totalElements,
   };
 
   const show = (changes: Partial<AdminCourseFilters>) =>

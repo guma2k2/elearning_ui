@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { PasswordPolicy } from "@/types/passwordPolicy";
-import { createNewEmailSchema } from "@/utils/newEmail";
 import {
   createOptionalPasswordSchema,
   createPasswordSchema,
@@ -49,27 +48,6 @@ export function createAdminUserSchema(
 
 export type AdminUserFormValues = z.infer<
   ReturnType<typeof createAdminUserSchema>
->;
-
-export const adminProfileSchema = z.object({
-  firstName: firstNameSchema,
-  lastName: lastNameSchema,
-  dateOfBirth: z.string().min(1, "Date of birth is required."),
-  gender: z.enum(["MALE", "FEMALE"]),
-});
-
-export type AdminProfileFormValues = z.infer<typeof adminProfileSchema>;
-
-export function createOwnEmailSchema(currentEmail: string) {
-  return z.object({
-    // The password form on the same page already uses the element id "currentPassword".
-    password: z.string().min(1, "Current password is required."),
-    newEmail: createNewEmailSchema(currentEmail),
-  });
-}
-
-export type OwnEmailFormValues = z.infer<
-  ReturnType<typeof createOwnEmailSchema>
 >;
 
 export const categorySchema = z.object({

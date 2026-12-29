@@ -9,8 +9,8 @@ import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
 import {
   useChangePasswordMutation,
   useUpdateProfileMutation,
-} from "@/features/teach/api/accountApi";
-import { TeachEmailSettings } from "@/features/teach/components/TeachEmailSettings";
+} from "@/hooks/useStaffAccountMutations";
+import { StaffEmailSettings } from "@/components/settings/StaffEmailSettings";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
 import type { AuthUser } from "@/types/auth";
@@ -35,7 +35,7 @@ function SettingsForms({ user, part }: { user: AuthUser; part: SettingsPart }) {
         text={settings.staffPlaceText}
         isOpen={part === "language"}
       />
-      <TeachEmailSettings
+      <StaffEmailSettings
         currentEmail={user.email}
         isOpen={part === "email"}
       />
@@ -48,7 +48,7 @@ function SettingsForms({ user, part }: { user: AuthUser; part: SettingsPart }) {
   );
 }
 
-export function TeachSettingsView() {
+export function StaffSettingsView() {
   const { settings } = useMessages();
   const part = findSettingsPart(useSearchParams());
   const user = useAuthStore((state) => state.user);

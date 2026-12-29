@@ -753,6 +753,19 @@ export const en = {
       profile: "Profile",
     },
     show: "Show",
+    waiting: {
+      title: "Waiting for you",
+      coursesToReview: (count: number): string =>
+        count === 1 ? "course to review" : "courses to review",
+      editedCourses: (count: number): string =>
+        count === 1
+          ? "course edited after its last check"
+          : "courses edited after their last check",
+      reviewsToApprove: (count: number): string =>
+        count === 1 ? "review to approve" : "reviews to approve",
+      nothing: "Nothing is waiting for you.",
+      loadFailed: "Unable to load everything that is waiting.",
+    },
     courses: {
       search: "Search by title",
       views: {

@@ -5,7 +5,6 @@ import {
   createCourseTitleSchema,
   hasPrice,
 } from "@/utils/courseSchemas";
-import { createNewEmailFormSchema } from "@/utils/settingsSchemas";
 
 /** Of the headline and of a learning goal. */
 export const MAX_LINE_LENGTH = 255;
@@ -36,17 +35,3 @@ export const goalsSchema = z.object({
 });
 
 export type GoalsFormValues = z.infer<typeof goalsSchema>;
-
-export function createEmailChangeSchema(
-  messages: Messages,
-  currentEmail: string
-) {
-  return createNewEmailFormSchema(messages, currentEmail).extend({
-    // The password form on the same page already uses the element id "currentPassword".
-    password: z.string().min(1, messages.password.required),
-  });
-}
-
-export type EmailChangeFormValues = z.infer<
-  ReturnType<typeof createEmailChangeSchema>
->;

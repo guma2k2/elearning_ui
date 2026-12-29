@@ -2,14 +2,14 @@ import { useState } from "react";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useRevenueQuery } from "@/features/teach/api/statisticsApi";
-import { ReportButton } from "@/features/teach/components/ReportButton";
+import { useRevenueQuery } from "@/hooks/useSalesQueries";
+import { ReportButton } from "@/components/sales/ReportButton";
 import {
   RevenueChart,
   type RevenueBar,
-} from "@/features/teach/components/RevenueChart";
-import { SalesTable } from "@/features/teach/components/SalesTable";
-import type { SalesPeriod } from "@/features/teach/salesPeriod";
+} from "@/components/sales/RevenueChart";
+import { SalesTable } from "@/components/sales/SalesTable";
+import type { SalesPeriod } from "@/utils/salesPeriod";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { formatCurrency } from "@/utils/format";
 

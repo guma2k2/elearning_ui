@@ -51,11 +51,10 @@ export function useReviewsQuery(filters: ReviewFilters) {
 }
 
 /** The API has no request for a number alone. */
-export function useWaitingReviewCount(): number | undefined {
-  const { data } = useQuery(
+export function useWaitingReviewCountQuery() {
+  return useQuery(
     reviewsQueryOptions({ view: "waiting", keyword: "", pageNum: 0 }, 1)
   );
-  return data?.totalElements;
 }
 
 /** Approves a review only if it is still the one that the admin has read. */

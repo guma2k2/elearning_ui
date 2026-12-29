@@ -737,6 +737,14 @@ export const vi: Messages = {
       profile: "Hồ sơ",
     },
     show: "Hiển thị",
+    waiting: {
+      title: "Đang chờ bạn",
+      coursesToReview: () => "khóa học cần xét duyệt",
+      editedCourses: () => "khóa học đã sửa sau lần kiểm tra cuối",
+      reviewsToApprove: () => "đánh giá cần duyệt",
+      nothing: "Không có gì đang chờ bạn.",
+      loadFailed: "Không thể tải hết những việc đang chờ.",
+    },
     courses: {
       search: "Tìm theo tên khóa học",
       views: {

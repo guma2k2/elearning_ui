@@ -6,7 +6,7 @@ import {
   toDateRange,
   toPeriodCode,
   type SalesPeriod,
-} from "@/features/teach/salesPeriod";
+} from "@/utils/salesPeriod";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { axiosClient } from "@/services/axiosClient";
 import { downloadExcel } from "@/services/downloadExcel";
@@ -20,7 +20,7 @@ import { getApiErrorMessage } from "@/types/api";
 
 export function useTotalsQuery() {
   return useQuery({
-    queryKey: ["teach", "totals"],
+    queryKey: ["sales", "totals"],
     queryFn: async () => {
       const { data } = await axiosClient.get<DashboardStats>(
         "/statistic/dashboard"
@@ -33,7 +33,7 @@ export function useTotalsQuery() {
 /** The API counts in the time zone of the account, so a new one needs new numbers. */
 function useSalesQueryKey(name: string, { year, month }: SalesPeriod) {
   const timeZone = useAuthStore((state) => state.user?.timezone);
-  return ["teach", name, timeZone, year, month] as const;
+  return ["sales", name, timeZone, year, month] as const;
 }
 
 /** The revenue of each month of the year, or of each day of the month. */

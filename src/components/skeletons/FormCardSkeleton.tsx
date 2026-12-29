@@ -7,13 +7,11 @@ import { cn } from "@/utils/cn";
 
 interface FormCardSkeletonProps {
   fields?: number;
-  showAvatar?: boolean;
   className?: string;
 }
 
 export function FormCardSkeleton({
   fields = 4,
-  showAvatar = false,
   className,
 }: FormCardSkeletonProps) {
   const { common } = useMessages();
@@ -26,15 +24,6 @@ export function FormCardSkeleton({
         <Skeleton className="h-4 w-64" />
       </CardHeader>
       <CardContent className="space-y-5">
-        {showAvatar && (
-          <div className="flex items-center gap-4 border-b pb-5">
-            <Skeleton className="h-20 w-20 shrink-0 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-9 w-32 rounded-md" />
-              <Skeleton className="h-3 w-48" />
-            </div>
-          </div>
-        )}
         <div className="space-y-4">
           {fieldIndexes.map((idx) => (
             <div key={idx} className="space-y-2">

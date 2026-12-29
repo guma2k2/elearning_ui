@@ -1,6 +1,6 @@
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useTotalsQuery } from "@/features/teach/api/statisticsApi";
+import { useTotalsQuery } from "@/hooks/useSalesQueries";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 
 export function DashboardTotals() {
