@@ -64,11 +64,12 @@ export function getPasswordRules(
 /** For fields that show the rules. Without a policy, the API decides. */
 export function createNewPasswordSchema(
   policy: PasswordPolicy | undefined,
-  texts: Messages["password"]
+  texts: Messages["password"],
+  isRequired = true
 ) {
   return z
     .string()
-    .min(1, texts.required)
+    .min(isRequired ? 1 : 0, texts.required)
     .superRefine((password, ctx) => {
       if (!policy || password === "") return;
       const unmet = findUnmetRequirements(password, policy);
@@ -78,51 +79,4 @@ export function createNewPasswordSchema(
         message: unmet[0] === "maxBytes" ? texts.tooLong : texts.refused,
       });
     });
-}
-
-/** An empty string is valid and keeps the current password. Without a policy, the API decides. */
-export function createOptionalPasswordSchema(
-  policy: PasswordPolicy | undefined
-) {
-  return z.string().superRefine((password, ctx) => {
-    if (!policy || password === "") return;
-    const unmet = findUnmetRequirements(password, policy);
-    if (unmet.length > 0) {
-      const requirementTexts: Record<PasswordRequirement, string> = {
-        minLength: `have at least ${policy.minLength} characters`,
-        maxLength: `have at most ${policy.maxLength} characters`,
-        maxBytes: "be shorter, because accented letters count more than once",
-        uppercase: "contain an uppercase letter",
-        lowercase: "contain a lowercase letter",
-        number: "contain a number",
-        special: "contain a special character",
-      };
-      ctx.addIssue({
-        code: "custom",
-        message: `Password must ${unmet
-          .map((requirement) => requirementTexts[requirement])
-          .join(", ")}.`,
-      });
-    }
-  });
-}
-
-export function createPasswordSchema(policy: PasswordPolicy | undefined) {
-  return createOptionalPasswordSchema(policy).min(1, "Password is required.");
-}
-
-export function describePasswordPolicy(
-  policy: PasswordPolicy | undefined
-): string | undefined {
-  if (!policy) return undefined;
-  const contents = [
-    policy.requireUppercase && "an uppercase letter",
-    policy.requireLowercase && "a lowercase letter",
-    policy.requireNumber && "a number",
-    policy.requireSpecial && "a special character",
-  ].filter((content) => content !== false);
-  const length = `${policy.minLength} to ${policy.maxLength} characters`;
-  return contents.length > 0
-    ? `${length}, with ${contents.join(", ")}.`
-    : `${length}.`;
 }

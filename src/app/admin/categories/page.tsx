@@ -1,10 +1,5 @@
-import { CategoriesView } from "@/features/admin/components/CategoriesView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { CategoriesView } from "@/features/admin/components/categories/CategoriesView";
 
 export default function AdminCategoriesPage() {
-  return (
-    <EnglishContent>
-      <CategoriesView />
-    </EnglishContent>
-  );
+  return <CategoriesView />;
 }

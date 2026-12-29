@@ -13,7 +13,14 @@ export function getPageParam(params: SearchParams): number {
   return Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 0;
 }
 
-/** The address of a page of a list without filters. */
-export function pageRoute(route: string, pageNum: number): string {
-  return pageNum > 0 ? `${route}?pageNum=${pageNum}` : route;
+/** The address of a page of a list that has at most a search. */
+export function pageRoute(
+  route: string,
+  pageNum: number,
+  keyword = ""
+): string {
+  const params = new URLSearchParams();
+  if (keyword) params.set("keyword", keyword);
+  if (pageNum > 0) params.set("pageNum", String(pageNum));
+  return params.size > 0 ? `${route}?${params.toString()}` : route;
 }

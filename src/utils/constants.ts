@@ -69,11 +69,6 @@ export const NO_COUPON = "No coupon";
 /** Of every code that the API sends by email. */
 export const CODE_LENGTH = 6;
 
-export const GENDERS = [
-  { value: "MALE", label: "Male" },
-  { value: "FEMALE", label: "Female" },
-] as const;
-
 export const ADMIN_ROUTES = {
   DASHBOARD: "/admin",
   USERS: "/admin/users",
@@ -112,11 +107,6 @@ export const REVIEW_STATUS = {
   UNDER_REVIEW: "UNDER_REVIEW",
   UNPUBLISHED: "UNPUBLISHED",
 } as const;
-
-export const USER_ROLE_OPTIONS = [
-  { value: ROLES.ADMIN, label: "Admin" },
-  { value: ROLES.INSTRUCTOR, label: "Instructor" },
-] as const;
 
 export const COURSE_LEVEL_VALUES = [
   "Beginner",

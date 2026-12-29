@@ -1,6 +1,10 @@
+import type { AuthUser } from "@/types/auth";
 import type { Coupon } from "@/types/cart";
 import type { QuestionType } from "@/types/course";
 import type { Order } from "@/types/order";
+import type { ROLES } from "@/utils/constants";
+
+export type StaffRole = typeof ROLES.ADMIN | typeof ROLES.INSTRUCTOR;
 
 export interface DashboardStats {
   totalOrders: number;
@@ -28,22 +32,20 @@ export interface AdminUser {
   firstName: string;
   lastName: string;
   active: boolean;
-  gender: string;
+  gender: AuthUser["gender"];
   dateOfBirth: string;
-  role: string;
+  role: StaffRole;
 }
 
-export interface AdminUserPayload {
-  /** Leave out for the own account, together with the password. */
+/** When editing, the API keeps the email and password that are left out. */
+export interface StaffPayload {
   email?: string;
   password?: string;
-  /** Only when creating a user. It cannot be changed later. */
-  role?: string;
+  /** Only for a new account. It cannot be changed later. */
+  role?: StaffRole;
   firstName: string;
   lastName: string;
   gender: string;
-  active: boolean;
-  photo: string;
   day: number;
   month: number;
   year: number;
