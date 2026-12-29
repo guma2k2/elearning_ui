@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   useCourseActionMutation,
   type CourseAction,
-} from "@/features/teach/api/coursesApi";
+} from "@/hooks/useStaffCourseMutations";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { AdminCourse } from "@/types/course";

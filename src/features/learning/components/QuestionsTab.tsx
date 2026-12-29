@@ -9,7 +9,7 @@ import {
 } from "@/features/learning/api/learningApi";
 import { AskQuestionForm } from "@/features/learning/components/AskQuestionForm";
 import { QuestionCard } from "@/features/learning/components/QuestionCard";
-import { ScopeChips } from "@/features/learning/components/ScopeChips";
+import { FilterChips } from "@/components/FilterChips";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import { joinPages } from "@/utils/pages";
@@ -49,7 +49,7 @@ export function QuestionsTab({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <ScopeChips
+        <FilterChips
           label={texts.scope}
           options={options}
           value={scope.value}

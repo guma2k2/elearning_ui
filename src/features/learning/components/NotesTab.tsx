@@ -8,7 +8,7 @@ import {
   type NoteScope,
 } from "@/features/learning/api/learningApi";
 import { NoteItem } from "@/features/learning/components/NoteItem";
-import { ScopeChips } from "@/features/learning/components/ScopeChips";
+import { FilterChips } from "@/components/FilterChips";
 import { MAX_NOTE_LENGTH } from "@/features/learning/schemas/learningSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Note } from "@/types/learning";
@@ -88,7 +88,7 @@ export function NotesTab({
       )}
 
       {sectionId !== undefined && (
-        <ScopeChips
+        <FilterChips
           label={texts.scope}
           options={[
             { value: "section", label: learning.thisSection },

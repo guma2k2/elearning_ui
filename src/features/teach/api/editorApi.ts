@@ -6,6 +6,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { invalidateCourse, staffCourseKey } from "@/hooks/useStaffCourseMutations";
 import { axiosClient } from "@/services/axiosClient";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import type { CourseUpdatePayload } from "@/types/admin";
@@ -13,7 +14,6 @@ import type { AdminCourse } from "@/types/course";
 import {
   COURSE_STATUS,
   DEFAULT_COURSE_LEVEL,
-  STAFF_COURSES_QUERY_KEY,
 } from "@/utils/constants";
 import { uploadImage } from "@/utils/media";
 
@@ -29,8 +29,6 @@ const COURSE_CHANGED_CODES: readonly string[] = [
   API_ERROR_CODES.INVALID_CORRECT_ANSWERS,
 ];
 
-const courseKey = (courseId: number) => ["admin", "course", courseId] as const;
-
 const courseUrl = (courseId: number) => `/admin/courses/${courseId}`;
 
 export async function fetchCourse(courseId: number): Promise<AdminCourse> {
@@ -40,18 +38,13 @@ export async function fetchCourse(courseId: number): Promise<AdminCourse> {
 
 export function useEditedCourseQuery(courseId: number) {
   return useQuery({
-    queryKey: courseKey(courseId),
+    queryKey: staffCourseKey(courseId),
     queryFn: () => fetchCourse(courseId),
     // An admin approves the version on the screen, so it is only replaced after
     // an action on this page.
     staleTime: Infinity,
     gcTime: 0,
   });
-}
-
-export function invalidateCourse(queryClient: QueryClient, courseId: number) {
-  void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
-  return queryClient.invalidateQueries({ queryKey: courseKey(courseId) });
 }
 
 /** Loads the course again when someone else changed it first. */

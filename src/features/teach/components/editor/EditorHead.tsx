@@ -10,7 +10,6 @@ import { ReviewButtons } from "@/features/teach/components/editor/ReviewButtons"
 import { StageNotes } from "@/features/teach/components/editor/StageNotes";
 import { StatusButtons } from "@/features/teach/components/editor/StatusButtons";
 import { getReadiness } from "@/features/teach/courseReadiness";
-import { STAGE_BADGES, getCourseStage } from "@/features/teach/courseStatus";
 import type { EditorPart } from "@/features/teach/editorParts";
 import { HIDDEN_BY_OPEN_ITEM } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -24,14 +23,11 @@ import {
   ROLES,
   courseLearningRoute,
 } from "@/utils/constants";
-
-function wasEditedAfterReview({
-  contentUpdatedAt,
-  reviewedAt,
-}: AdminCourse): boolean {
-  if (!contentUpdatedAt) return false;
-  return !reviewedAt || new Date(contentUpdatedAt) > new Date(reviewedAt);
-}
+import {
+  STAGE_BADGES,
+  getCourseStage,
+  wasEditedAfterReview,
+} from "@/utils/courseStatus";
 
 interface EditorHeadProps {
   course: AdminCourse;

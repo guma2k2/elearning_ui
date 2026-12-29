@@ -12,6 +12,8 @@ interface StaffCoursesFilters {
   keyword?: string;
   /** Undefined shows every status. */
   status?: string;
+  /** Only courses on sale that were edited after an admin checked them. */
+  editedSinceReview?: boolean;
 }
 
 /** Admins get every course, instructors only their own. */

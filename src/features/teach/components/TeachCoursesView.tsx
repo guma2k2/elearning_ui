@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import { CourseFilterBar } from "@/features/teach/components/CourseFilterBar";
 import { CourseList } from "@/features/teach/components/CourseList";
-import { NewCourseDialog } from "@/features/teach/components/NewCourseDialog";
+import { NewCourseDialog } from "@/components/courses/NewCourseDialog";
 import {
   coursesRoute,
   type CourseFilters,

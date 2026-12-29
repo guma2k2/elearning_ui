@@ -1,19 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  ADMIN_ONLY_PREFIXES,
   AUTH_COOKIES,
   GUEST_ONLY_PATHS,
   LEARNING_ROUTE_PATTERN,
   PROTECTED_PREFIXES,
+  ROLES,
   ROUTES,
   getHomeRouteForRole,
   isAdminRole,
 } from "@/utils/constants";
 
+function isInside(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
 function isProtectedPath(pathname: string): boolean {
   return (
-    PROTECTED_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-    ) || LEARNING_ROUTE_PATTERN.test(pathname)
+    PROTECTED_PREFIXES.some((prefix) => isInside(pathname, prefix)) ||
+    LEARNING_ROUTE_PATTERN.test(pathname)
   );
 }
 
@@ -38,9 +43,13 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    const isAdminPath =
-      pathname === ROUTES.ADMIN || pathname.startsWith(`${ROUTES.ADMIN}/`);
-    if (isAdminPath && !isAdminRole(role)) {
+    const isAdminOnly = ADMIN_ONLY_PREFIXES.some((prefix) =>
+      isInside(pathname, prefix)
+    );
+    if (
+      (isInside(pathname, ROUTES.ADMIN) && !isAdminRole(role)) ||
+      (isAdminOnly && role !== ROLES.ADMIN)
+    ) {
       return NextResponse.redirect(new URL(ROUTES.FORBIDDEN, request.url));
     }
   }

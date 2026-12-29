@@ -27,7 +27,6 @@ import type {
   ChangeOwnEmailRequest,
   CouponPost,
   CourseAssignPromotion,
-  CourseCreateInput,
   CourseStatistic,
   DashboardStats,
   OrderFilters,
@@ -38,7 +37,7 @@ import type {
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
 import type { AdminReview } from "@/types/review";
-import { ORDER_STATUS, STAFF_COURSES_QUERY_KEY } from "@/utils/constants";
+import { ORDER_STATUS } from "@/utils/constants";
 import { getBrowserTimeZone } from "@/utils/format";
 import { uploadImage } from "@/utils/media";
 
@@ -309,33 +308,6 @@ export function useDeleteCategoryMutation() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "categories"] });
       void queryClient.invalidateQueries({ queryKey: adminKeys.parentCategories() });
-    },
-  });
-}
-
-// Courses
-export function useCreateCourseMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: CourseCreateInput) =>
-      axiosClient.post("/admin/courses", input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
-      toast.success("Course created.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to create course.")),
-  });
-}
-
-export function useDeleteCourseMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => axiosClient.delete(`/admin/courses/${id}`),
-    onSuccess: () => toast.success("Course deleted."),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete course.")),
-    // Also after an error, because someone else may have deleted it first.
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
     },
   });
 }
