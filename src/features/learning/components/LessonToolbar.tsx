@@ -33,8 +33,8 @@ export function LessonToolbar({
 
       <div className="flex flex-wrap items-center gap-2">
         {item.finished ? (
-          <span className="inline-flex items-center gap-1.5 px-2 text-sm font-medium text-emerald-600">
-            <CheckCircle2 className="h-4 w-4" />
+          <span className="inline-flex items-center gap-1.5 px-2 text-sm font-medium text-success-subtle-foreground">
+            <CheckCircle2 className="h-4 w-4 text-success" />
             Completed
           </span>
         ) : (

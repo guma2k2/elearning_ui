@@ -239,13 +239,16 @@ export function useDeleteNoteMutation() {
   return useMutation({
     mutationFn: (noteId: number) => axiosClient.delete(`/notes/${noteId}`),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [...learningKeys.all, "notes"],
-      });
       toast.success("Note deleted.");
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to delete note."));
+    },
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: [...learningKeys.all, "notes"],
+      });
     },
   });
 }
@@ -303,13 +306,16 @@ export function useDeleteQuestionMutation() {
     mutationFn: (questionId: number) =>
       axiosClient.delete(`/question-lecture/${questionId}`),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [...learningKeys.all, "questions"],
-      });
       toast.success("Question deleted.");
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to delete question."));
+    },
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: [...learningKeys.all, "questions"],
+      });
     },
   });
 }
@@ -339,13 +345,16 @@ export function useDeleteAnswerMutation() {
     mutationFn: (answer: AnswerLecture) =>
       axiosClient.delete(`${answerEndpoint(answer.user.role)}/${answer.id}`),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [...learningKeys.all, "questions"],
-      });
       toast.success("Reply deleted.");
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Unable to delete reply."));
+    },
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: [...learningKeys.all, "questions"],
+      });
     },
   });
 }

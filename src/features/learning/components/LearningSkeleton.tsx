@@ -3,20 +3,20 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export function LearningSkeleton() {
   return (
     <div className="flex min-h-screen flex-col" aria-busy="true">
-      <div className="flex h-14 items-center justify-between border-b bg-slate-900 px-4">
+      <div className="flex h-14 items-center justify-between border-b bg-inverse px-4">
         <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-8 rounded-md bg-slate-700" />
-          <Skeleton className="h-5 w-64 bg-slate-700" />
+          <Skeleton className="h-8 w-8 rounded-md bg-inverse-raised" />
+          <Skeleton className="h-5 w-64 bg-inverse-raised" />
         </div>
         <div className="flex items-center gap-3">
-          <Skeleton className="hidden h-2 w-24 rounded-full bg-slate-700 sm:block" />
-          <Skeleton className="h-8 w-8 rounded-md bg-slate-700" />
+          <Skeleton className="hidden h-2 w-24 rounded-full bg-inverse-raised sm:block" />
+          <Skeleton className="h-8 w-8 rounded-md bg-inverse-raised" />
         </div>
       </div>
       <div className="flex flex-1 flex-col lg:flex-row">
         <div className="flex-1 space-y-4">
           <div className="bg-black p-4">
-            <Skeleton className="mx-auto aspect-video w-full max-w-5xl rounded-lg bg-slate-800" />
+            <Skeleton className="mx-auto aspect-video w-full max-w-5xl rounded-lg bg-inverse-raised" />
           </div>
           <div className="flex items-center justify-between border-b px-6 py-4">
             <div className="space-y-2">

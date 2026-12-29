@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useVideoLinkQuery } from "@/features/learning/api/learningApi";
 import { useLectureProgress } from "@/features/learning/hooks/useLectureProgress";
 import { useIsStudent } from "@/store/authStore";
@@ -91,27 +91,20 @@ export function LecturePlayer({
 
   if (linkQuery.isFetching) {
     return (
-      <div
-        className="flex h-full items-center justify-center text-slate-300"
-        aria-busy="true"
-      >
-        <Loader2 className="h-6 w-6 animate-spin" />
-      </div>
+      <Skeleton className="h-full w-full rounded-none bg-inverse-raised" />
     );
   }
 
   if (hasFailed || !linkQuery.data || linkQuery.isError) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-slate-300">
-        <p>
-          {getApiErrorMessage(
+      <div className="flex h-full flex-col justify-center p-6">
+        <LoadErrorAlert
+          title={getApiErrorMessage(
             linkQuery.error,
             "This video cannot be played right now."
           )}
-        </p>
-        <Button type="button" size="sm" variant="secondary" onClick={handleRetry}>
-          Try again
-        </Button>
+          onRetry={handleRetry}
+        />
       </div>
     );
   }

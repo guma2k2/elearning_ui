@@ -16,7 +16,8 @@ export interface QuizQuestionProps {
   type: QuestionType;
   answers: ReadonlyArray<QuizAnswerOption>;
   selectedIds: readonly number[];
-  onChange: (selectedIds: number[]) => void;
+  /** Left out when the answers are locked. */
+  onChange?: (selectedIds: number[]) => void;
   /** The server's grade. It locks the answers and shows the solution. */
   result?: "correct" | "incorrect";
   /** Locks the answers without a grade. */
@@ -43,11 +44,11 @@ export function QuizQuestion({
 
   const toggle = (answerId: number) => {
     if (!isMultiple) {
-      onChange([answerId]);
+      onChange?.([answerId]);
     } else if (selectedIds.includes(answerId)) {
-      onChange(selectedIds.filter((selected) => selected !== answerId));
+      onChange?.(selectedIds.filter((selected) => selected !== answerId));
     } else {
-      onChange([...selectedIds, answerId]);
+      onChange?.([...selectedIds, answerId]);
     }
   };
 

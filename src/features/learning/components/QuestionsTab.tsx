@@ -5,11 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { FormInput, FormTextarea } from "@/components/Form";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FieldGroup } from "@/components/ui/Field";
 import {
   useCreateQuestionMutation,
+  useDeleteQuestionMutation,
   useLectureQuestionsQuery,
 } from "@/features/learning/api/learningApi";
 import { QuestionCard } from "@/features/learning/components/QuestionCard";
@@ -18,6 +21,7 @@ import {
   type QuestionLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
 import { useIsStudent } from "@/store/authStore";
+import type { QuestionLecture } from "@/types/learning";
 import { joinPages } from "@/utils/pages";
 
 interface QuestionsTabProps {
@@ -41,6 +45,9 @@ export function QuestionsTab({
     null
   );
 
+  const [questionToDelete, setQuestionToDelete] =
+    useState<QuestionLecture | null>(null);
+
   const targetId =
     scope === "lecture"
       ? lectureId
@@ -50,6 +57,7 @@ export function QuestionsTab({
 
   const questionsQuery = useLectureQuestionsQuery(scope, targetId);
   const createQuestionMutation = useCreateQuestionMutation();
+  const deleteQuestionMutation = useDeleteQuestionMutation();
 
   const { control, handleSubmit, reset } = useForm<QuestionLectureFormValues>({
     resolver: zodResolver(questionLectureSchema),
@@ -73,13 +81,14 @@ export function QuestionsTab({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold">Questions & Answers</h3>
+        <h3 className="text-base font-semibold">Questions and answers</h3>
         <div className="flex gap-1.5">
           {lectureId && (
             <Button
               type="button"
               size="sm"
               variant={scope === "lecture" ? "default" : "outline"}
+              aria-pressed={scope === "lecture"}
               onClick={() => setScope("lecture")}
             >
               This lecture
@@ -90,6 +99,7 @@ export function QuestionsTab({
               type="button"
               size="sm"
               variant={scope === "section" ? "default" : "outline"}
+              aria-pressed={scope === "section"}
               onClick={() => setScope("section")}
             >
               This section
@@ -99,6 +109,7 @@ export function QuestionsTab({
             type="button"
             size="sm"
             variant={scope === "course" ? "default" : "outline"}
+            aria-pressed={scope === "course"}
             onClick={() => setScope("course")}
           >
             All lectures
@@ -142,8 +153,13 @@ export function QuestionsTab({
         </form>
       )}
 
-      {questionsQuery.isLoading ? (
+      {questionsQuery.isPending ? (
         <ListCardsSkeleton count={3} />
+      ) : questionsQuery.isLoadingError ? (
+        <LoadErrorAlert
+          title="Unable to load the questions."
+          onRetry={questionsQuery.refetch}
+        />
       ) : questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No questions yet. Start the discussion!
@@ -160,6 +176,7 @@ export function QuestionsTab({
                   prev === question.id ? null : question.id
                 )
               }
+              onDelete={() => setQuestionToDelete(question)}
             />
           ))}
           {questionsQuery.hasNextPage && (
@@ -177,6 +194,23 @@ export function QuestionsTab({
             </Button>
           )}
         </div>
+      )}
+
+      {questionToDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setQuestionToDelete(null)}
+          title={`Delete question "${questionToDelete.title}"?`}
+          description="The question will be deleted."
+          confirmLabel="Delete question"
+          destructive
+          isPending={deleteQuestionMutation.isPending}
+          onConfirm={() =>
+            deleteQuestionMutation.mutate(questionToDelete.id, {
+              onSuccess: () => setQuestionToDelete(null),
+            })
+          }
+        />
       )}
     </div>
   );

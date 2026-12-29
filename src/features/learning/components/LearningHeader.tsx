@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Progress } from "@/components/ui/Progress";
 import { ROUTES } from "@/utils/constants";
 
 interface LearningHeaderProps {
   title: string;
-  progressPercent: number;
+  /** Left out in the preview, and until it is known. */
+  progressPercent: number | undefined;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
 }
@@ -17,15 +19,15 @@ export function LearningHeader({
   onToggleSidebar,
 }: LearningHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-slate-900 px-4 text-slate-50">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-inverse px-4 text-inverse-foreground">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
-          className="text-slate-100 hover:bg-slate-800 hover:text-white"
+          className="hover:bg-inverse-raised hover:text-inverse-foreground"
           asChild
         >
-          <Link href={ROUTES.MY_LEARNING} aria-label="Back to My Learning">
+          <Link href={ROUTES.MY_LEARNING} aria-label="Back to My learning">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -35,25 +37,24 @@ export function LearningHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <div className="hidden items-center gap-2 sm:flex">
-          <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-700">
-            <div
-              className="h-full rounded-full bg-indigo-400 transition-all"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <span className="text-xs text-slate-300">
-            {progressPercent}% complete
-          </span>
-        </div>
+        {progressPercent !== undefined && (
+          <Progress
+            value={progressPercent}
+            label="Course progress"
+            showValue
+            onInverse
+            className="hidden w-36 sm:flex"
+          />
+        )}
 
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="text-slate-100 hover:bg-slate-800 hover:text-white"
+          className="hover:bg-inverse-raised hover:text-inverse-foreground"
           onClick={onToggleSidebar}
-          aria-label="Toggle curriculum sidebar"
+          aria-label="Course content"
+          aria-expanded={isSidebarOpen}
         >
           {isSidebarOpen ? (
             <PanelRightClose className="h-4 w-4" />
