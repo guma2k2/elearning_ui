@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Messages } from "@/i18n/en";
 import { LANGUAGES } from "@/i18n/language";
 import type { PasswordPolicy } from "@/types/passwordPolicy";
+import { CODE_LENGTH } from "@/utils/constants";
 import { toDateTimeLocal } from "@/utils/format";
 import { createNewPasswordSchema } from "@/utils/passwordPolicy";
 
@@ -89,4 +90,31 @@ export function createChangePasswordSchema(
 
 export type ChangePasswordFormValues = z.infer<
   ReturnType<typeof createChangePasswordSchema>
+>;
+
+// These names differ from the other forms, because a name is also the element id on the page.
+export function createTwoStepPasswordSchema({ password }: Messages) {
+  return z.object({ setupPassword: z.string().min(1, password.required) });
+}
+
+export type TwoStepPasswordFormValues = z.infer<
+  ReturnType<typeof createTwoStepPasswordSchema>
+>;
+
+/** Without a text, because the button stays off until the code is complete. */
+export const twoStepCodeSchema = z.object({
+  setupCode: z.string().length(CODE_LENGTH),
+});
+
+export type TwoStepCodeFormValues = z.infer<typeof twoStepCodeSchema>;
+
+export function createTurnOffTwoStepSchema({ password }: Messages) {
+  return z.object({
+    turnOffPassword: z.string().min(1, password.required),
+    turnOffCode: z.string().length(CODE_LENGTH),
+  });
+}
+
+export type TurnOffTwoStepFormValues = z.infer<
+  ReturnType<typeof createTurnOffTwoStepSchema>
 >;

@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { Globe, Lock, Mail, User, type LucideIcon } from "lucide-react";
+import {
+  Globe,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 import {
@@ -13,6 +20,7 @@ const PART_ICONS: Record<SettingsPart, LucideIcon> = {
   language: Globe,
   email: Mail,
   password: Lock,
+  security: ShieldCheck,
 };
 
 /** On a phone, the open part can be outside of the visible part of the row. */
@@ -31,6 +39,7 @@ export function SettingsNav({ openPart }: SettingsNavProps) {
     language: settings.place,
     email: settings.email,
     password: settings.password,
+    security: settings.security,
   };
 
   return (

@@ -26,6 +26,8 @@ export const API_ERROR_CODES = {
   REVIEW_ALREADY_EXISTS: "review_already_exists",
   AUTH_ERROR: "auth_error",
   MFA_CHALLENGE_EXPIRED: "mfa_challenge_expired",
+  MFA_ALREADY_ENABLED: "mfa_already_enabled",
+  MFA_NOT_ENABLED: "mfa_not_enabled",
   TOO_MANY_REQUESTS: "too_many_requests",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
