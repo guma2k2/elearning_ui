@@ -11,6 +11,7 @@ import {
   SettingsCard,
   SettingsCardWithoutData,
   SettingsEffect,
+  hasChanges,
 } from "@/features/admin/components/settings/SettingsCard";
 import {
   LOCK_MINUTES,
@@ -19,6 +20,7 @@ import {
   type SignInLockFormValues,
 } from "@/features/admin/schemas/systemSettingsSchemas";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { SignInLockSettings } from "@/types/admin";
 import { getApiErrorMessage } from "@/types/api";
@@ -70,6 +72,8 @@ function SignInLockForm({ saved }: { saved: SignInLockSettings }) {
     defaultValues: toFormValues(saved),
   });
   const values = useWatch({ control }) as SignInLockFormValues;
+
+  useUnsavedChanges(hasChanges(values, saved) ? texts.title : null);
 
   const handleEdit = () => {
     clearErrors();

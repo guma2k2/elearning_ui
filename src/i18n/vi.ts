@@ -1353,7 +1353,14 @@ export const vi: Messages = {
       },
     },
     settings: {
-      text: "Quy tắc mật khẩu và đăng nhập cho mọi người.",
+      groups: {
+        security: "Chính sách bảo mật",
+        notifications: "Thông báo",
+      },
+      groupTexts: {
+        security: "Quy tắc mật khẩu và đăng nhập cho mọi người.",
+        notifications: "Những tin mà trang web tự động gửi.",
+      },
       loadFailed: "Không thể tải các cài đặt này",
       wholeNumber: (min, max) => `Nhập một số nguyên từ ${min} đến ${max}.`,
       correctFirst: "Hãy sửa các số ở trên để xem tại đây.",
@@ -1390,6 +1397,36 @@ export const vi: Messages = {
           `Sau ${tries} lần sai mật khẩu, không ai có thể đăng nhập bằng email này và mật khẩu trong ${minutes} phút. Học viên có thể mở khóa bằng "Quên mật khẩu?", và bạn có thể mở khóa cho từng người trong Học viên hoặc Nhân viên.`,
         offEffect:
           "Không có khóa, nhưng mọi người vẫn chỉ được thử 10 lần trong 15 phút.",
+      },
+      notifications: {
+        title: "Thông báo",
+        text: "Chọn những gì trang web gửi và gửi bằng cách nào. Áp dụng cho mọi người.",
+        when: "Khi",
+        channels: { realtime: "Trang web", email: "Email" },
+        hint: "Nếu không chọn \"Trang web\", thông báo sẽ không xuất hiện ở chuông, kể cả sau này.",
+        types: {
+          purchaseCompleted: {
+            name: "Học viên mua khóa học",
+            receiver: "Gửi cho học viên",
+          },
+          newQuestion: {
+            name: "Học viên đặt câu hỏi",
+            receiver: "Gửi cho giảng viên",
+          },
+          newAnswer: {
+            name: "Có người trả lời câu hỏi",
+            receiver:
+              "Gửi cho học viên đã hỏi, hoặc cho giảng viên khi học viên đó viết thêm",
+          },
+          courseReviewed: {
+            name: "Khóa học được duyệt, bị từ chối hoặc bị ngừng bán",
+            receiver: "Gửi cho giảng viên",
+          },
+          paymentActionRequired: {
+            name: "Thanh toán, hoàn tiền hoặc chuyển khoản cần quản trị viên xử lý",
+            receiver: "Gửi cho tất cả quản trị viên",
+          },
+        },
       },
     },
     students: {

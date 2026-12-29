@@ -65,6 +65,16 @@ export function SettingsCardWithoutData({
   );
 }
 
+/** Compares what is typed with the saved numbers and switches. "08" is the same as 8. */
+export function hasChanges<TName extends string>(
+  values: Record<TName, string | boolean>,
+  saved: Record<TName, number | boolean>
+): boolean {
+  return (Object.keys(saved) as TName[]).some(
+    (name) => Number(values[name]) !== Number(saved[name])
+  );
+}
+
 /** Says in one sentence what the values of a card mean. */
 export function SettingsEffect({
   title,

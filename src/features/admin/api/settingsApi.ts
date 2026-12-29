@@ -2,12 +2,17 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { axiosClient } from "@/services/axiosClient";
-import type { PasswordPolicySettings, SignInLockSettings } from "@/types/admin";
+import type {
+  NotificationSettings,
+  PasswordPolicySettings,
+  SignInLockSettings,
+} from "@/types/admin";
 import { PASSWORD_POLICY_QUERY_KEY } from "@/utils/constants";
 
 interface SettingsGroups {
   "password-policy": PasswordPolicySettings;
   "account-lockout": SignInLockSettings;
+  notifications: NotificationSettings;
 }
 
 const settingsKey = (group: keyof SettingsGroups) =>

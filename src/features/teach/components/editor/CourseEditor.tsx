@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SearchX } from "lucide-react";
 import { EmptyPanel } from "@/components/EmptyPanel";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { CourseSkeleton } from "@/components/skeletons/CourseSkeleton";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +16,6 @@ import { CoursePageForm } from "@/features/teach/components/editor/CoursePageFor
 import { EditorHead } from "@/features/teach/components/editor/EditorHead";
 import { EditorNav } from "@/features/teach/components/editor/EditorNav";
 import { GoalsForm } from "@/features/teach/components/editor/GoalsForm";
-import { LeaveGuard } from "@/features/teach/components/editor/LeaveGuard";
 import { StudentQuestions } from "@/features/teach/components/editor/StudentQuestions";
 import {
   EDITOR_PARTS,
