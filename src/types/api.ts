@@ -40,6 +40,7 @@ export const API_ERROR_CODES = {
   TRANSACTION_NOT_FOUND: "transaction_not_found",
   COURSE_NOT_FOUND: "course_not_found",
   COURSE_TITLE_DUPLICATED: "course_title_duplicated",
+  QUESTION_LECTURE_NOT_FOUND: "question_lecture_not_found",
   COURSE_NOT_ENROLLED: "course_not_enrolled",
   UNAUTHORIZED: "unauthorized",
   QUESTION_NOT_FOUND: "question_not_found",

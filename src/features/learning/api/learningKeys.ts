@@ -5,9 +5,10 @@ export const learningKeys = {
   courseBySlug: (slug: string) => [...learningKeys.all, "course", slug] as const,
   notes: (scope: "course" | "section", targetId: number) =>
     [...learningKeys.all, "notes", scope, targetId] as const,
+  allQuestions: () => [...learningKeys.all, "questions"] as const,
   questions: (
     scope: "lecture" | "section" | "course",
     targetId: number
-  ) => [...learningKeys.all, "questions", scope, targetId] as const,
+  ) => [...learningKeys.allQuestions(), scope, targetId] as const,
   myLearning: () => MY_LEARNING_QUERY_KEY,
 };

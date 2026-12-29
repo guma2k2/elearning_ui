@@ -21,6 +21,18 @@ export function parsePaymentFilters(params: SearchParams): PaymentFilters {
   };
 }
 
+/** Leads to the list of an entry, by the kind that the API uses in its emails. */
+export function findPaymentKindRoute(params: SearchParams): string | undefined {
+  switch (getParam(params, "kind")) {
+    case "REFUND":
+      return ADMIN_ROUTES.REFUNDS;
+    case "REVIEW":
+      return paymentsRoute({ view: "check", pageNum: 0 });
+    case "TRANSACTION":
+      return paymentsRoute({ view: "transfers", pageNum: 0 });
+  }
+}
+
 export function paymentsRoute({ view, pageNum }: PaymentFilters): string {
   const params = new URLSearchParams();
   if (view !== DEFAULT_VIEW) params.set("view", view);
