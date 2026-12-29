@@ -1,78 +1,42 @@
-import { CheckCircle2, Circle, HelpCircle, Video } from "lucide-react";
-import { getItemKey } from "@/features/learning/itemKey";
-import type { LearnItem, LearnSection } from "@/types/learning";
-import { cn } from "@/utils/cn";
+import { useEffect, useRef } from "react";
+import {
+  LessonList,
+  type LessonListProps,
+} from "@/features/learning/components/LessonList";
+import { useMessages } from "@/i18n/LanguageProvider";
 
-interface LessonSidebarProps {
-  sections: LearnSection[];
-  activeKey: string | null;
-  onSelect: (item: LearnItem) => void;
-}
+/** The lessons beside the lesson, scrolling on their own. */
+export function LessonSidebar(props: LessonListProps) {
+  const { activeKey, search } = props;
+  const { coursePage } = useMessages();
+  const scrollerRef = useRef<HTMLElement>(null);
+  const isSearching = search !== "";
 
-export function LessonSidebar({
-  sections,
-  activeKey,
-  onSelect,
-}: LessonSidebarProps) {
+  // Returns nothing: newer browsers return a promise, which is no effect cleanup.
+  const showActiveLesson = () => {
+    scrollerRef.current
+      ?.querySelector('[aria-current="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  };
+
+  useEffect(showActiveLesson, [activeKey]);
+
+  useEffect(() => {
+    if (isSearching) {
+      scrollerRef.current?.scrollTo({ top: 0 });
+    } else {
+      showActiveLesson();
+    }
+  }, [isSearching]);
+
   return (
-    <aside className="w-full shrink-0 border-t bg-card lg:w-80 lg:border-l lg:border-t-0 xl:w-96">
-      <div className="border-b px-4 py-3 font-semibold">
-        Course content
-      </div>
-      <div className="max-h-[calc(100vh-7.5rem)] divide-y overflow-y-auto">
-        {sections.map((section) => (
-          <div key={section.id}>
-            <div className="bg-muted/40 px-4 py-2.5 text-sm font-semibold">
-              {section.title}
-            </div>
-            <ul className="divide-y">
-              {section.curriculums.map((item) => {
-                const key = getItemKey(item);
-                const isActive = activeKey === key;
-                return (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(item)}
-                      aria-current={isActive}
-                      className={cn(
-                        "flex w-full items-start gap-2.5 px-4 py-3 text-left text-sm transition-colors hover:bg-muted/50",
-                        isActive && "bg-accent font-medium text-primary"
-                      )}
-                    >
-                      {item.finished ? (
-                        <CheckCircle2
-                          role="img"
-                          aria-label="Completed"
-                          className="mt-0.5 h-4 w-4 shrink-0 text-success"
-                        />
-                      ) : (
-                        <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      )}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className="line-clamp-2">{item.title}</p>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          {item.type === "lecture" ? (
-                            <>
-                              <Video className="h-3 w-3" />
-                              <span>{item.formattedDuration}</span>
-                            </>
-                          ) : (
-                            <>
-                              <HelpCircle className="h-3 w-3" />
-                              <span>Quiz</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <aside
+      ref={scrollerRef}
+      aria-label={coursePage.content}
+      // Leaves room for the search and a section title, and shows the lesson before.
+      className="relative w-[368px] shrink-0 scroll-pb-14 scroll-pt-44 overflow-y-auto overscroll-contain border-l [scrollbar-width:thin]"
+    >
+      <LessonList {...props} />
     </aside>
   );
 }

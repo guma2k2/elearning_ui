@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Alert } from "@/components/ui/Alert";
 import {
   Tabs,
   TabsContent,
@@ -7,14 +8,17 @@ import {
 } from "@/components/ui/Tabs";
 import { useCourseProgressQuery } from "@/features/learning/api/learningApi";
 import { LearningHeader } from "@/features/learning/components/LearningHeader";
-import { LecturePlayer } from "@/features/learning/components/LecturePlayer";
+import { LessonContent } from "@/features/learning/components/LessonContent";
+import { LessonList } from "@/features/learning/components/LessonList";
 import { LessonSidebar } from "@/features/learning/components/LessonSidebar";
 import { LessonToolbar } from "@/features/learning/components/LessonToolbar";
 import { NotesTab } from "@/features/learning/components/NotesTab";
 import { QuestionsTab } from "@/features/learning/components/QuestionsTab";
-import { QuizPlayer } from "@/features/learning/components/QuizPlayer";
-import { QuizPreview } from "@/features/learning/components/QuizPreview";
+import { useIsWideScreen } from "@/features/learning/hooks/useIsWideScreen";
 import { getItemKey } from "@/features/learning/itemKey";
+import { getNumberedSections } from "@/features/learning/numberedSections";
+import { EnglishContent } from "@/i18n/EnglishContent";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import type { CourseLearnResponse, LearnItem } from "@/types/learning";
 
@@ -25,9 +29,12 @@ interface LearningScreenProps {
 
 export function LearningScreen({ slug, data }: LearningScreenProps) {
   const { course } = data;
+  const { learning } = useMessages();
   const isStudent = useIsStudent();
+  const isWide = useIsWideScreen();
   const { data: progressPercent } = useCourseProgressQuery(slug, isStudent);
 
+  const mainRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   // Set once, so loading the course again does not move the student.
   const [selectedKey, setSelectedKey] = useState(() =>
@@ -35,12 +42,10 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
       ? getItemKey({ id: data.curriculumId, type: data.type })
       : null
   );
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [currentSecond, setCurrentSecond] = useState(0);
 
-  const lessons = course.sections.flatMap((section) =>
-    section.curriculums.map((item) => ({ section, item }))
+  const sections = getNumberedSections(course.sections);
+  const lessons = sections.flatMap((section) =>
+    section.lessons.map((lesson) => ({ ...lesson, section }))
   );
   const activeIndex = Math.max(
     0,
@@ -52,12 +57,38 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
   const currentLectureId =
     activeItem?.type === "lecture" ? activeItem.id : undefined;
 
+  const [unfoldedIds, setUnfoldedIds] = useState(
+    activeLesson ? [activeLesson.section.id] : []
+  );
+  const [search, setSearch] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [selectedTab, setSelectedTab] = useState("overview");
+  const [currentSecond, setCurrentSecond] = useState(0);
+  const activeTab =
+    isWide && selectedTab === "lessons" ? "overview" : selectedTab;
+
   const handleSelect = (item: LearnItem) => {
     const key = getItemKey(item);
     if (key === activeKey) return;
+    const section = sections.find(({ lessons: sectionLessons }) =>
+      sectionLessons.some((lesson) => getItemKey(lesson.item) === key)
+    );
+    if (section && !unfoldedIds.includes(section.id)) {
+      setUnfoldedIds([...unfoldedIds, section.id]);
+    }
     setSelectedKey(key);
     setCurrentSecond(0);
+    // The lesson scrolls on its own beside the list, and with the page without it.
+    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   };
+
+  const handleToggleSection = (sectionId: number) =>
+    setUnfoldedIds(
+      unfoldedIds.includes(sectionId)
+        ? unfoldedIds.filter((id) => id !== sectionId)
+        : [...unfoldedIds, sectionId]
+    );
 
   const handleSeek = (second: number) => {
     if (videoRef.current) {
@@ -66,112 +97,125 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
     }
   };
 
+  const listProps = {
+    sections,
+    activeKey,
+    search,
+    onSearchChange: setSearch,
+    unfoldedIds,
+    onToggleSection: handleToggleSection,
+    onSelect: handleSelect,
+  };
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col lg:h-dvh lg:min-h-0">
       <LearningHeader
         title={course.title}
+        finishedText={
+          isStudent
+            ? learning.lessonsDone(
+                lessons.filter(({ item }) => item.finished).length,
+                lessons.length
+              )
+            : undefined
+        }
         progressPercent={progressPercent}
-        isSidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
       />
 
-      <div className="flex flex-1 flex-col lg:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="bg-black p-0 sm:p-4">
-            {!activeItem ? (
-              <div className="flex aspect-video items-center justify-center text-sm text-inverse-muted">
-                No lessons available in this course yet.
-              </div>
-            ) : activeItem.type === "quiz" ? (
-              <div className="bg-background p-4 sm:rounded-xl sm:p-6">
-                {isStudent ? (
-                  <QuizPlayer key={activeKey} slug={slug} quiz={activeItem} />
-                ) : (
-                  <QuizPreview key={activeKey} quiz={activeItem} />
-                )}
-              </div>
-            ) : activeItem.videoId ? (
-              <div className="mx-auto aspect-video w-full max-w-5xl overflow-hidden bg-black">
-                <LecturePlayer
-                  key={activeKey}
-                  slug={slug}
-                  lecture={activeItem}
-                  videoRef={videoRef}
-                  onSecondChange={setCurrentSecond}
-                />
-              </div>
-            ) : (
-              <div className="bg-background p-4 sm:rounded-xl sm:p-6">
-                <p className="mx-auto max-w-3xl whitespace-pre-line text-sm leading-relaxed">
-                  {activeItem.lectureDetails ||
-                    "This lecture has no video or text yet."}
-                </p>
-              </div>
-            )}
-          </div>
+      <div className="flex min-h-0 flex-1">
+        <main
+          ref={mainRef}
+          className="relative min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]"
+        >
+          {!isStudent && (
+            <div className="mx-auto max-w-3xl p-4 sm:px-6">
+              <Alert title={learning.previewTitle}>{learning.previewText}</Alert>
+            </div>
+          )}
 
-          {activeLesson && (
-            <LessonToolbar
-              key={activeKey}
-              slug={slug}
-              sectionTitle={activeLesson.section.title}
-              item={activeLesson.item}
-              previousItem={lessons[activeIndex - 1]?.item}
-              nextItem={lessons[activeIndex + 1]?.item}
-              onSelect={handleSelect}
-            />
+          {activeLesson ? (
+            <>
+              <LessonContent
+                key={activeKey}
+                slug={slug}
+                item={activeLesson.item}
+                videoRef={videoRef}
+                onSecondChange={setCurrentSecond}
+              />
+              <LessonToolbar
+                slug={slug}
+                sectionTitle={activeLesson.section.title}
+                lesson={activeLesson}
+                previousItem={lessons[activeIndex - 1]?.item}
+                nextItem={lessons[activeIndex + 1]?.item}
+                onSelect={handleSelect}
+              />
+            </>
+          ) : (
+            <p className="border-b px-4 py-20 text-center text-muted-foreground">
+              {learning.noLessons}
+            </p>
           )}
 
           <Tabs
             value={activeTab}
-            onValueChange={setActiveTab}
-            className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6"
+            onValueChange={setSelectedTab}
+            className="mx-auto max-w-3xl px-4 pb-12 pt-6 sm:px-6"
           >
-            <TabsList aria-label="About this course">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              {isStudent && <TabsTrigger value="notes">Notes</TabsTrigger>}
-              <TabsTrigger value="qa">Q&amp;A</TabsTrigger>
+            <TabsList aria-label={learning.details}>
+              {!isWide && (
+                <TabsTrigger value="lessons">{learning.lessons}</TabsTrigger>
+              )}
+              <TabsTrigger value="overview">{learning.overview}</TabsTrigger>
+              {isStudent && (
+                <TabsTrigger value="notes">{learning.notes}</TabsTrigger>
+              )}
+              <TabsTrigger value="qa">{learning.questions}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="space-y-4">
-              <h3 className="text-lg font-semibold">About this course</h3>
+            <TabsContent value="lessons" className="-mx-4 pt-0 sm:-mx-6">
+              <LessonList {...listProps} />
+            </TabsContent>
+
+            <TabsContent value="overview" className="space-y-3 break-words">
+              <h2 className="text-lg font-semibold">{learning.about}</h2>
               {course.headline && (
-                <p className="text-sm font-medium">{course.headline}</p>
+                <p className="font-medium">{course.headline}</p>
               )}
               {course.description && (
-                <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-line leading-relaxed">
                   {course.description}
                 </p>
               )}
             </TabsContent>
 
             <TabsContent value="notes">
-              <NotesTab
-                courseId={course.id}
-                sectionId={activeLesson?.section.id}
-                lectureId={currentLectureId}
-                currentSecond={currentSecond}
-                onSeek={handleSeek}
-              />
+              <EnglishContent>
+                <NotesTab
+                  courseId={course.id}
+                  sectionId={activeLesson?.section.id}
+                  lectureId={currentLectureId}
+                  currentSecond={currentSecond}
+                  onSeek={handleSeek}
+                />
+              </EnglishContent>
             </TabsContent>
 
             <TabsContent value="qa">
-              <QuestionsTab
-                courseId={course.id}
-                sectionId={activeLesson?.section.id}
-                lectureId={currentLectureId}
-              />
+              <EnglishContent>
+                <QuestionsTab
+                  courseId={course.id}
+                  sectionId={activeLesson?.section.id}
+                  lectureId={currentLectureId}
+                />
+              </EnglishContent>
             </TabsContent>
           </Tabs>
-        </div>
+        </main>
 
-        {sidebarOpen && (
-          <LessonSidebar
-            sections={course.sections}
-            activeKey={activeKey}
-            onSelect={handleSelect}
-          />
-        )}
+        {isWide && isSidebarOpen && <LessonSidebar {...listProps} />}
       </div>
     </div>
   );

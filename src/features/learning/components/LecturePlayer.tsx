@@ -3,6 +3,7 @@ import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useVideoLinkQuery } from "@/features/learning/api/learningApi";
 import { useLectureProgress } from "@/features/learning/hooks/useLectureProgress";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import { getApiErrorMessage } from "@/types/api";
 import type { LearnLecture } from "@/types/learning";
@@ -20,6 +21,7 @@ export function LecturePlayer({
   videoRef,
   onSecondChange,
 }: LecturePlayerProps) {
+  const { apiErrors, learning } = useMessages();
   const isStudent = useIsStudent();
   const linkQuery = useVideoLinkQuery(lecture.id);
   const { track, save, saveRegularly } = useLectureProgress(
@@ -101,7 +103,8 @@ export function LecturePlayer({
         <LoadErrorAlert
           title={getApiErrorMessage(
             linkQuery.error,
-            "This video cannot be played right now."
+            learning.videoFailed,
+            apiErrors
           )}
           onRetry={handleRetry}
         />
@@ -114,6 +117,7 @@ export function LecturePlayer({
       ref={videoRef}
       src={linkQuery.data.url}
       controls
+      aria-label={lecture.title}
       className="h-full w-full"
       onLoadedMetadata={(event) => handleLoaded(event.currentTarget)}
       onTimeUpdate={(event) => handleTimeUpdate(event.currentTarget)}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { useCourseLearnQuery } from "@/features/learning/api/learningApi";
 import { LearningScreen } from "@/features/learning/components/LearningScreen";
 import { LearningSkeleton } from "@/features/learning/components/LearningSkeleton";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
 import {
   API_ERROR_CODES,
@@ -26,6 +27,7 @@ interface CourseLearningViewProps {
 }
 
 export function CourseLearningView({ slug }: CourseLearningViewProps) {
+  const { apiErrors, learning } = useMessages();
   const courseQuery = useCourseLearnQuery(slug);
   // The role decides between learning and a preview.
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -39,23 +41,23 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
       return (
         <div className="mx-auto max-w-3xl space-y-4 px-4 py-20">
           <LoadErrorAlert
-            title="Unable to load this course."
+            title={learning.loadFailed}
             onRetry={courseQuery.refetch}
           />
           <Button variant="outline" asChild>
-            <Link href={ROUTES.MY_LEARNING}>Back to My learning</Link>
+            <Link href={ROUTES.MY_LEARNING}>{learning.back}</Link>
           </Button>
         </div>
       );
     }
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-2xl font-semibold">Unable to load course</h1>
+        <h1 className="text-2xl font-semibold">{learning.loadFailed}</h1>
         <p className="text-sm text-muted-foreground">
-          {getApiErrorMessage(courseQuery.error)}
+          {getApiErrorMessage(courseQuery.error, undefined, apiErrors)}
         </p>
         <Button asChild>
-          <Link href={ROUTES.MY_LEARNING}>Back to My learning</Link>
+          <Link href={ROUTES.MY_LEARNING}>{learning.back}</Link>
         </Button>
       </div>
     );
