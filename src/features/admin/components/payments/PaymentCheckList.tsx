@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { usePaymentReviewsQuery } from "@/features/admin/api/paymentsApi";
-import { PagedList } from "@/features/admin/components/PagedList";
+import { PagedList } from "@/components/PagedList";
 import { CheckPaymentDialog } from "@/features/admin/components/payments/CheckPaymentDialog";
 import { paymentsRoute } from "@/features/admin/paymentFilters";
 import { useDateFormat } from "@/hooks/useDateFormat";

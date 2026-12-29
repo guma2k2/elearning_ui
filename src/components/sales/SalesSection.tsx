@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CourseSales } from "@/components/sales/CourseSales";
 import { RevenuePanel } from "@/components/sales/RevenuePanel";
 import { Select } from "@/components/ui/Select";
@@ -9,7 +9,7 @@ import type { SalesPeriod } from "@/utils/salesPeriod";
 const YEAR_COUNT = 5;
 
 /** The API counts all courses for admins, and their own for instructors. */
-export function SalesSection() {
+export function SalesSection({ note }: { note?: ReactNode }) {
   const { sales } = useMessages();
   const { formatDate } = useDateFormat();
   // The account can already be in the next year.
@@ -55,6 +55,7 @@ export function SalesSection() {
           />
         </div>
       </div>
+      {note}
       <RevenuePanel period={period} periodName={periodName} />
       <CourseSales period={period} periodName={periodName} />
     </section>

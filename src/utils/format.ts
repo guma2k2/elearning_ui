@@ -84,6 +84,15 @@ export function formatDateTime(
   });
 }
 
+/** "2026-11" from the API as the name of the month. It has no time zone. */
+export function formatMonth(
+  yearMonth: string,
+  { monthOfYear }: Messages["sales"]
+): string {
+  const [year, month] = yearMonth.split("-").map(Number);
+  return monthOfYear(month, year);
+}
+
 /** Splits "yyyy-MM-dd" into the separate fields the API expects. */
 export function splitDate(isoDate: string): {
   day: number;

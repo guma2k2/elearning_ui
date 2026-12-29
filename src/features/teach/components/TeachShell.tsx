@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BookOpen, LayoutDashboard, User } from "lucide-react";
+import { BookOpen, Landmark, LayoutDashboard, User } from "lucide-react";
 import { StaffLayout } from "@/components/layout/StaffLayout";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AuthUser } from "@/types/auth";
@@ -27,6 +27,7 @@ export function TeachShell({ user, children }: TeachShellProps) {
           icon: LayoutDashboard,
         },
         { label: teach.courses, href: ADMIN_ROUTES.COURSES, icon: BookOpen },
+        { label: teach.earnings, href: ADMIN_ROUTES.EARNINGS, icon: Landmark },
         { label: teach.profile, href: ADMIN_ROUTES.PROFILE, icon: User },
       ]}
     >

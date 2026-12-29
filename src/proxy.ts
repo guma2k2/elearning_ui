@@ -3,6 +3,7 @@ import {
   ADMIN_ONLY_PREFIXES,
   AUTH_COOKIES,
   GUEST_ONLY_PATHS,
+  INSTRUCTOR_ONLY_PREFIXES,
   LEARNING_ROUTE_PATTERN,
   PROTECTED_PREFIXES,
   ROLES,
@@ -46,9 +47,13 @@ export function proxy(request: NextRequest) {
     const isAdminOnly = ADMIN_ONLY_PREFIXES.some((prefix) =>
       isInside(pathname, prefix)
     );
+    const isInstructorOnly = INSTRUCTOR_ONLY_PREFIXES.some((prefix) =>
+      isInside(pathname, prefix)
+    );
     if (
       (isInside(pathname, ROUTES.ADMIN) && !isAdminRole(role)) ||
-      (isAdminOnly && role !== ROLES.ADMIN)
+      (isAdminOnly && role !== ROLES.ADMIN) ||
+      (isInstructorOnly && role !== ROLES.INSTRUCTOR)
     ) {
       return NextResponse.redirect(new URL(ROUTES.FORBIDDEN, request.url));
     }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useUnmatchedTransfersQuery } from "@/features/admin/api/paymentsApi";
-import { PagedList } from "@/features/admin/components/PagedList";
+import { PagedList } from "@/components/PagedList";
 import { AssignTransferDialog } from "@/features/admin/components/payments/AssignTransferDialog";
 import { PaidTwiceDialog } from "@/features/admin/components/payments/PaidTwiceDialog";
 import { paymentsRoute } from "@/features/admin/paymentFilters";
