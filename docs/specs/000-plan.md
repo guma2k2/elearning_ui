@@ -20,7 +20,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 005 | [Instructor area](005-instructor-area.md) | Own menu, my courses, course editor, deleting content, editing questions, dashboard, profile | 003 (its first pull request) |
 | 006 | [Admin pages](006-admin-pages.md) | Course check, lists, dashboard, categories, coupons, promotions, students, staff, profile | 005 |
 | 007 | [Account security](007-account-security.md) | Two-step sign-in, signed-in devices, password and lock settings, unlocking an account | 004, 006 |
-| 008 | Bank transfer and payment admin | SePay, payments to check, transfers without an order, refunds | 003, 006 |
+| 008 | [Bank transfer and payment admin](008-bank-transfer-and-payment-admin.md) | SePay, payments to check, transfers without an order, refunds | 003, 006 |
 | 009 | Notifications | Bell, realtime messages, notification settings | 003, 005, 006 |
 | 010 | Payouts | Earnings, bank account, paying instructors, revenue share | 005, 006 |
 | 011 | Certificates | Getting, showing, checking and revoking a certificate | 004, 006 |

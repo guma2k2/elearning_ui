@@ -210,6 +210,11 @@ export const vi: Messages = {
     unknownTitle: "Chúng tôi không thể xác nhận thanh toán này",
     unknownText: "Hãy xem lịch sử mua hàng trước khi thanh toán lại.",
   },
+  copying: {
+    copy: (name) => `Sao chép: ${name}`,
+    done: "Đã sao chép.",
+    failed: "Không thể sao chép. Hãy chọn nội dung và tự sao chép.",
+  },
   orders: {
     tabsLabel: "Đơn hàng theo trạng thái",
     tabs: {
@@ -806,6 +811,7 @@ export const vi: Messages = {
       courses: "Khóa học",
       reviews: "Đánh giá",
       orders: "Đơn hàng",
+      payments: "Thanh toán",
       coupons: "Mã giảm giá",
       promotions: "Khuyến mãi",
       categories: "Danh mục",
@@ -978,6 +984,116 @@ export const vi: Messages = {
         text: "Học viên có thể đặt lại. Chỉ quản trị viên thấy lý do của bạn. Nếu tiền đã đến, đơn hàng sẽ được giữ nguyên.",
         confirm: "Hủy đơn hàng",
         done: "Đã hủy đơn hàng.",
+      },
+    },
+    payments: {
+      intros: {
+        check: "Hệ thống không thể xác nhận các thanh toán này. Cũ nhất ở trên.",
+        transfers: "Tiền đã đến nhưng không khớp với đơn hàng nào. Cũ nhất ở trên.",
+      },
+      views: {
+        check: "Cần kiểm tra",
+        transfers: "Giao dịch chưa có đơn hàng",
+      },
+      methods: {
+        VNPAY: "VNPay",
+        SEPAY: "Chuyển khoản ngân hàng",
+      },
+      student: "Học viên",
+      problem: "Vấn đề",
+      orderAmount: "Tiền đơn hàng",
+      arrived: "Đã nhận",
+      notKnown: "Chưa rõ",
+      amount: "Số tiền",
+      time: "Thời gian",
+      transferNote: "Nội dung chuyển khoản",
+      noNote: "Không có nội dung",
+      transactionCode: "Mã giao dịch",
+      bankReference: "Mã tham chiếu ngân hàng",
+      decision: "Chuyện gì đã xảy ra?",
+      decisionRequired: "Hãy chọn chuyện đã xảy ra.",
+      final: "Bạn không thể thay đổi điều này sau đó.",
+      save: "Lưu quyết định",
+      alreadyHandled: "Người khác đã xử lý mục này rồi.",
+      check: {
+        loadFailed: "Không thể tải các thanh toán cần kiểm tra.",
+        none: "Không có gì cần kiểm tra",
+        noneText:
+          "Thanh toán xuất hiện ở đây khi hệ thống không thể tự xác nhận.",
+        reasons: {
+          AMOUNT_MISMATCH: "Sai số tiền",
+          NO_ANSWER: "VNPay không trả lời",
+          SUSPECTED_FRAUD: "VNPay nghi ngờ gian lận",
+          REVERSED: "Ngân hàng đã trừ tiền nhưng VNPay không có thanh toán",
+        },
+        open: "Kiểm tra",
+        openOf: (student) => `Kiểm tra thanh toán của ${student}`,
+        title: "Kiểm tra thanh toán này",
+        text: (problem) => `${problem}. Học viên chưa có khóa học.`,
+        tooLittle: (arrived, difference) => `${arrived} (thiếu ${difference})`,
+        tooMuch: (arrived, difference) => `${arrived} (thừa ${difference})`,
+        helpVnPay:
+          "Hãy tìm mã giao dịch trong cổng VNPay dành cho người bán và xem đã nhận đủ tiền chưa.",
+        helpTooLittle:
+          "Hãy xem sao kê ngân hàng để biết phần tiền còn lại đã đến chưa.",
+        helpTooMuch: (difference) =>
+          `Hãy xem sao kê ngân hàng. Trước khi chấp nhận thanh toán, hãy chuyển trả phần thừa ${difference}.`,
+        accept: "Đã nhận đủ tiền",
+        acceptHint: "Đơn hàng được thanh toán và học viên nhận khóa học.",
+        close: "Tiền không đến, hoặc tôi đã trả lại",
+        closeHint: "Đơn hàng vẫn không thành công. Học viên có thể đặt lại.",
+        accepted: (student) =>
+          `Đơn hàng đã được thanh toán. ${student} sẽ nhận khóa học.`,
+        closed: "Đã đóng thanh toán. Đơn hàng vẫn không thành công.",
+      },
+      transfers: {
+        loadFailed: "Không thể tải các giao dịch.",
+        none: "Không có gì đang chờ",
+        noneText:
+          "Giao dịch xuất hiện ở đây khi hệ thống không tìm thấy đơn hàng cho nó.",
+        reasons: {
+          NO_CODE: "Nội dung không có mã thanh toán",
+          ALREADY_PAID: "Đơn hàng đã được thanh toán trước đó",
+          PROCESSING_FAILED: "Hệ thống không thể xử lý",
+        },
+        open: "Xử lý",
+        openOf: (amount, time) => `Xử lý giao dịch ${amount}, ${time}`,
+        title: "Tìm đơn hàng của giao dịch này",
+        text: (problem) =>
+          `${problem}. Tiền đã đến nhưng chưa có khóa học nào được trao.`,
+        helpNoCode:
+          "Hãy hỏi ngân hàng ai đã gửi, hoặc tìm đơn hàng có cùng số tiền và thời gian.",
+        helpFailed:
+          "Hệ thống đã thử trong 15 phút. Bạn có thể dùng lại số tiền cho đúng đơn hàng đó.",
+        assign: "Dùng cho một đơn hàng",
+        assignHint: "Bạn sẽ xem đơn hàng trước khi xác nhận.",
+        close: "Tôi đã trả lại, hoặc tiền không phải để mua khóa học",
+        closeHint: "Không đơn hàng nào thay đổi.",
+        closed: "Đã đóng giao dịch. Không đơn hàng nào thay đổi.",
+        orderIdHint: "Sao chép mã từ đơn hàng trong trang Đơn hàng.",
+        showOrder: "Xem đơn hàng",
+        noOrder: "Không có đơn hàng nào có mã này.",
+        orderPaid: "Đơn hàng này đã được thanh toán.",
+        confirmTitle: "Dùng giao dịch cho đơn hàng này?",
+        confirmText: (amount, student) =>
+          `Giao dịch ${amount} được dùng cho đơn hàng của ${student}.`,
+        sameAmount: "Số tiền đúng. Học viên sẽ nhận khóa học.",
+        otherAmountTitle: "Số tiền không đúng",
+        otherAmount: (transfer, order) =>
+          `Giao dịch là ${transfer} nhưng đơn hàng là ${order}. Thanh toán sẽ chuyển sang "Cần kiểm tra" và học viên chưa nhận khóa học.`,
+        back: "Quay lại",
+        confirm: "Dùng cho đơn hàng này",
+        assigned: "Số tiền đã được dùng cho đơn hàng.",
+        assignedToCheck:
+          'Số tiền không bằng số tiền của đơn hàng. Thanh toán hiện ở mục "Cần kiểm tra".',
+        paidTwiceTitle: "Trả lại số tiền này",
+        paidTwiceText: "Đơn hàng đã được thanh toán trước đó. Tiền lại đến thêm lần nữa.",
+        paidTwiceBank:
+          "Trước tiên hãy chuyển trả tiền từ ngân hàng của bạn. Trang này không gửi tiền.",
+        paidTwiceVnPay:
+          "Trước tiên hãy hoàn tiền trong cổng VNPay dành cho người bán. Trang này không gửi tiền.",
+        paidBack: "Đánh dấu đã trả lại",
+        markedPaidBack: "Đã đánh dấu là đã trả lại.",
       },
     },
     sales: {
@@ -1500,6 +1616,7 @@ export const vi: Messages = {
     coupon_already_used: "Bạn đã sử dụng coupon này.",
     order_expired:
       "Đơn hàng này không được thanh toán kịp thời. Vui lòng đặt lại.",
+    payment_not_found: "Thanh toán này không còn tồn tại.",
     payment_already_processed:
       "Đơn hàng này đã được xử lý. Hãy xem lịch sử mua hàng trước khi đặt lại.",
     question_already_answered: "Không thể xóa câu hỏi đã có câu trả lời.",

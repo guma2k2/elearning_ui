@@ -17,11 +17,8 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
 } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
-import { RadioGroup, type RadioGroupProps } from "@/components/ui/RadioGroup";
 import { Select, type SelectProps } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 
@@ -54,7 +51,7 @@ type FormBaseProps<
   ) => ReactNode;
 };
 
-type FormControlFunc<
+export type FormControlFunc<
   ExtraProps extends Record<string, unknown> = Record<never, never>,
 > = <
   TFieldValues extends FieldValues = FieldValues,
@@ -262,41 +259,6 @@ export const FormDateTimeInput: FormControlFunc<
     >
       {(field) => (
         <DateTimeInput {...field} {...inputProps} value={field.value ?? ""} />
-      )}
-    </FormBase>
-  );
-};
-
-export const FormRadioGroup: FormControlFunc<
-  Pick<RadioGroupProps, "options" | "orientation"> & {
-    onChange?: RadioGroupProps["onChange"];
-  }
-> = ({
-  control,
-  label,
-  name,
-  description,
-  options,
-  orientation,
-  onChange,
-}) => {
-  return (
-    <FormBase control={control} name={name}>
-      {(field) => (
-        <FieldSet>
-          <FieldLegend variant="label">{label}</FieldLegend>
-          {description && <FieldDescription>{description}</FieldDescription>}
-          <RadioGroup
-            {...field}
-            onChange={(value) => {
-              field.onChange(value);
-              onChange?.(value);
-            }}
-            role="presentation"
-            options={options}
-            orientation={orientation}
-          />
-        </FieldSet>
       )}
     </FormBase>
   );

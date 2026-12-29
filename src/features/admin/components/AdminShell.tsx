@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import {
+  Banknote,
   BookOpen,
   FolderTree,
   GraduationCap,
@@ -41,6 +42,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
         { label: menu.courses, href: ADMIN_ROUTES.COURSES, icon: BookOpen },
         { label: menu.reviews, href: ADMIN_ROUTES.REVIEWS, icon: Star },
         { label: menu.orders, href: ADMIN_ROUTES.ORDERS, icon: ReceiptText },
+        { label: menu.payments, href: ADMIN_ROUTES.PAYMENTS, icon: Banknote },
         { label: menu.coupons, href: ADMIN_ROUTES.COUPONS, icon: Tag },
         {
           label: menu.promotions,

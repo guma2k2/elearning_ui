@@ -1,7 +1,13 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  EMPTY_SEARCH,
   ORDER_VIEW_STATUSES,
   type OrderFilters,
 } from "@/features/admin/orderFilters";
@@ -17,16 +23,10 @@ const PAGE_SIZE = 10;
 
 const ORDERS_KEY = ["admin", "orders"] as const;
 
-export function useOrdersQuery({
-  view,
-  orderId,
-  from,
-  to,
-  pageNum,
-}: OrderFilters) {
-  // The days are those of the times in the list.
-  const { timeZone = getBrowserTimeZone() } = useDateFormat();
-  const isHydrated = useAuthStore((state) => state.isHydrated);
+function ordersQueryOptions(
+  { view, orderId, from, to, pageNum }: OrderFilters,
+  timeZone: string
+) {
   const params = {
     pageNum,
     pageSize: PAGE_SIZE,
@@ -37,7 +37,7 @@ export function useOrdersQuery({
     timezone: timeZone,
   };
 
-  return useQuery({
+  return queryOptions({
     queryKey: [...ORDERS_KEY, params],
     queryFn: async () => {
       const response = await axiosClient.get<PageResponse<AdminOrder>>(
@@ -46,10 +46,38 @@ export function useOrdersQuery({
       );
       return response.data;
     },
-    // The time zone of the account is not known before.
-    enabled: isHydrated,
     // Payments change the orders at any time.
     staleTime: 0,
+  });
+}
+
+export function useOrdersQuery(filters: OrderFilters) {
+  // The days are those of the times in the list.
+  const { timeZone = getBrowserTimeZone() } = useDateFormat();
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+
+  return useQuery({
+    ...ordersQueryOptions(filters, timeZone),
+    // The time zone of the account is not known before.
+    enabled: isHydrated,
+  });
+}
+
+/** Finds one order by its full ID. There is no request for a single order. */
+export function useFindOrderMutation() {
+  const queryClient = useQueryClient();
+  const { timeZone = getBrowserTimeZone() } = useDateFormat();
+
+  return useMutation({
+    mutationFn: async (orderId: string): Promise<AdminOrder | undefined> => {
+      const { content } = await queryClient.fetchQuery(
+        ordersQueryOptions(
+          { ...EMPTY_SEARCH, view: "all", orderId, pageNum: 0 },
+          timeZone
+        )
+      );
+      return content[0];
+    },
   });
 }
 

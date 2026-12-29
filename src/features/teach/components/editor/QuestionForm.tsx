@@ -3,7 +3,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { FormRadioGroup, FormTextarea } from "@/components/Form";
+import { FormTextarea } from "@/components/Form";
+import { FormRadioGroup } from "@/components/FormRadioGroup";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldGroup } from "@/components/ui/Field";
 import {
