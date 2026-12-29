@@ -1,96 +1,99 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, Trash2 } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { CourseFacts } from "@/components/CourseFacts";
 import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   useDeleteCartMutation,
   useToggleBuyLaterMutation,
 } from "@/features/commerce/api/commerceApi";
-import type { CartAvailability, CartItem } from "@/types/cart";
+import { useMessages } from "@/i18n/LanguageProvider";
+import type { CartItem } from "@/types/cart";
 import { courseDetailRoute } from "@/utils/constants";
-
-const UNAVAILABLE_REASONS: Record<
-  Exclude<CartAvailability, "AVAILABLE">,
-  string
-> = {
-  OWNED: "You already own this course",
-  NOT_ON_SALE: "No longer on sale",
-};
 
 interface CartItemRowProps {
   item: CartItem;
 }
 
 export function CartItemRow({ item }: CartItemRowProps) {
+  const { cart, common } = useMessages();
   const deleteMutation = useDeleteCartMutation();
   const toggleBuyLaterMutation = useToggleBuyLaterMutation();
+  const { course, availability } = item;
+  const moveText = item.buyLater ? cart.moveToCart : cart.saveForLater;
 
   return (
-    <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start">
+    <li className="grid grid-cols-[112px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-1 py-5 sm:grid-cols-[176px_minmax(0,1fr)_auto] sm:gap-5">
       <Link
-        href={courseDetailRoute(item.course.id)}
-        className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-40"
+        href={courseDetailRoute(course.id)}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="relative aspect-video overflow-hidden rounded-md bg-muted"
       >
-        <CourseImage
-          course={item.course}
-          sizes="(max-width: 640px) 100vw, 160px"
-        />
+        <CourseImage course={course} sizes="176px" />
       </Link>
 
-      <div className="flex flex-1 flex-col gap-1">
-        <Link
-          href={courseDetailRoute(item.course.id)}
-          className="font-semibold hover:text-primary"
-        >
-          {item.course.title}
-        </Link>
-        <p className="text-xs text-muted-foreground">{item.course.createdBy}</p>
-        {item.availability !== "AVAILABLE" && (
-          <Badge variant="secondary" className="w-fit">
-            {UNAVAILABLE_REASONS[item.availability]}
-          </Badge>
-        )}
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-8 px-2 text-xs text-destructive hover:text-destructive"
-            onClick={() => deleteMutation.mutate(item.id)}
-            disabled={deleteMutation.isPending}
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h3 className="break-words text-base font-semibold leading-[22px]">
+          <Link
+            href={courseDetailRoute(course.id)}
+            className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            Remove
-          </Button>
+            {course.title}
+          </Link>
+        </h3>
+        <p className="text-xs text-muted-foreground">{course.createdBy}</p>
+        <p className="hidden text-xs text-muted-foreground sm:block">
+          <CourseFacts course={course} />
+        </p>
+        {availability !== "AVAILABLE" && (
+          <p className="flex items-start gap-2 text-warning-subtle-foreground">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            {cart.reasons[availability]}
+          </p>
+        )}
+        <div className="-ml-1 flex flex-wrap gap-x-3">
           <Button
             type="button"
-            variant="ghost"
+            variant="link"
             size="sm"
-            className="h-8 px-2 text-xs"
+            className="px-1"
+            aria-label={`${moveText}: ${course.title}`}
             onClick={() => toggleBuyLaterMutation.mutate(item.id)}
             disabled={toggleBuyLaterMutation.isPending}
           >
-            <Bookmark className="h-3.5 w-3.5" />
-            {item.buyLater ? "Move to cart" : "Save for later"}
+            {moveText}
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="px-1 text-muted-foreground hover:text-destructive"
+            aria-label={`${cart.remove}: ${course.title}`}
+            onClick={() => deleteMutation.mutate(item.id)}
+            disabled={deleteMutation.isPending}
+          >
+            {cart.remove}
           </Button>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end sm:gap-0.5">
-        {item.course.free ? (
-          <Badge>Free</Badge>
-        ) : (
-          <Price
-            amount={item.course.discountedPrice}
-            originalAmount={item.course.price}
-            className="font-bold text-primary"
-          />
-        )}
-      </div>
-    </div>
+      {availability === "AVAILABLE" && (
+        <p className="col-start-2 flex items-baseline gap-2 text-base tabular-nums sm:col-start-auto sm:flex-col sm:items-end sm:gap-0.5">
+          {course.free ? (
+            <span className="font-semibold">{common.free}</span>
+          ) : (
+            <Price
+              amount={course.discountedPrice}
+              originalAmount={course.price}
+              className="font-semibold"
+            />
+          )}
+        </p>
+      )}
+    </li>
   );
 }

@@ -17,6 +17,7 @@ export const vi: Messages = {
     closeMessage: "Đóng thông báo",
     messages: "Thông báo",
     loading: "Đang tải",
+    closeDialog: "Đóng hộp thoại",
   },
   language: {
     label: "Ngôn ngữ",
@@ -46,6 +47,25 @@ export const vi: Messages = {
     totalBeforeCoupon: "Tổng trước coupon",
     goToCart: "Đến giỏ hàng",
     empty: "Giỏ hàng đang trống.",
+    emptyTitle: "Giỏ hàng đang trống",
+    emptyText: "Khóa học bạn thêm sẽ nằm ở đây cho đến khi bạn thanh toán.",
+    loadFailed: "Không thể tải giỏ hàng của bạn.",
+    toPayFor: (count) => `${count} khóa học cần thanh toán`,
+    nothingToPayFor: "Hiện không có gì cần thanh toán.",
+    blocked: "Không thể mua",
+    blockedHint: "Các khóa học này không được tính vào tổng tiền.",
+    reasons: {
+      OWNED: "Bạn đã sở hữu khóa học này.",
+      NOT_ON_SALE: "Khóa học này không còn được bán.",
+    },
+    saved: "Để mua sau",
+    saveForLater: "Để mua sau",
+    moveToCart: "Chuyển vào giỏ hàng",
+    remove: "Xóa",
+    removed: "Đã xóa khỏi giỏ hàng.",
+    removeFailed: "Không thể xóa khóa học này.",
+    changeFailed: "Không thể thay đổi giỏ hàng.",
+    goToCheckout: "Đến trang thanh toán",
   },
   course: {
     levels: {
@@ -114,6 +134,104 @@ export const vi: Messages = {
     applied: (percent) => `đã được áp dụng, giảm ${percent}%`,
     remove: (code) => `Bỏ coupon ${code}`,
     failed: "Không thể kiểm tra coupon này. Vui lòng thử lại.",
+  },
+  totals: {
+    promotion: "Khuyến mãi",
+    coupon: (code) => `Coupon ${code}`,
+    total: "Tổng cộng",
+  },
+  checkout: {
+    title: "Thanh toán",
+    payment: "Cách thanh toán",
+    timeLimit: "Sau khi đặt hàng, bạn có 15 phút để thanh toán.",
+    vnPay: "VNPay",
+    vnPayHint: "Thẻ ngân hàng, thẻ quốc tế hoặc VNPAY-QR, trên trang của VNPay",
+    changeCart: "Thay đổi giỏ hàng",
+    pay: (total) => `Thanh toán ${total}`,
+    payNow: "Thanh toán",
+    completeOrder: "Hoàn tất đơn hàng",
+    completing: "Đang hoàn tất đơn hàng...",
+    couponNotCounted: "Coupon không được tính vào tổng tiền.",
+    nothingTitle: "Không có gì để thanh toán",
+    nothingText: "Ở đây không có khóa học nào có thể mua.",
+    backToCart: "Quay lại giỏ hàng",
+    notPlaced: "Đơn hàng của bạn chưa được đặt",
+    orderFailed: "Đã xảy ra lỗi. Vui lòng thử lại.",
+    couponRemoved: (code) =>
+      `Chúng tôi đã bỏ coupon ${code}, nên tổng tiền bên dưới là tổng hiện tại.`,
+    nothingPaid: "Chưa có khoản nào được thanh toán",
+    currentPrices:
+      "Giá bên dưới là giá hiện tại. Bạn có thể thanh toán ngay.",
+    currentCartPrices:
+      "Giá bên dưới là giá hiện tại. Bạn có thể thanh toán ngay hoặc thay đổi giỏ hàng.",
+    payPageFailed: "Không thể mở trang thanh toán. Vui lòng thử lại.",
+    orderNotLoaded:
+      "Đơn hàng đã được đặt nhưng chúng tôi không thể tải nó. Hãy xem lịch sử mua hàng trước khi đặt lại.",
+    changedTitle: "Tổng tiền đã thay đổi",
+    changedText:
+      "Tổng tiền khác với số bạn đã thấy trên trang này. Bạn vẫn muốn thanh toán?",
+    before: "Trước",
+    now: "Hiện tại",
+    newPrice: (title, now, before) =>
+      `${title} hiện có giá ${now} thay vì ${before}.`,
+    dontPay: "Không thanh toán",
+    completed: "Đơn hàng của bạn đã hoàn tất.",
+    completedLater:
+      "Đơn hàng đã được đặt. Khóa học sẽ xuất hiện ở đây sau ít phút.",
+  },
+  paymentResult: {
+    checkingTitle: "Đang xác nhận thanh toán",
+    checkingText: "Việc này mất vài giây. Vui lòng không đóng trang này.",
+    successTitle: "Đã nhận thanh toán",
+    successText:
+      "Các khóa học sẽ xuất hiện trong mục Khóa học của tôi sau ít phút.",
+    goToMyLearning: "Đến Khóa học của tôi",
+    failedTitle: "Thanh toán không thành công",
+    failedText:
+      "Thanh toán đã bị hủy hoặc từ chối, nên bạn chưa mua khóa học nào.",
+    stillInCart: "Các khóa học vẫn còn trong giỏ hàng.",
+    reviewTitle: "Chúng tôi đang kiểm tra thanh toán của bạn",
+    reviewText:
+      "Vui lòng không thanh toán lại. Quản trị viên sẽ xem xét, và kết quả sẽ có trong lịch sử mua hàng.",
+    unknownTitle: "Chúng tôi không thể xác nhận thanh toán này",
+    unknownText: "Hãy xem lịch sử mua hàng trước khi thanh toán lại.",
+  },
+  orders: {
+    tabsLabel: "Đơn hàng theo trạng thái",
+    tabs: {
+      all: "Tất cả",
+      paid: "Đã thanh toán",
+      waiting: "Đang chờ",
+      notPaid: "Chưa thanh toán",
+    },
+    badges: {
+      paid: "Đã thanh toán",
+      pending: "Chờ thanh toán",
+      review: "Đang kiểm tra",
+      notPaid: "Chưa thanh toán",
+    },
+    name: (firstTitle, others) =>
+      others > 0 ? `${firstTitle} và ${others} khóa học khác` : firstTitle,
+    pendingNote:
+      "Chưa thanh toán. Đơn hàng tự kết thúc sau 15 phút kể từ khi đặt.",
+    failures: {
+      PAYMENT_FAILED:
+        "Thanh toán không thành công hoặc đã bị hủy. Để mua khóa học, hãy đặt lại.",
+      EXPIRED:
+        "Không được thanh toán trong 15 phút. Để mua khóa học, hãy đặt lại.",
+      REPLACED:
+        "Đã được thay bằng một đơn hàng mới hơn, hoặc khóa học đã được mua bằng đơn hàng khác.",
+      CANCELLED_BY_ADMIN:
+        "Đã bị quản trị viên hủy. Vui lòng liên hệ bộ phận hỗ trợ.",
+      UNDER_REVIEW:
+        "Chúng tôi đang kiểm tra thanh toán của bạn. Vui lòng không thanh toán lại.",
+    },
+    noCoupon: "Không có coupon",
+    orderNumber: "Mã đơn hàng",
+    loadFailed: "Không thể tải các đơn hàng của bạn.",
+    noneInTab: "Không có đơn hàng nào ở đây.",
+    emptyTitle: "Chưa có đơn hàng nào",
+    emptyText: "Các đơn hàng của bạn sẽ được liệt kê ở đây, dù đã thanh toán hay chưa.",
   },
   home: {
     welcomeTitle: "Học từng bài một, và thấy mình đã tiến bộ đến đâu",

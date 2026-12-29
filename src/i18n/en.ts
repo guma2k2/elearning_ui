@@ -15,6 +15,7 @@ export const en = {
     closeMessage: "Close message",
     messages: "Messages",
     loading: "Loading",
+    closeDialog: "Close dialog",
   },
   language: {
     label: "Language",
@@ -45,6 +46,26 @@ export const en = {
     totalBeforeCoupon: "Total before coupon",
     goToCart: "Go to cart",
     empty: "Your cart is empty.",
+    emptyTitle: "Your cart is empty",
+    emptyText: "Courses you add stay here until you pay for them.",
+    loadFailed: "Unable to load your cart.",
+    toPayFor: (count: number) =>
+      `${count} ${count === 1 ? "course" : "courses"} to pay for`,
+    nothingToPayFor: "Nothing to pay for right now.",
+    blocked: "Can't be bought",
+    blockedHint: "These courses don't count in the total.",
+    reasons: {
+      OWNED: "You already own this course.",
+      NOT_ON_SALE: "This course is no longer on sale.",
+    },
+    saved: "Saved for later",
+    saveForLater: "Save for later",
+    moveToCart: "Move to cart",
+    remove: "Remove",
+    removed: "Removed from cart.",
+    removeFailed: "Unable to remove this course.",
+    changeFailed: "Unable to change the cart.",
+    goToCheckout: "Go to checkout",
   },
   course: {
     levels: {
@@ -115,6 +136,101 @@ export const en = {
     applied: (percent: number) => `applied, ${percent}% off`,
     remove: (code: string) => `Remove coupon ${code}`,
     failed: "Unable to check this coupon. Please try again.",
+  },
+  totals: {
+    promotion: "Promotion",
+    coupon: (code: string) => `Coupon ${code}`,
+    total: "Total",
+  },
+  checkout: {
+    title: "Checkout",
+    payment: "How you pay",
+    timeLimit: "After ordering, you have 15 minutes to pay.",
+    vnPay: "VNPay",
+    vnPayHint:
+      "Bank card, international card or VNPAY-QR, on the VNPay website",
+    changeCart: "Change the cart",
+    pay: (total: string) => `Pay ${total}`,
+    payNow: "Pay now",
+    completeOrder: "Complete order",
+    completing: "Completing your order...",
+    couponNotCounted: "The total does not include it.",
+    nothingTitle: "Nothing to pay for",
+    nothingText: "There is no course here that can be bought.",
+    backToCart: "Back to the cart",
+    notPlaced: "Your order was not placed",
+    orderFailed: "Something went wrong. Please try again.",
+    couponRemoved: (code: string) =>
+      `We removed the coupon ${code}, so the total below is the current one.`,
+    nothingPaid: "Nothing was paid",
+    currentPrices: "The prices below are the current ones. You can pay now.",
+    currentCartPrices:
+      "The prices below are the current ones. You can pay now, or change your cart.",
+    payPageFailed: "The payment page could not be opened. Please try again.",
+    orderNotLoaded:
+      "Your order was placed, but we could not load it. Look at your purchase history before you order again.",
+    changedTitle: "The total has changed",
+    changedText:
+      "It is different from the one you saw on this page. Do you still want to pay?",
+    before: "Before",
+    now: "Now",
+    newPrice: (title: string, now: string, before: string) =>
+      `${title} now costs ${now} instead of ${before}.`,
+    dontPay: "Don't pay",
+    completed: "Your order is complete.",
+    completedLater:
+      "Your order is placed. The course will appear here in a moment.",
+  },
+  paymentResult: {
+    checkingTitle: "Confirming your payment",
+    checkingText: "This takes a few seconds. Keep this page open.",
+    successTitle: "Payment received",
+    successText: "Your courses will appear in My learning in a moment.",
+    goToMyLearning: "Go to My learning",
+    failedTitle: "Payment failed",
+    failedText:
+      "The payment was cancelled or refused, so nothing was bought.",
+    stillInCart: "Your courses are still in the cart.",
+    reviewTitle: "We are checking your payment",
+    reviewText:
+      "Please do not pay again. An admin looks at the payment, and the result will be in your purchase history.",
+    unknownTitle: "We could not confirm this payment",
+    unknownText: "Look at your purchase history before you pay again.",
+  },
+  orders: {
+    tabsLabel: "Orders by status",
+    tabs: {
+      all: "All",
+      paid: "Paid",
+      waiting: "Waiting",
+      notPaid: "Not paid",
+    },
+    badges: {
+      paid: "Paid",
+      pending: "Waiting for payment",
+      review: "Being checked",
+      notPaid: "Not paid",
+    },
+    name: (firstTitle: string, others: number) =>
+      others > 0 ? `${firstTitle} and ${others} more` : firstTitle,
+    pendingNote:
+      "Not paid yet. An order ends by itself 15 minutes after it was placed.",
+    failures: {
+      PAYMENT_FAILED:
+        "The payment failed or was cancelled. To buy the course, order it again.",
+      EXPIRED:
+        "Not paid within 15 minutes. To buy the course, order it again.",
+      REPLACED:
+        "Replaced by a newer order, or the course was bought with another one.",
+      CANCELLED_BY_ADMIN: "Cancelled by an admin. Please contact support.",
+      UNDER_REVIEW: "We are checking your payment. Please do not pay again.",
+    },
+    noCoupon: "No coupon",
+    orderNumber: "Order number",
+    loadFailed: "Unable to load your orders.",
+    noneInTab: "No orders here.",
+    emptyTitle: "No purchases yet",
+    emptyText: "Your orders will be listed here, paid or not.",
   },
   home: {
     welcomeTitle: "Learn one lesson at a time, and see how far you have come",

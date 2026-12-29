@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { commerceKeys } from "@/features/commerce/api/commerceKeys";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage } from "@/types/api";
 import type { Coupon, LearningCourseItem } from "@/types/cart";
@@ -13,21 +14,23 @@ import { MY_LEARNING_QUERY_KEY, ORDER_STATUS } from "@/utils/constants";
 
 export function useDeleteCartMutation() {
   const queryClient = useQueryClient();
+  const { apiErrors, cart } = useMessages();
 
   return useMutation({
     mutationFn: (cartId: number) => axiosClient.delete(`/carts/${cartId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: commerceKeys.carts() });
-      toast.success("Removed from cart.");
+      toast.success(cart.removed);
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to remove item."));
+      toast.error(getApiErrorMessage(error, cart.removeFailed, apiErrors));
     },
   });
 }
 
 export function useToggleBuyLaterMutation() {
   const queryClient = useQueryClient();
+  const { apiErrors, cart } = useMessages();
 
   return useMutation({
     mutationFn: (cartId: number) => axiosClient.put(`/carts/${cartId}`),
@@ -35,7 +38,7 @@ export function useToggleBuyLaterMutation() {
       void queryClient.invalidateQueries({ queryKey: commerceKeys.carts() });
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to update cart item."));
+      toast.error(getApiErrorMessage(error, cart.changeFailed, apiErrors));
     },
   });
 }
@@ -66,26 +69,29 @@ export function useCheckoutCourseQuery(courseId?: number) {
   });
 }
 
+/** Returns the id of the new order. */
 export function useCreateOrderMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (orderPost: OrderPost) => {
-      const { data: orderId } = await axiosClient.post<string>(
-        "/orders",
-        orderPost
-      );
-      const { data: orders } = await axiosClient.get<Order[]>("/orders/user");
-      const order = orders.find((item) => item.id === orderId);
-      if (!order) {
-        throw new Error("Unable to load your order. Please try again.");
-      }
-      return order;
+      const response = await axiosClient.post<string>("/orders", orderPost);
+      return response.data;
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: commerceKeys.orders() }),
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to place your order."));
+  });
+}
+
+export function useLoadOrderMutation() {
+  return useMutation({
+    mutationFn: async (orderId: string) => {
+      const { data: orders } = await axiosClient.get<Order[]>("/orders/user");
+      const order = orders.find((item) => item.id === orderId);
+      if (!order) {
+        throw new Error(`Order ${orderId} is missing in the order list.`);
+      }
+      return order;
     },
   });
 }
@@ -98,9 +104,6 @@ export function useVnPayUrlMutation() {
         paymentRequest
       );
       return response.data.paymentUrl;
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to initiate payment."));
     },
   });
 }

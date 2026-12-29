@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
@@ -10,61 +10,78 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import type { TotalChange } from "@/features/commerce/hooks/useCheckout";
-import type { PaymentRequest } from "@/types/payment";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { formatCurrency } from "@/utils/format";
 
 interface TotalChangedDialogProps {
   totalChange: TotalChange;
   isPaying: boolean;
-  onConfirm: (paymentRequest: PaymentRequest) => void;
-  onCancel: () => void;
+  onConfirm: (orderId: string) => void;
+  onDecline: () => void;
 }
 
 export function TotalChangedDialog({
   totalChange,
   isPaying,
   onConfirm,
-  onCancel,
+  onDecline,
 }: TotalChangedDialogProps) {
-  const { shownTotal, newTotal, paymentRequest } = totalChange;
+  const { checkout } = useMessages();
+  const { orderId, shownTotal, newTotal, courses } = totalChange;
 
   return (
-    <Dialog open onOpenChange={() => !isPaying && onCancel()}>
+    <Dialog open onOpenChange={() => !isPaying && onDecline()}>
       <DialogHeader>
-        <DialogTitle>The total has changed</DialogTitle>
-        <DialogDescription>
-          The price changed after you opened this page. Nothing is paid until
-          you agree.
-        </DialogDescription>
+        <DialogTitle>{checkout.changedTitle}</DialogTitle>
+        <DialogDescription>{checkout.changedText}</DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">Previous total</span>
-          <span>{formatCurrency(shownTotal)}</span>
+      <div className="flex items-center gap-5 rounded-lg bg-muted px-5 py-4 tabular-nums">
+        <div>
+          <p className="text-xs text-muted-foreground">{checkout.before}</p>
+          <p>
+            <s>{formatCurrency(shownTotal)}</s>
+          </p>
         </div>
-        <div className="flex justify-between text-base font-bold">
-          <span>New total</span>
-          <span>{formatCurrency(newTotal)}</span>
+        <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+        <div>
+          <p className="text-xs text-muted-foreground">{checkout.now}</p>
+          <p className="text-2xl font-bold">{formatCurrency(newTotal)}</p>
         </div>
       </div>
+
+      {courses.length > 0 && (
+        <ul className="space-y-1 break-words pt-4 text-sm">
+          {courses.map(({ id, title, before, now }) => (
+            <li key={id}>
+              {checkout.newPrice(
+                title,
+                formatCurrency(now),
+                formatCurrency(before)
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <DialogFooter>
         <Button
           type="button"
           variant="outline"
-          onClick={onCancel}
+          size="lg"
+          onClick={onDecline}
           disabled={isPaying}
         >
-          Do not pay
+          {checkout.dontPay}
         </Button>
         <Button
           type="button"
-          onClick={() => onConfirm(paymentRequest)}
+          size="lg"
+          onClick={() => onConfirm(orderId)}
           disabled={isPaying}
         >
           {isPaying && <Loader2 className="h-4 w-4 animate-spin" />}
-          Pay {formatCurrency(newTotal)}
+          {checkout.pay(formatCurrency(newTotal))}
         </Button>
       </DialogFooter>
     </Dialog>

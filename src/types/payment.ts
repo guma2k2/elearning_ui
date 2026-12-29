@@ -1,6 +1,5 @@
 export interface PaymentRequest {
   orderId: string;
-  bankCode?: string;
 }
 
 export interface VNPayResponse {
