@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
   Star,
   Tag,
+  Undo2,
   User,
   Users,
 } from "lucide-react";
@@ -43,6 +44,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
         { label: menu.reviews, href: ADMIN_ROUTES.REVIEWS, icon: Star },
         { label: menu.orders, href: ADMIN_ROUTES.ORDERS, icon: ReceiptText },
         { label: menu.payments, href: ADMIN_ROUTES.PAYMENTS, icon: Banknote },
+        { label: menu.refunds, href: ADMIN_ROUTES.REFUNDS, icon: Undo2 },
         { label: menu.coupons, href: ADMIN_ROUTES.COUPONS, icon: Tag },
         {
           label: menu.promotions,

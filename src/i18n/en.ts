@@ -829,6 +829,7 @@ export const en = {
       reviews: "Reviews",
       orders: "Orders",
       payments: "Payments",
+      refunds: "Refunds",
       coupons: "Coupons",
       promotions: "Promotions",
       categories: "Categories",
@@ -854,6 +855,12 @@ export const en = {
           : "courses edited after their last check",
       reviewsToApprove: (count: number): string =>
         count === 1 ? "review to approve" : "reviews to approve",
+      paymentsToCheck: (count: number): string =>
+        count === 1 ? "payment to check" : "payments to check",
+      transfers: (count: number): string =>
+        count === 1 ? "transfer without an order" : "transfers without an order",
+      refundsToSend: (count: number): string =>
+        count === 1 ? "refund to send" : "refunds to send",
       nothing: "Nothing is waiting for you.",
       loadFailed: "Unable to load everything that is waiting.",
     },
@@ -1127,6 +1134,31 @@ export const en = {
         paidBack: "Mark as paid back",
         markedPaidBack: "Marked as paid back.",
       },
+    },
+    refunds: {
+      intro:
+        "These students paid for a course that they already had. Send the money back, then mark it here.",
+      loadFailed: "Unable to load the refunds.",
+      none: "Nothing to refund",
+      noneText: "A payment comes here when a student paid for a course twice.",
+      sendBack: "Send back",
+      paid: "Paid",
+      paidWith: "Paid with",
+      open: "Refund",
+      openOf: (amount: string, student: string) =>
+        `Refund ${amount} to ${student}`,
+      title: (amount: string) => `Refund ${amount}`,
+      partText: (paid: string) =>
+        `The student paid ${paid} and keeps the other courses of this order.`,
+      fullText: "The student already had everything in this order.",
+      amount: "Amount to send back",
+      helpVnPay:
+        "Find the payment in the VNPay merchant portal and refund this amount there. This page does not send any money.",
+      helpBank:
+        "Find the transfer in your bank statement and send this amount back to the same account. This page does not send any money.",
+      confirm: "I sent the money",
+      done: (amount: string, student: string) =>
+        `Marked ${amount} to ${student} as sent back.`,
     },
     sales: {
       statuses: {
@@ -1645,6 +1677,7 @@ export const en = {
     order_expired:
       "This order was not paid in time. Please order again.",
     payment_not_found: "This payment does not exist anymore.",
+    payment_not_refundable: "There is nothing to refund for this payment.",
     payment_already_processed:
       "This order was already processed. Check your purchase history before ordering again.",
     question_already_answered: "Answered questions cannot be deleted.",

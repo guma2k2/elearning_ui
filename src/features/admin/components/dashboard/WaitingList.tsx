@@ -3,10 +3,17 @@ import { ChevronRight } from "lucide-react";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCourseCountQuery } from "@/features/admin/api/coursesApi";
+import {
+  usePaymentReviewCountQuery,
+  useRefundCountQuery,
+  useUnmatchedTransferCountQuery,
+} from "@/features/admin/api/paymentsApi";
 import { useWaitingReviewCountQuery } from "@/features/admin/api/reviewsApi";
 import { adminCoursesRoute } from "@/features/admin/courseFilters";
+import { paymentsRoute } from "@/features/admin/paymentFilters";
 import { reviewsRoute } from "@/features/admin/reviewFilters";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
+import { ADMIN_ROUTES } from "@/utils/constants";
 
 export function WaitingList() {
   const { waiting } = useMessages().admin;
@@ -29,6 +36,24 @@ export function WaitingList() {
       query: useWaitingReviewCountQuery(),
       getText: waiting.reviewsToApprove,
       href: reviewsRoute({ view: "waiting", keyword: "", pageNum: 0 }),
+    },
+    {
+      key: "payments",
+      query: usePaymentReviewCountQuery(),
+      getText: waiting.paymentsToCheck,
+      href: paymentsRoute({ view: "check", pageNum: 0 }),
+    },
+    {
+      key: "transfers",
+      query: useUnmatchedTransferCountQuery(),
+      getText: waiting.transfers,
+      href: paymentsRoute({ view: "transfers", pageNum: 0 }),
+    },
+    {
+      key: "refunds",
+      query: useRefundCountQuery(),
+      getText: waiting.refundsToSend,
+      href: ADMIN_ROUTES.REFUNDS,
     },
   ];
 

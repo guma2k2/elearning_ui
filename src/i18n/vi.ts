@@ -812,6 +812,7 @@ export const vi: Messages = {
       reviews: "Đánh giá",
       orders: "Đơn hàng",
       payments: "Thanh toán",
+      refunds: "Hoàn tiền",
       coupons: "Mã giảm giá",
       promotions: "Khuyến mãi",
       categories: "Danh mục",
@@ -832,6 +833,9 @@ export const vi: Messages = {
       coursesToReview: () => "khóa học cần xét duyệt",
       editedCourses: () => "khóa học đã sửa sau lần kiểm tra cuối",
       reviewsToApprove: () => "đánh giá cần duyệt",
+      paymentsToCheck: () => "thanh toán cần kiểm tra",
+      transfers: () => "giao dịch chưa có đơn hàng",
+      refundsToSend: () => "khoản cần hoàn tiền",
       nothing: "Không có gì đang chờ bạn.",
       loadFailed: "Không thể tải hết những việc đang chờ.",
     },
@@ -1095,6 +1099,31 @@ export const vi: Messages = {
         paidBack: "Đánh dấu đã trả lại",
         markedPaidBack: "Đã đánh dấu là đã trả lại.",
       },
+    },
+    refunds: {
+      intro:
+        "Những học viên này đã trả tiền cho khóa học họ đã có. Hãy trả lại tiền rồi đánh dấu ở đây.",
+      loadFailed: "Không thể tải các khoản hoàn tiền.",
+      none: "Không có gì cần hoàn tiền",
+      noneText:
+        "Thanh toán xuất hiện ở đây khi học viên trả tiền hai lần cho một khóa học.",
+      sendBack: "Cần trả lại",
+      paid: "Đã trả",
+      paidWith: "Thanh toán bằng",
+      open: "Hoàn tiền",
+      openOf: (amount, student) => `Hoàn ${amount} cho ${student}`,
+      title: (amount) => `Hoàn ${amount}`,
+      partText: (paid) =>
+        `Học viên đã trả ${paid} và giữ các khóa học khác của đơn hàng này.`,
+      fullText: "Học viên đã có mọi khóa học trong đơn hàng này.",
+      amount: "Số tiền cần trả lại",
+      helpVnPay:
+        "Hãy tìm thanh toán trong cổng VNPay dành cho người bán và hoàn số tiền này ở đó. Trang này không gửi tiền.",
+      helpBank:
+        "Hãy tìm giao dịch trong sao kê ngân hàng và chuyển số tiền này về đúng tài khoản đã gửi. Trang này không gửi tiền.",
+      confirm: "Tôi đã gửi tiền",
+      done: (amount, student) =>
+        `Đã đánh dấu là đã trả lại ${amount} cho ${student}.`,
     },
     sales: {
       statuses: {
@@ -1617,6 +1646,7 @@ export const vi: Messages = {
     order_expired:
       "Đơn hàng này không được thanh toán kịp thời. Vui lòng đặt lại.",
     payment_not_found: "Thanh toán này không còn tồn tại.",
+    payment_not_refundable: "Thanh toán này không có gì cần hoàn tiền.",
     payment_already_processed:
       "Đơn hàng này đã được xử lý. Hãy xem lịch sử mua hàng trước khi đặt lại.",
     question_already_answered: "Không thể xóa câu hỏi đã có câu trả lời.",
