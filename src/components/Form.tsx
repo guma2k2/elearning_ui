@@ -268,8 +268,18 @@ export const FormDateTimeInput: FormControlFunc<
 };
 
 export const FormRadioGroup: FormControlFunc<
-  Pick<RadioGroupProps, "options" | "orientation">
-> = ({ control, label, name, description, options, orientation }) => {
+  Pick<RadioGroupProps, "options" | "orientation"> & {
+    onChange?: RadioGroupProps["onChange"];
+  }
+> = ({
+  control,
+  label,
+  name,
+  description,
+  options,
+  orientation,
+  onChange,
+}) => {
   return (
     <FormBase control={control} name={name}>
       {(field) => (
@@ -278,6 +288,10 @@ export const FormRadioGroup: FormControlFunc<
           {description && <FieldDescription>{description}</FieldDescription>}
           <RadioGroup
             {...field}
+            onChange={(value) => {
+              field.onChange(value);
+              onChange?.(value);
+            }}
             role="presentation"
             options={options}
             orientation={orientation}

@@ -5,7 +5,6 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { toast } from "sonner";
 import {
   fetchCourse,
   invalidateCourse,
@@ -14,7 +13,6 @@ import {
 import { applyOrder, type ContentOrder } from "@/features/teach/contentOrder";
 import type { UploadedVideo } from "@/features/teach/hooks/useVideoUpload";
 import { axiosClient } from "@/services/axiosClient";
-import { getApiErrorMessage } from "@/types/api";
 import type {
   LecturePost,
   QuestionPost,
@@ -22,8 +20,10 @@ import type {
   SectionPost,
 } from "@/types/admin";
 import type {
+  Answer,
   CurriculumItem,
   LectureItem,
+  Question,
   QuizItem,
   Section,
 } from "@/types/course";
@@ -32,6 +32,7 @@ const CONTENT_URLS = {
   section: "/admin/sections",
   lecture: "/admin/lectures",
   quiz: "/admin/quizzes",
+  question: "/admin/questions",
 } as const;
 
 export type ContentType = keyof typeof CONTENT_URLS;
@@ -261,20 +262,63 @@ export function useSaveOrderMutation(courseId: number) {
   });
 }
 
+/** The question was saved, but a removed answer is still there. */
+export class AnswerNotDeletedError extends Error {
+  constructor(
+    readonly stored: Question,
+    options: ErrorOptions
+  ) {
+    super(undefined, options);
+  }
+}
+
+interface QuestionInput {
+  /** Left out for a new question. */
+  id?: number;
+  payload: QuestionPost;
+  removedAnswers: Answer[];
+}
+
 export function useSaveQuestionMutation(courseId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: QuestionPost }) =>
-      id
-        ? axiosClient.put(`/admin/questions/${id}`, payload)
-        : axiosClient.post("/admin/questions", payload),
-    onSuccess: () => {
-      void invalidateCourse(queryClient, courseId);
-      toast.success("Question saved.");
+    mutationKey: contentKey(courseId),
+    mutationFn: async ({ id, payload, removedAnswers }: QuestionInput) => {
+      if (id === undefined) {
+        await axiosClient.post(CONTENT_URLS.question, payload);
+        return;
+      }
+      const url = `${CONTENT_URLS.question}/${id}`;
+      const { data: sent } = await axiosClient.put<Question>(url, {
+        ...payload,
+        answers: [
+          ...payload.answers,
+          // The API keeps answers that are left out, and counts the right ones.
+          ...removedAnswers.map((answer) => ({
+            ...answer,
+            reason: answer.reason ?? "",
+            correct: false,
+          })),
+        ],
+      });
+      try {
+        for (const answer of removedAnswers) {
+          await axiosClient.delete(`${url}/answers/${answer.id}`);
+        }
+      } catch (cause) {
+        // Without the new ids, saving again would add the new answers twice.
+        // The response of the PUT has them too, if loading fails as well.
+        const stored = await axiosClient
+          .get<Question>(url)
+          .then(({ data }) => data)
+          .catch(() => sent);
+        throw new AnswerNotDeletedError(stored, { cause });
+      }
     },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to save question."));
-      return reloadChangedCourse(queryClient, courseId, error);
-    },
+    onSuccess: () => invalidateCourse(queryClient, courseId),
+    onError: (error) =>
+      error instanceof AnswerNotDeletedError
+        ? invalidateCourse(queryClient, courseId)
+        : reloadChangedCourse(queryClient, courseId, error),
   });
 }

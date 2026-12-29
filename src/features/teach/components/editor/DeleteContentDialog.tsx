@@ -15,17 +15,25 @@ const GONE_CODES: readonly (string | undefined)[] = [
   API_ERROR_CODES.SECTION_NOT_FOUND,
   API_ERROR_CODES.LECTURE_NOT_FOUND,
   API_ERROR_CODES.QUIZ_NOT_FOUND,
+  API_ERROR_CODES.QUESTION_NOT_FOUND,
 ];
 
 export interface DeletedContent {
-  type: ContentType;
+  type: Exclude<ContentType, "question">;
   id: number;
   title: string;
 }
 
+export interface DeletedQuestion {
+  type: "question";
+  id: number;
+  /** From 1. */
+  place: number;
+}
+
 interface DeleteContentDialogProps {
   courseId: number;
-  content: DeletedContent;
+  content: DeletedContent | DeletedQuestion;
   /** Also called when someone else deleted it first. */
   onDeleted: () => void;
   onClose: () => void;
@@ -39,21 +47,30 @@ export function DeleteContentDialog({
 }: DeleteContentDialogProps) {
   const { apiErrors, editor } = useMessages();
   const { mutate, isPending } = useDeleteContentMutation(courseId);
-  const { type, title } = content;
+  const texts =
+    content.type === "question"
+      ? {
+          title: editor.deleteQuestionTitle(content.place),
+          deleted: editor.questionDeleted,
+        }
+      : {
+          title: editor.deleteTitle(content.title),
+          deleted: editor.deleted(content.title),
+        };
 
   return (
     <ConfirmDialog
       open
       onOpenChange={onClose}
-      title={editor.deleteTitle(title)}
-      description={editor.deleteText[type]}
+      title={texts.title}
+      description={editor.deleteText[content.type]}
       confirmLabel={editor.delete}
       destructive
       isPending={isPending}
       onConfirm={() =>
         mutate(content, {
           onSuccess: () => {
-            toast.success(editor.deleted(title));
+            toast.success(texts.deleted);
             onDeleted();
           },
           onError: (error) => {

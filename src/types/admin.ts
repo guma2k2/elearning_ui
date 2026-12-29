@@ -1,5 +1,5 @@
 import type { Coupon } from "@/types/cart";
-import type { Answer, QuestionType } from "@/types/course";
+import type { QuestionType } from "@/types/course";
 import type { Order } from "@/types/order";
 
 export interface DashboardStats {
@@ -136,12 +136,19 @@ export interface QuizPost {
   sectionId: number;
 }
 
-export interface QuestionPost {
+/** Without an id, the API adds a new answer. */
+export interface AnswerPost {
   id?: number;
+  answerText: string;
+  reason: string;
+  correct: boolean;
+}
+
+export interface QuestionPost {
   title: string;
   type: QuestionType;
   quizId: number;
-  answers: Answer[];
+  answers: AnswerPost[];
 }
 
 export interface CourseUpdatePayload {
