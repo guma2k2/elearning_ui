@@ -11,15 +11,9 @@ import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
 import { useEndSession } from "@/hooks/useEndSession";
 import { axiosClient } from "@/services/axiosClient";
 import { downloadExcel } from "@/services/downloadExcel";
-import {
-  API_ERROR_CODES,
-  getApiErrorCode,
-  getApiErrorMessage,
-  type PageResponse,
-} from "@/types/api";
+import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type {
   AdminCoupon,
-  AdminOrder,
   AdminStudent,
   AdminUser,
   AdminUserPayload,
@@ -29,16 +23,12 @@ import type {
   CourseAssignPromotion,
   CourseStatistic,
   DashboardStats,
-  OrderFilters,
   Promotion,
   PromotionPost,
   TimeStatistic,
 } from "@/types/admin";
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
-import type { AdminReview } from "@/types/review";
-import { ORDER_STATUS } from "@/utils/constants";
-import { getBrowserTimeZone } from "@/utils/format";
 import { uploadImage } from "@/utils/media";
 
 function getYearRange(year: number) {
@@ -414,102 +404,5 @@ export function useToggleCoursePromotionMutation(promotionId: number) {
     },
     onError: (err) =>
       toast.error(getApiErrorMessage(err, "Unable to update assignment.")),
-  });
-}
-
-// Orders
-export function useAdminOrdersQuery(
-  pageNum: number,
-  pageSize: number,
-  filters: OrderFilters
-) {
-  return useQuery({
-    queryKey: adminKeys.orders(pageNum, pageSize, filters),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<AdminOrder>>(
-        "/admin/orders/paging",
-        {
-          params: {
-            pageNum,
-            pageSize,
-            ...(filters.from && { from: `${filters.from}T00:00:00` }),
-            ...(filters.to && { to: `${filters.to}T23:59:59` }),
-            timezone: getBrowserTimeZone(),
-            ...(filters.orderId && { orderId: filters.orderId }),
-            ...(filters.status !== "ALL" && { status: filters.status }),
-          },
-        }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useCancelOrderMutation() {
-  const queryClient = useQueryClient();
-  const invalidateOrders = () =>
-    queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "orders"] });
-  return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      axiosClient.put(`/admin/orders/${id}/status`, {
-        status: ORDER_STATUS.FAILURE,
-        reason,
-      }),
-    onSuccess: () => {
-      void invalidateOrders();
-      toast.success("Order cancelled.");
-    },
-    onError: (err) => {
-      toast.error(getApiErrorMessage(err, "Unable to cancel the order."));
-      if (getApiErrorCode(err) === API_ERROR_CODES.INVALID_ORDER_STATUS) {
-        void invalidateOrders();
-      }
-    },
-  });
-}
-
-// Reviews
-export function useAdminReviewsQuery(
-  pageNum: number,
-  pageSize: number,
-  keyword: string,
-  status: string
-) {
-  return useQuery({
-    queryKey: adminKeys.reviews(pageNum, pageSize, keyword, status),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<AdminReview>>(
-        "/admin/reviews/paging",
-        {
-          params: {
-            pageNum,
-            pageSize,
-            ...(keyword ? { keyword } : {}),
-            ...(status && status !== "ALL" ? { status } : {}),
-          },
-        }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useUpdateAdminReviewStatusMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      id,
-      status,
-      reason,
-    }: {
-      id: number;
-      status: string;
-      reason: string;
-    }) => axiosClient.put(`/admin/reviews/${id}/status`, { status, reason }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "reviews"] });
-      toast.success("Review status updated.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update status.")),
   });
 }

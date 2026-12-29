@@ -1,10 +1,13 @@
-import { OrdersView } from "@/features/admin/components/OrdersView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { OrdersView } from "@/features/admin/components/orders/OrdersView";
+import { parseOrderFilters } from "@/features/admin/orderFilters";
+import type { SearchParams } from "@/utils/listParams";
 
-export default function AdminOrdersPage() {
-  return (
-    <EnglishContent>
-      <OrdersView />
-    </EnglishContent>
-  );
+interface AdminOrdersPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: AdminOrdersPageProps) {
+  return <OrdersView filters={parseOrderFilters(await searchParams)} />;
 }
