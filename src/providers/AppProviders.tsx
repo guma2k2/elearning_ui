@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/Toaster";
 import { useEndSession } from "@/hooks/useEndSession";
 import { createQueryClient } from "@/lib/queryClient";
+import { LiveNotifications } from "@/providers/LiveNotifications";
 import {
   authBffClient,
   registerUnauthorizedHandler,
@@ -57,10 +58,12 @@ function SessionSync() {
 
 export function AppProviders({ children }: AppProvidersProps) {
   const [queryClient] = useState(createQueryClient);
+  const user = useAuthStore((state) => state.user);
 
   return (
     <QueryClientProvider client={queryClient}>
       <SessionSync />
+      {user && <LiveNotifications key={`${user.role}-${user.id}`} />}
       {children}
       <Toaster />
       <ReactQueryDevtools initialIsOpen={false} />

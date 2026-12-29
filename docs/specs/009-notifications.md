@@ -60,6 +60,7 @@ The findings come from reading the design, the code, the guide and the API's sou
 | Question | Decision, 2026-12-29 |
 |---|---|
 | How do messages reach the page? | Through the website's server, so the token stays hidden. This needs hosting where the Node server runs all the time |
+| Where will the website be hosted? | On a server that is always on, with Node 22 or later |
 | What happens when one arrives? | Only the bell changes. No message appears in the corner |
 | How are older ones reached? | "Load more" in the menu. No page of its own |
 | Are answers live too? | Only together with a notification: the open list of questions loads again |
@@ -144,7 +145,7 @@ The findings come from reading the design, the code, the guide and the API's sou
 - **Browsers allow only 6 connections to one website over HTTP/1.1**, and each stream takes one of them. Seven open tabs would block the whole website. So a hidden tab closes its stream (rule 22).
 - **Reconnecting:** the browser's `EventSource` tries again by itself, but not after an HTTP error, and its breaks don't grow. Tell an ended sign-in (401) apart from an API that is down.
 - **Heartbeats:** send a comment regularly so that a proxy doesn't close a quiet stream, and set `X-Accel-Buffering: no` for nginx.
-- **Messages are snake_case** and come without the envelope. Convert them as in `readBackendResponse`, and check them with Zod, because they are an API boundary.
+- **Messages** come without the envelope. The server checks them with Zod and passes on only the type, because the page loads the list and the number again anyway.
 - **The number:** ask for `unread-count` again after a message, instead of counting on the page.
 - **One question:** `GET /question-lecture/{id}` returns it with its lesson and section. The lesson page and the editor load questions in pages of 20, so it may not be among the first.
 - `Popover.tsx` exists. The menu is a dialog and not a `DropdownMenu`, because it has more than one kind of button.
@@ -225,8 +226,8 @@ Checked in the browser against a fake API. The points marked "real API" need the
 
 ## Before it goes live
 
-- **The hosting must run the Node server all the time.** The `Dockerfile` in the repository still builds a static page for nginx (`/app/dist`), which this app doesn't produce. How the website is hosted has to be clear before PR 3.
-- The hosting needs Node 22 or later. The `Dockerfile` uses 20.
+- **The hosting must run the Node server all the time.** The `Dockerfile` in the repository still builds a static page for nginx (`/app/dist`), which this app doesn't produce. It has to be rewritten so that it runs `next start`.
+- The hosting needs Node 22 or later. The `Dockerfile` and `.github/workflows/ci.yml` use 20.
 - The website's server must reach the API's `/ws`, and a proxy in front of the website must not hold back or cut long answers.
 - Set these variables of the API after PR 1, with the website's address in front:
 
@@ -253,4 +254,4 @@ thuan approved the spec without a comment, so these proposals are decided.
 
 ## Open questions
 
-- **Where will the website be hosted?** Parts A, B and D work anywhere. Part C needs a server that runs all the time. If it will be a serverless host, thuan decides again before PR 3.
+None.

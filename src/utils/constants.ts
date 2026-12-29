@@ -69,6 +69,12 @@ export const PASSWORD_POLICY_QUERY_KEY = ["password-policy"] as const;
 
 export const TWO_STEP_QUERY_KEY = ["two-step"] as const;
 
+/** Start of the keys of all questions on the lesson page. */
+export const LEARNING_QUESTIONS_QUERY_KEY = ["learning", "questions"] as const;
+
+/** Start of the keys of all questions in the course editor. */
+export const TEACH_QUESTIONS_QUERY_KEY = ["teach", "questions"] as const;
+
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
 
 export const SESSIONS_QUERY_KEY = ["sessions"] as const;
