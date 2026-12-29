@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Tag, X } from "lucide-react";
@@ -19,21 +20,33 @@ type CouponFormValues = z.infer<ReturnType<typeof createCouponSchema>>;
 interface CouponFormProps {
   coupon: Coupon | null;
   onChange: (coupon: Coupon | null) => void;
+  /** A coupon that was applied before and is not valid anymore. */
+  refused?: { code: string; reason: string };
 }
 
-export function CouponForm({ coupon, onChange }: CouponFormProps) {
+export function CouponForm({ coupon, onChange, refused }: CouponFormProps) {
   const { apiErrors, coupon: texts } = useMessages();
   const applyMutation = useApplyCouponMutation();
+  const refusedReason = refused?.reason;
+  // React Hook Form shows these again whenever the object changes.
+  const errors = useMemo(
+    () =>
+      refusedReason
+        ? { code: { type: "refused", message: refusedReason } }
+        : undefined,
+    [refusedReason]
+  );
   const { control, handleSubmit, reset, setError } = useForm<CouponFormValues>({
     resolver: zodResolver(createCouponSchema(texts.required)),
-    defaultValues: { code: "" },
+    defaultValues: { code: refused?.code ?? "" },
+    errors,
   });
 
   const onSubmit = (values: CouponFormValues) => {
     applyMutation.mutate(values.code, {
       onSuccess: (appliedCoupon) => {
         onChange(appliedCoupon);
-        reset();
+        reset({ code: "" });
       },
       onError: (error) =>
         setError("code", {

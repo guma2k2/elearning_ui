@@ -150,6 +150,10 @@ export function courseDetailRoute(id: number | string): string {
   return `/courses/${id}`;
 }
 
+export function cartRoute(couponCode?: string): string {
+  return withCouponCode(ROUTES.CART, couponCode);
+}
+
 export function cartCheckoutRoute(couponCode?: string): string {
   return withCouponCode(`${ROUTES.PAYMENT}/checkout`, couponCode);
 }

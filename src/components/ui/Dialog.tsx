@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { X } from "lucide-react";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
 const FOCUSABLE_SELECTOR =
@@ -31,6 +32,7 @@ export function Dialog({
   children,
   className,
 }: DialogProps) {
+  const { common } = useMessages();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +100,7 @@ export function Dialog({
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          aria-label="Close dialog"
+          aria-label={common.closeDialog}
           className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <X className="h-4 w-4" />

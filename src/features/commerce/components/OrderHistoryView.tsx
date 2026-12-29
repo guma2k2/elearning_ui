@@ -1,105 +1,110 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ReceiptText } from "lucide-react";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
-import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { Button } from "@/components/ui/Button";
-import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Skeleton } from "@/components/ui/Skeleton";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/Tabs";
 import { useUserOrdersQuery } from "@/features/commerce/api/commerceApi";
-import { OrderDetailsDialog } from "@/features/commerce/components/OrderDetailsDialog";
-import { ORDER_FAILURE_MESSAGES } from "@/features/commerce/orderFailureMessages";
+import { CommercePage } from "@/features/commerce/components/CommercePage";
+import { EmptyPanel } from "@/features/commerce/components/EmptyPanel";
+import { OrderCard } from "@/features/commerce/components/OrderCard";
+import {
+  ORDER_TABS,
+  getOrderKind,
+  type OrderTab,
+} from "@/features/commerce/orderKind";
+import { useMessages } from "@/i18n/LanguageProvider";
 import type { Order } from "@/types/order";
-import { formatCurrency, formatDate } from "@/utils/format";
+import { ROUTES } from "@/utils/constants";
 
-export function OrderHistoryView() {
-  const ordersQuery = useUserOrdersQuery();
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-
-  const columns: DataTableColumn<Order>[] = [
-    {
-      key: "id",
-      header: "Order ID",
-      cell: (order) => `#${order.id}`,
-      className: "font-medium",
-    },
-    {
-      key: "coupon",
-      header: "Coupon",
-      cell: (order) => order.coupon,
-      className: "text-muted-foreground",
-    },
-    {
-      key: "date",
-      header: "Date",
-      cell: (order) => formatDate(order.createdAt),
-      className: "whitespace-nowrap text-muted-foreground",
-    },
-    {
-      key: "status",
-      header: "Status",
-      cell: (order) => (
-        <>
-          <OrderStatusBadge status={order.status} />
-          {order.failureCode && (
-            <p className="mt-1 min-w-48 max-w-xs text-xs text-muted-foreground">
-              {ORDER_FAILURE_MESSAGES[order.failureCode]}
-            </p>
-          )}
-        </>
-      ),
-    },
-    {
-      key: "total",
-      header: "Total",
-      cell: (order) => formatCurrency(order.totalPrice),
-      align: "right",
-      className: "whitespace-nowrap font-semibold",
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      cell: (order) => (
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={`Details of order #${order.id}`}
-          onClick={() => setSelectedOrder(order)}
-        >
-          Details
-        </Button>
-      ),
-      align: "right",
-    },
-  ];
+function OrderTabs({ orders }: { orders: Order[] }) {
+  const { orders: texts } = useMessages();
+  const [selectedTab, setSelectedTab] = useState<OrderTab>("all");
+  const shownOrders = orders.filter(
+    (order) => selectedTab === "all" || getOrderKind(order).tab === selectedTab
+  );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">
-        Purchase history
-      </h1>
+    <Tabs
+      value={selectedTab}
+      onValueChange={(value) => setSelectedTab(value as OrderTab)}
+    >
+      <TabsList aria-label={texts.tabsLabel}>
+        {ORDER_TABS.map((tab) => (
+          <TabsTrigger key={tab} value={tab}>
+            {texts.tabs[tab]}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value={selectedTab}>
+        {shownOrders.length > 0 ? (
+          <ul className="space-y-3">
+            {shownOrders.map((order) => (
+              <OrderCard key={order.id} order={order} />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-2 text-muted-foreground">{texts.noneInTab}</p>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}
 
-      {ordersQuery.isLoadingError ? (
+export function OrderHistoryView() {
+  const { common, header, orders } = useMessages();
+  const ordersQuery = useUserOrdersQuery();
+
+  const renderContent = () => {
+    if (ordersQuery.isPending) {
+      return (
+        <div
+          aria-busy="true"
+          aria-label={common.loading}
+          className="space-y-3"
+        >
+          <Skeleton className="mb-6 h-10 w-72 max-w-full" />
+          {[1, 2, 3].map((row) => (
+            <Skeleton key={row} className="h-20 rounded-xl" />
+          ))}
+        </div>
+      );
+    }
+    if (ordersQuery.isLoadingError) {
+      return (
         <LoadErrorAlert
-          title="Unable to load your orders."
+          title={orders.loadFailed}
           onRetry={ordersQuery.refetch}
         />
-      ) : (
-        <DataTable
-          label="Your orders"
-          columns={columns}
-          rows={ordersQuery.data ?? []}
-          getRowKey={(order) => order.id}
-          emptyMessage="No purchases yet."
-          isLoading={ordersQuery.isPending}
-        />
-      )}
+      );
+    }
+    if (ordersQuery.data.length === 0) {
+      return (
+        <EmptyPanel
+          icon={ReceiptText}
+          title={orders.emptyTitle}
+          text={orders.emptyText}
+        >
+          <Button size="lg" asChild>
+            <Link href={ROUTES.COURSES_SEARCH}>{common.findCourse}</Link>
+          </Button>
+        </EmptyPanel>
+      );
+    }
+    return <OrderTabs orders={ordersQuery.data} />;
+  };
 
-      {selectedOrder && (
-        <OrderDetailsDialog
-          order={selectedOrder}
-          onClose={() => setSelectedOrder(null)}
-        />
-      )}
-    </div>
+  return (
+    <CommercePage title={header.purchaseHistory}>
+      {renderContent()}
+    </CommercePage>
   );
 }
