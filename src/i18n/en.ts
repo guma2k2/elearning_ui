@@ -174,11 +174,14 @@ export const en = {
   },
   checkout: {
     title: "Checkout",
-    payment: "How you pay",
+    payment: "How do you want to pay?",
     timeLimit: "After ordering, you have 15 minutes to pay.",
     vnPay: "VNPay",
     vnPayHint:
       "Bank card, international card or VNPAY-QR, on the VNPay website",
+    transfer: "Bank transfer",
+    transferHint:
+      "Scan a QR code with your banking app, or enter the details yourself",
     changeCart: "Change the cart",
     pay: (total: string) => `Pay ${total}`,
     payNow: "Pay now",
@@ -227,6 +230,35 @@ export const en = {
     unknownTitle: "We could not confirm this payment",
     unknownText: "Look at your purchase history before you pay again.",
   },
+  transfer: {
+    title: "Pay by bank transfer",
+    waiting: "Waiting for your transfer. This page updates by itself.",
+    timeLeft: (time: string) => `${time} left`,
+    scan: "Scan with your banking app",
+    qrCode: "QR code for this transfer",
+    qrFailed: "Unable to load the QR code. You can enter the details yourself.",
+    saveQr: "Save the QR image",
+    enterDetails: "Or enter the details yourself",
+    bank: "Bank",
+    accountNumber: "Account number",
+    accountName: "Account name",
+    amount: "Amount",
+    note: "Transfer note",
+    keepTitle: "Keep the amount and the transfer note exactly as shown.",
+    keepText: "We use them to find your order.",
+    afterwards:
+      "Your courses are added to My learning after the money arrives.",
+    otherWayHint: "Only if you have not sent the money yet:",
+    otherWay: "Pay another way, with VNPay",
+    loadFailed: "Unable to load this payment.",
+    missingTitle: "This order does not exist",
+    missingText: "Look at your purchase history to find your orders.",
+    expiredTitle: "The time to pay is over",
+    alreadySent:
+      "Already sent the money? Do not send it again. Your courses are added when it arrives.",
+    notSent: "If you have not paid, order again to get a new QR code.",
+    closedTitle: "This order can't be paid anymore",
+  },
   copying: {
     copy: (name: string) => `Copy: ${name}`,
     done: "Copied.",
@@ -254,7 +286,7 @@ export const en = {
       PAYMENT_FAILED:
         "The payment failed or was cancelled. To buy the course, order it again.",
       EXPIRED:
-        "Not paid within 15 minutes. To buy the course, order it again.",
+        "Not paid within 15 minutes. If you have already sent the money, do not order again: the course is added when it arrives. If not, order it again.",
       REPLACED:
         "Replaced by a newer order, or the course was bought with another one.",
       CANCELLED_BY_ADMIN: "Cancelled by an admin. Please contact support.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Loader2, ShoppingCart } from "lucide-react";
 import { CourseImage } from "@/components/CourseImage";
@@ -7,6 +8,7 @@ import { Price } from "@/components/Price";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyPanel } from "@/components/EmptyPanel";
+import { PaymentMethodPicker } from "@/features/commerce/components/PaymentMethodPicker";
 import {
   TotalBar,
   TotalPanel,
@@ -24,6 +26,7 @@ import {
 } from "@/features/commerce/totals";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
+import type { PaymentMethod } from "@/types/payment";
 import { ROUTES, cartRoute } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
 
@@ -67,10 +70,12 @@ export function CheckoutContent({
   const messages = useMessages();
   const { checkout: texts } = messages;
   const { code, coupon, refused, setCoupon } = addressCoupon;
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("VNPAY");
   const checkout = useCheckout({
     courses,
     coupon,
     isFromCart,
+    paymentMethod,
     removeCoupon: () => setCoupon(null),
   });
   const totals = getTotals(courses, coupon);
@@ -110,14 +115,18 @@ export function CheckoutContent({
         <div className="flex min-w-0 flex-col gap-10">
           {!isFree && (
             <section>
-              <h2 className="text-lg font-semibold">{texts.payment}</h2>
+              <h2 id="payment-method" className="text-lg font-semibold">
+                {texts.payment}
+              </h2>
               <p className="pb-4 pt-1 text-muted-foreground">
                 {texts.timeLimit}
               </p>
-              <div className="rounded-lg border border-primary bg-accent px-4 py-3.5">
-                <p className="font-medium">{texts.vnPay}</p>
-                <p className="text-muted-foreground">{texts.vnPayHint}</p>
-              </div>
+              <PaymentMethodPicker
+                labelId="payment-method"
+                value={paymentMethod}
+                onChange={setPaymentMethod}
+                disabled={checkout.isBusy}
+              />
             </section>
           )}
 
@@ -196,7 +205,7 @@ export function CheckoutContent({
       {checkout.totalChange && (
         <TotalChangedDialog
           totalChange={checkout.totalChange}
-          isPaying={checkout.isOpeningVnPay}
+          isPaying={checkout.isOpeningPayment}
           onConfirm={checkout.confirmTotalChange}
           onDecline={checkout.declineTotalChange}
         />

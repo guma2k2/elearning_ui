@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { commerceKeys } from "@/features/commerce/api/commerceKeys";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -159,6 +164,15 @@ export function useWaitForEnrollmentMutation() {
 
 const ORDER_UPDATE_DELAY_MS = 3_000;
 
+/** The API updates the order, cart and courses shortly after a payment. */
+export function refreshAfterPayment(queryClient: QueryClient) {
+  setTimeout(() => {
+    void queryClient.invalidateQueries({ queryKey: commerceKeys.carts() });
+    void queryClient.invalidateQueries({ queryKey: commerceKeys.orders() });
+    void queryClient.invalidateQueries({ queryKey: MY_LEARNING_QUERY_KEY });
+  }, ORDER_UPDATE_DELAY_MS);
+}
+
 export function useVnPayCallbackQuery(queryString: string) {
   const queryClient = useQueryClient();
 
@@ -171,18 +185,7 @@ export function useVnPayCallbackQuery(queryString: string) {
         );
         return response.data;
       } finally {
-        // The API updates the order, cart and courses shortly after this response.
-        setTimeout(() => {
-          void queryClient.invalidateQueries({
-            queryKey: commerceKeys.carts(),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: commerceKeys.orders(),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: MY_LEARNING_QUERY_KEY,
-          });
-        }, ORDER_UPDATE_DELAY_MS);
+        refreshAfterPayment(queryClient);
       }
     },
     retry: false,

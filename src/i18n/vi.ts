@@ -156,10 +156,13 @@ export const vi: Messages = {
   },
   checkout: {
     title: "Thanh toán",
-    payment: "Cách thanh toán",
+    payment: "Bạn muốn thanh toán bằng cách nào?",
     timeLimit: "Sau khi đặt hàng, bạn có 15 phút để thanh toán.",
     vnPay: "VNPay",
     vnPayHint: "Thẻ ngân hàng, thẻ quốc tế hoặc VNPAY-QR, trên trang của VNPay",
+    transfer: "Chuyển khoản ngân hàng",
+    transferHint:
+      "Quét mã QR bằng ứng dụng ngân hàng, hoặc tự nhập thông tin",
     changeCart: "Thay đổi giỏ hàng",
     pay: (total) => `Thanh toán ${total}`,
     payNow: "Thanh toán",
@@ -210,6 +213,34 @@ export const vi: Messages = {
     unknownTitle: "Chúng tôi không thể xác nhận thanh toán này",
     unknownText: "Hãy xem lịch sử mua hàng trước khi thanh toán lại.",
   },
+  transfer: {
+    title: "Thanh toán bằng chuyển khoản",
+    waiting: "Đang chờ bạn chuyển khoản. Trang này tự cập nhật.",
+    timeLeft: (time) => `Còn ${time}`,
+    scan: "Quét bằng ứng dụng ngân hàng",
+    qrCode: "Mã QR cho giao dịch này",
+    qrFailed: "Không thể tải mã QR. Bạn có thể tự nhập thông tin.",
+    saveQr: "Lưu ảnh QR",
+    enterDetails: "Hoặc tự nhập thông tin",
+    bank: "Ngân hàng",
+    accountNumber: "Số tài khoản",
+    accountName: "Tên tài khoản",
+    amount: "Số tiền",
+    note: "Nội dung chuyển khoản",
+    keepTitle: "Giữ đúng số tiền và nội dung chuyển khoản như trên.",
+    keepText: "Chúng tôi dùng chúng để tìm đơn hàng của bạn.",
+    afterwards: "Khóa học được thêm vào Khóa học của tôi sau khi tiền đến.",
+    otherWayHint: "Chỉ khi bạn chưa chuyển tiền:",
+    otherWay: "Thanh toán cách khác, bằng VNPay",
+    loadFailed: "Không thể tải thanh toán này.",
+    missingTitle: "Đơn hàng này không tồn tại",
+    missingText: "Hãy xem lịch sử mua hàng để tìm đơn hàng của bạn.",
+    expiredTitle: "Đã hết thời gian thanh toán",
+    alreadySent:
+      "Bạn đã chuyển tiền? Đừng chuyển lại. Khóa học sẽ được thêm khi tiền đến.",
+    notSent: "Nếu chưa thanh toán, hãy đặt lại để nhận mã QR mới.",
+    closedTitle: "Không thể thanh toán đơn hàng này nữa",
+  },
   copying: {
     copy: (name) => `Sao chép: ${name}`,
     done: "Đã sao chép.",
@@ -237,7 +268,7 @@ export const vi: Messages = {
       PAYMENT_FAILED:
         "Thanh toán không thành công hoặc đã bị hủy. Để mua khóa học, hãy đặt lại.",
       EXPIRED:
-        "Không được thanh toán trong 15 phút. Để mua khóa học, hãy đặt lại.",
+        "Không được thanh toán trong 15 phút. Nếu bạn đã chuyển tiền, đừng đặt lại: khóa học sẽ được thêm khi tiền đến. Nếu chưa, hãy đặt lại.",
       REPLACED:
         "Đã được thay bằng một đơn hàng mới hơn, hoặc khóa học đã được mua bằng đơn hàng khác.",
       CANCELLED_BY_ADMIN:

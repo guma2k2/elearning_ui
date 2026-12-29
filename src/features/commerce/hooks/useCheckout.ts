@@ -7,10 +7,10 @@ import { toast } from "sonner";
 import {
   useCreateOrderMutation,
   useLoadOrderMutation,
-  useVnPayUrlMutation,
   useWaitForEnrollmentMutation,
 } from "@/features/commerce/api/commerceApi";
 import { commerceKeys } from "@/features/commerce/api/commerceKeys";
+import { useOpenVnPay } from "@/features/commerce/hooks/useOpenVnPay";
 import {
   getFinalPrice,
   getTotals,
@@ -21,7 +21,8 @@ import { useOrderRefusalStore } from "@/store/orderRefusalStore";
 import { getApiErrorCode, getApiErrorMessage } from "@/types/api";
 import type { Coupon } from "@/types/cart";
 import type { Order } from "@/types/order";
-import { ROUTES, cartRoute } from "@/utils/constants";
+import type { PaymentMethod } from "@/types/payment";
+import { ROUTES, cartRoute, transferRoute } from "@/utils/constants";
 
 const COUPON_ERROR_CODES: readonly string[] = [
   "coupon_not_found",
@@ -34,6 +35,7 @@ interface CheckoutInput {
   courses: PayableCourse[];
   coupon?: Coupon;
   isFromCart: boolean;
+  paymentMethod: PaymentMethod;
   removeCoupon: () => void;
 }
 
@@ -53,6 +55,7 @@ export function useCheckout({
   courses,
   coupon,
   isFromCart,
+  paymentMethod,
   removeCoupon,
 }: CheckoutInput) {
   const router = useRouter();
@@ -61,8 +64,8 @@ export function useCheckout({
   const createOrderMutation = useCreateOrderMutation();
   const loadOrderMutation = useLoadOrderMutation();
   const enrollmentMutation = useWaitForEnrollmentMutation();
-  const vnPayUrlMutation = useVnPayUrlMutation();
-  const { reset: resetVnPayUrl } = vnPayUrlMutation;
+  const vnPay = useOpenVnPay();
+  const [isOpeningTransfer, setIsOpeningTransfer] = useState(false);
   const [totalChange, setTotalChange] = useState<TotalChange | null>(null);
   const [notice, setNotice] = useState<CheckoutNotice | null>(null);
   // Two fast clicks can both arrive before the button is rendered as disabled.
@@ -72,14 +75,13 @@ export function useCheckout({
   useEffect(() => {
     const handlePageShow = (event: PageTransitionEvent) => {
       if (event.persisted) {
-        resetVnPayUrl();
         setTotalChange(null);
         isLocked.current = false;
       }
     };
     window.addEventListener("pageshow", handlePageShow);
     return () => window.removeEventListener("pageshow", handlePageShow);
-  }, [resetVnPayUrl]);
+  }, []);
 
   /** Loads the current prices and lets the student order again. */
   const stop = (reason: CheckoutNotice) => {
@@ -105,21 +107,17 @@ export function useCheckout({
     }
   };
 
-  const openVnPay = (orderId: string) => {
-    vnPayUrlMutation.mutate(
-      { orderId },
-      {
-        onSuccess: (paymentUrl) => window.location.assign(paymentUrl),
-        onError: (error) =>
-          stop({
-            type: "notPaid",
-            reason: getApiErrorMessage(
-              error,
-              checkout.payPageFailed,
-              apiErrors
-            ),
-          }),
-      }
+  const payOrder = (orderId: string) => {
+    if (paymentMethod === "SEPAY") {
+      setIsOpeningTransfer(true);
+      router.push(transferRoute(orderId));
+      return;
+    }
+    vnPay.open(orderId, (error) =>
+      stop({
+        type: "notPaid",
+        reason: getApiErrorMessage(error, checkout.payPageFailed, apiErrors),
+      })
     );
   };
 
@@ -142,7 +140,7 @@ export function useCheckout({
 
     const shownTotal = getTotals(courses, coupon).total;
     if (order.totalPrice === shownTotal) {
-      openVnPay(order.id);
+      payOrder(order.id);
       return;
     }
 
@@ -192,9 +190,8 @@ export function useCheckout({
     );
   };
 
-  // Success counts as busy, because the browser needs a moment to open the next page.
-  const isOpeningVnPay =
-    vnPayUrlMutation.isPending || vnPayUrlMutation.isSuccess;
+  const isOpeningPayment = vnPay.isOpening || isOpeningTransfer;
+  // Success counts as busy, because the next page needs a moment to open.
   const isCompleting =
     enrollmentMutation.isPending || enrollmentMutation.isSuccess;
 
@@ -204,12 +201,12 @@ export function useCheckout({
       createOrderMutation.isPending ||
       loadOrderMutation.isPending ||
       isCompleting ||
-      isOpeningVnPay,
+      isOpeningPayment,
     isCompleting,
-    isOpeningVnPay,
+    isOpeningPayment,
     notice,
     totalChange,
-    confirmTotalChange: openVnPay,
+    confirmTotalChange: payOrder,
     declineTotalChange: () => stop({ type: "notPaid" }),
   };
 }
