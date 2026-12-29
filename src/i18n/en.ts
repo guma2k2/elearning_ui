@@ -282,6 +282,9 @@ export const en = {
       others > 0 ? `${firstTitle} and ${others} more` : firstTitle,
     pendingNote:
       "Not paid yet. An order ends by itself 15 minutes after it was placed.",
+    payNow: "Pay now",
+    payOnlyOnce:
+      "Pay only if you have not sent a bank transfer for this order yet.",
     failures: {
       PAYMENT_FAILED:
         "The payment failed or was cancelled. To buy the course, order it again.",

@@ -6,6 +6,8 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { PayOrderDialog } from "@/features/commerce/components/PayOrderDialog";
 import { getOrderKind } from "@/features/commerce/orderKind";
 import { useDateFormat } from "@/hooks/useDateFormat";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -51,13 +53,14 @@ export function OrderCard({ order }: OrderCardProps) {
   const { formatDateTime } = useDateFormat();
   const detailsId = useId();
   const [isOpen, setIsOpen] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
   const { orderDetails } = order;
   const { tab, badge, variant } = getOrderKind(order);
   const Chevron = isOpen ? ChevronUp : ChevronDown;
-  const note =
-    order.status === ORDER_STATUS.PENDING
-      ? orders.pendingNote
-      : order.failureCode && orders.failures[order.failureCode];
+  const isUnpaid = order.status === ORDER_STATUS.PENDING;
+  const note = isUnpaid
+    ? orders.pendingNote
+    : order.failureCode && orders.failures[order.failureCode];
 
   return (
     <li className="overflow-hidden rounded-xl border">
@@ -96,15 +99,23 @@ export function OrderCard({ order }: OrderCardProps) {
       </button>
 
       {note && (
-        <p
+        <div
           className={cn(
-            "mx-4 mb-4 rounded-lg bg-muted px-3 py-2.5 sm:mx-5",
+            "mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted px-3 py-2.5 sm:mx-5",
             tab === "waiting" &&
               "bg-warning-subtle text-warning-subtle-foreground"
           )}
         >
-          {note}
-        </p>
+          <p className="min-w-0 flex-1 basis-60">{note}</p>
+          {isUnpaid && (
+            <Button type="button" onClick={() => setIsPaying(true)}>
+              {orders.payNow}
+            </Button>
+          )}
+        </div>
+      )}
+      {isPaying && (
+        <PayOrderDialog order={order} onClose={() => setIsPaying(false)} />
       )}
 
       {isOpen && (
