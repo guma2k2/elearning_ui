@@ -6,16 +6,15 @@ import { Loader2, Tag, X } from "lucide-react";
 import { z } from "zod";
 import { FormInput } from "@/components/Form";
 import { Button } from "@/components/ui/Button";
-import { FieldGroup } from "@/components/ui/Field";
 import { useApplyCouponMutation } from "@/hooks/useApplyCouponMutation";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { Coupon } from "@/types/cart";
 
-const couponSchema = z.object({
-  code: z.string().trim().min(1, "Please enter a coupon code."),
-});
+const createCouponSchema = (requiredMessage: string) =>
+  z.object({ code: z.string().trim().min(1, requiredMessage) });
 
-type CouponFormValues = z.infer<typeof couponSchema>;
+type CouponFormValues = z.infer<ReturnType<typeof createCouponSchema>>;
 
 interface CouponFormProps {
   coupon: Coupon | null;
@@ -23,9 +22,10 @@ interface CouponFormProps {
 }
 
 export function CouponForm({ coupon, onChange }: CouponFormProps) {
+  const { apiErrors, coupon: texts } = useMessages();
   const applyMutation = useApplyCouponMutation();
-  const { control, handleSubmit, reset } = useForm<CouponFormValues>({
-    resolver: zodResolver(couponSchema),
+  const { control, handleSubmit, reset, setError } = useForm<CouponFormValues>({
+    resolver: zodResolver(createCouponSchema(texts.required)),
     defaultValues: { code: "" },
   });
 
@@ -35,67 +35,59 @@ export function CouponForm({ coupon, onChange }: CouponFormProps) {
         onChange(appliedCoupon);
         reset();
       },
+      onError: (error) =>
+        setError("code", {
+          message: getApiErrorMessage(error, texts.failed, apiErrors),
+        }),
     });
   };
 
-  return (
-    <>
-      {coupon && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-accent px-3 py-2 text-xs">
-          <div className="flex items-center gap-2">
-            <Tag className="h-3.5 w-3.5 text-primary" />
-            <span>
-              <strong>{coupon.code}</strong> applied ({coupon.discountPercent}%
-              off)
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onChange(null)}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label="Remove coupon"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex items-start gap-2"
-        noValidate
-      >
-        <div className="flex-1">
-          <FieldGroup className="gap-0">
-            <FormInput
-              control={control}
-              name="code"
-              placeholder="Enter coupon code"
-              aria-label="Coupon code"
-              disabled={Boolean(coupon)}
-            />
-          </FieldGroup>
-        </div>
+  if (coupon) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg bg-success-subtle py-1.5 pl-3 pr-1.5 text-sm text-success-subtle-foreground">
+        <Tag className="h-4 w-4 shrink-0" />
+        <span className="min-w-0 flex-1 break-words">
+          <strong className="font-semibold">{coupon.code}</strong>{" "}
+          {texts.applied(coupon.discountPercent)}
+        </span>
         <Button
-          type="submit"
-          variant="secondary"
-          disabled={Boolean(coupon) || applyMutation.isPending}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 shrink-0"
+          aria-label={texts.remove(coupon.code)}
+          onClick={() => onChange(null)}
         >
-          {applyMutation.isPending && (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          )}
-          Apply
+          <X className="h-4 w-4" />
         </Button>
-      </form>
+      </div>
+    );
+  }
 
-      {applyMutation.isError && (
-        <p className="text-xs text-destructive">
-          {getApiErrorMessage(
-            applyMutation.error,
-            "Invalid or expired coupon."
-          )}
-        </p>
-      )}
-    </>
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"
+      noValidate
+    >
+      <FormInput
+        control={control}
+        name="code"
+        label={texts.label}
+        placeholder={texts.placeholder}
+        autoComplete="off"
+      />
+      <Button
+        type="submit"
+        variant="secondary"
+        className="mt-[26px]"
+        disabled={applyMutation.isPending}
+      >
+        {applyMutation.isPending && (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        )}
+        {texts.apply}
+      </Button>
+    </form>
   );
 }

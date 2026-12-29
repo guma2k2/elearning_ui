@@ -1,84 +1,131 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Star } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StarRating } from "@/components/ui/StarRating";
-import { useCourseReviewsInfiniteQuery } from "@/features/catalog/api/catalogApi";
-import { useMessages } from "@/i18n/LanguageProvider";
+import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
+import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
+import type { CategoryWithChildren } from "@/types/category";
 import type { Course } from "@/types/course";
-import { getAverageRating } from "@/features/catalog/rating";
-import { formatDate } from "@/utils/format";
+import { categorySearchRoute } from "@/utils/constants";
+import { formatDate, formatRating } from "@/utils/format";
+
+const LINK_CLASS =
+  "rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverse-foreground";
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+
+/** The API's own breadcrumb is not used: it cannot be split when a name has a hyphen. */
+function getCrumbs(
+  categories: CategoryWithChildren[],
+  categoryId: number
+): Crumb[] {
+  for (const parent of categories) {
+    const parentCrumb = {
+      name: parent.name,
+      href: categorySearchRoute(parent.name),
+    };
+    if (parent.id === categoryId) return [parentCrumb];
+
+    const child = parent.childrens.find(({ id }) => id === categoryId);
+    if (child) {
+      return [
+        parentCrumb,
+        {
+          name: child.name,
+          href: categorySearchRoute(parent.name, child.name),
+        },
+      ];
+    }
+  }
+  return [];
+}
 
 interface CourseHeroProps {
   course: Course;
 }
 
 export function CourseHero({ course }: CourseHeroProps) {
-  const { levels } = useMessages().course;
-  const ratingsQuery = useCourseReviewsInfiniteQuery(course.id);
-  const ratingSummary = ratingsQuery.data?.pages[0];
-  const breadcrumbs = course.breadcrumb
-    ? course.breadcrumb.split("-").map((item) => item.trim()).filter(Boolean)
-    : [];
+  const language = useLanguage();
+  const messages = useMessages();
+  const { coursePage } = messages;
+  const categoriesQuery = useParentCategoriesQuery();
+  const crumbs = getCrumbs(categoriesQuery.data ?? [], course.categoryId);
 
   return (
-    <section className="bg-inverse text-inverse-foreground">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-3 lg:px-8">
-        <div className="space-y-4 lg:col-span-2">
-          {breadcrumbs.length > 0 && (
-            <p className="flex flex-wrap items-center gap-1 text-xs font-medium text-inverse-muted">
-              {breadcrumbs.map((crumb, index) => (
-                <span
-                  key={`${crumb}-${index}`}
-                  className="inline-flex items-center gap-1"
-                >
-                  {index > 0 && <ChevronRight className="h-3.5 w-3.5" />}
-                  {crumb}
-                </span>
-              ))}
-            </p>
+    <section className="bg-inverse text-sm text-inverse-foreground">
+      <div className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:min-h-[300px] lg:px-8 lg:pb-12 lg:pt-10">
+        <div className="flex flex-col items-start gap-4 lg:pr-[424px]">
+          {categoriesQuery.isPending && (
+            <Skeleton className="h-5 w-40 bg-inverse-raised" />
+          )}
+          {crumbs.length > 0 && (
+            <nav aria-label={coursePage.breadcrumb}>
+              <ol className="flex flex-wrap items-center gap-1.5 text-inverse-muted">
+                {crumbs.map(({ name, href }, index) => (
+                  <li key={href} className="flex items-center gap-1.5">
+                    {index > 0 && <ChevronRight className="h-3.5 w-3.5" />}
+                    <Link href={href} className={LINK_CLASS}>
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </nav>
           )}
 
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="max-w-full text-balance break-words text-3xl font-bold tracking-tight sm:text-4xl sm:leading-[42px]">
             {course.title}
           </h1>
 
           {course.headline && (
-            <p className="text-base text-inverse-muted">{course.headline}</p>
+            <p className="max-w-[640px] text-lg text-inverse-muted">
+              {course.headline}
+            </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            {ratingsQuery.isPending && (
-              <Skeleton className="h-5 w-32 bg-inverse-raised" />
-            )}
-            {ratingSummary && (
-              <StarRating
-                rating={getAverageRating(ratingSummary)}
-                count={ratingSummary.totalElements}
-                size="md"
-                onInverse
-              />
-            )}
-            {course.level && (
-              <Badge
-                variant="secondary"
-                className="bg-inverse-raised text-inverse-foreground"
-              >
-                {levels[course.level]}
-              </Badge>
-            )}
-          </div>
+          {(course.ratingCount > 0 || course.level) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              {course.ratingCount > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <strong className="font-semibold">
+                    {formatRating(course.averageRating, language)}
+                  </strong>
+                  <Star className="h-4 w-4 fill-rating text-rating" />
+                  <a href="#reviews" className={LINK_CLASS}>
+                    {coursePage.reviewCount(course.ratingCount)}
+                  </a>
+                </span>
+              )}
+              {course.level && (
+                <Badge
+                  variant="secondary"
+                  className="bg-inverse-raised text-inverse-foreground"
+                >
+                  {messages.course.levels[course.level]}
+                </Badge>
+              )}
+            </div>
+          )}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-inverse-muted">
-            <span>
-              Created by{" "}
-              <span className="font-medium text-inverse-foreground">
+          <p className="text-inverse-muted">
+            {coursePage.by}{" "}
+            {course.user ? (
+              <a
+                href="#instructor"
+                className={`${LINK_CLASS} font-medium text-inverse-foreground`}
+              >
                 {course.createdBy}
-              </span>
-            </span>
-            <span>Last updated {formatDate(course.updatedAt)}</span>
-          </div>
+              </a>
+            ) : (
+              course.createdBy
+            )}
+            , {coursePage.updated(formatDate(course.updatedAt))}
+          </p>
         </div>
       </div>
     </section>

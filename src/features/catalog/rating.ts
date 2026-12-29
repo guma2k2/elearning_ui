@@ -1,4 +1,4 @@
-import type { PageReviewResponse, ReviewPercentages } from "@/types/review";
+import type { ReviewPercentages } from "@/types/review";
 
 export const RATING_BREAKDOWN_ROWS: ReadonlyArray<{
   star: number;
@@ -10,13 +10,3 @@ export const RATING_BREAKDOWN_ROWS: ReadonlyArray<{
   { star: 2, key: "percentTwoStar" },
   { star: 1, key: "percentOneStar" },
 ];
-
-export function getAverageRating(page: PageReviewResponse): number {
-  let weighted = 0;
-  let total = 0;
-  for (const { star, key } of RATING_BREAKDOWN_ROWS) {
-    weighted += star * page[key];
-    total += page[key];
-  }
-  return total > 0 ? weighted / total : 0;
-}

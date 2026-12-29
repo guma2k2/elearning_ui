@@ -1,5 +1,8 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useMessages } from "@/i18n/LanguageProvider";
 
 interface ListCardsSkeletonProps {
   count?: number;
@@ -10,10 +13,11 @@ export function ListCardsSkeleton({
   count = 3,
   showRating = false,
 }: ListCardsSkeletonProps) {
+  const { common } = useMessages();
   const items = Array.from({ length: count }, (_, i) => i);
 
   return (
-    <div aria-busy="true" aria-label="Loading items" className="space-y-4">
+    <div aria-busy="true" aria-label={common.loading} className="space-y-4">
       {items.map((idx) => (
         <Card key={idx}>
           <CardContent className="space-y-3 p-5">
