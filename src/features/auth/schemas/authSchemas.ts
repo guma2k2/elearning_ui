@@ -1,33 +1,34 @@
 import { z } from "zod";
+import type { Messages } from "@/i18n/en";
 import type { PasswordPolicy } from "@/types/passwordPolicy";
-import { createPasswordSchema } from "@/utils/passwordPolicy";
+import { createNewPasswordSchema } from "@/utils/passwordPolicy";
 
-export const loginSchema = z.object({
-  email: z.email("Please enter a valid email address."),
-  password: z.string().min(1, "Password is required."),
-});
+export function createLoginSchema({ auth, password }: Messages) {
+  return z.object({
+    email: z.email(auth.emailInvalid),
+    password: z.string().min(1, password.required),
+  });
+}
 
-export type LoginFormValues = z.infer<typeof loginSchema>;
+export type LoginFormValues = z.infer<ReturnType<typeof createLoginSchema>>;
 
-const registerDetailsSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(1, "First name is required.")
-    .max(20, "First name cannot exceed 20 characters."),
-  lastName: z
-    .string()
-    .trim()
-    .min(1, "Last name is required.")
-    .max(20, "Last name cannot exceed 20 characters."),
-  email: z
-    .email("Please enter a valid email address.")
-    .max(50, "Email cannot exceed 50 characters."),
-});
-
-export function createRegisterSchema(policy: PasswordPolicy | undefined) {
-  return registerDetailsSchema.extend({
-    password: createPasswordSchema(policy),
+export function createRegisterSchema(
+  { auth, password }: Messages,
+  policy: PasswordPolicy | undefined
+) {
+  return z.object({
+    firstName: z
+      .string()
+      .trim()
+      .min(1, auth.firstNameRequired)
+      .max(20, auth.nameTooLong),
+    lastName: z
+      .string()
+      .trim()
+      .min(1, auth.lastNameRequired)
+      .max(20, auth.nameTooLong),
+    email: z.email(auth.emailInvalid).max(50, auth.emailTooLong),
+    password: createNewPasswordSchema(policy, password),
   });
 }
 
@@ -35,33 +36,38 @@ export type RegisterFormValues = z.infer<
   ReturnType<typeof createRegisterSchema>
 >;
 
-export const forgotPasswordSchema = z.object({
-  email: z.email("Please enter a valid email address."),
+export function createForgotPasswordSchema({ auth }: Messages) {
+  return z.object({ email: z.email(auth.emailInvalid) });
+}
+
+export type ForgotPasswordFormValues = z.infer<
+  ReturnType<typeof createForgotPasswordSchema>
+>;
+
+export const CODE_LENGTH = 6;
+
+/** Without a text, because the button stays off until the code is complete. */
+export const codeSchema = z.object({
+  code: z.string().length(CODE_LENGTH),
 });
 
-export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+export type CodeFormValues = z.infer<typeof codeSchema>;
 
-export const verifyEmailSchema = z.object({
-  verificationCode: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "Enter the 6-digit verification code."),
-});
-
-export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>;
-
-export function createUpdatePasswordSchema(policy: PasswordPolicy | undefined) {
+export function createResetPasswordSchema(
+  { auth, password }: Messages,
+  policy: PasswordPolicy | undefined
+) {
   return z
     .object({
-      password: createPasswordSchema(policy),
-      confirmPassword: z.string().min(1, "Please confirm your password."),
+      password: createNewPasswordSchema(policy, password),
+      passwordAgain: z.string().min(1, auth.passwordAgainRequired),
     })
-    .refine((data) => data.password === data.confirmPassword, {
-      message: "Passwords do not match.",
-      path: ["confirmPassword"],
+    .refine((data) => data.password === data.passwordAgain, {
+      message: auth.passwordsDiffer,
+      path: ["passwordAgain"],
     });
 }
 
-export type UpdatePasswordFormValues = z.infer<
-  ReturnType<typeof createUpdatePasswordSchema>
+export type ResetPasswordFormValues = z.infer<
+  ReturnType<typeof createResetPasswordSchema>
 >;

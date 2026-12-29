@@ -27,7 +27,6 @@ export const ROUTES = {
   LOGIN: "/login",
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgotpassword",
-  PASSWORD_CONFIRM: "/password-confirm",
   FORBIDDEN: "/forbidden",
   ADMIN: "/admin",
   MY_LEARNING: "/my-learning",
@@ -199,8 +198,24 @@ export function getHomeRouteForRole(role: string | undefined): string {
 }
 
 export function getSafeRedirectPath(raw: string | undefined): string | null {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+  // Browsers read "/\example.com" like "//example.com", so they have to decide.
+  const origin = "http://localhost";
+  if (!raw?.startsWith("/") || !URL.canParse(raw, origin)) {
     return null;
   }
-  return raw;
+  return new URL(raw, origin).origin === origin ? raw : null;
+}
+
+/** Keeps the page that a visitor came from while they sign in or create an account. */
+export function withRedirect(route: string, redirectTo?: string): string {
+  return redirectTo
+    ? `${route}?redirect=${encodeURIComponent(redirectTo)}`
+    : route;
+}
+
+export function verifyEmailRoute(email: string, redirectTo?: string): string {
+  return withRedirect(
+    `/verify/${encodeURIComponent(email)}/register`,
+    redirectTo
+  );
 }
