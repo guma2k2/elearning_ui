@@ -11,6 +11,7 @@ import {
 } from "@/components/layout/AdminSidebar";
 import { GuardedLink } from "@/components/layout/GuardedLink";
 import { LanguageMenu } from "@/components/layout/LanguageMenu";
+import { NotificationMenu } from "@/components/layout/NotificationMenu";
 import { Button } from "@/components/ui/Button";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
@@ -63,7 +64,7 @@ export function StaffLayout({
       </AdminDrawer>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-1 border-b bg-background px-4 sm:gap-2 sm:px-6 lg:px-8">
           <Button
             type="button"
             variant="ghost"
@@ -76,12 +77,13 @@ export function StaffLayout({
           </Button>
           <GuardedLink
             href={homeHref}
-            className="rounded-md text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+            className="shrink-0 whitespace-nowrap rounded-md text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           >
             E-Learning
           </GuardedLink>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center sm:gap-1">
             <LanguageMenu />
+            {storeUser && <NotificationMenu />}
             <AccountMenu user={storeUser ?? user} isInStaffArea />
           </div>
         </header>

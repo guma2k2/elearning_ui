@@ -39,6 +39,7 @@ function LoadedEditor({ course }: { course: AdminCourse }) {
   const { editor } = useMessages();
   const openPart = findEditorPart(useSearchParams());
   const requestLeave = useUnsavedStore((state) => state.requestLeave);
+  const discardCount = useUnsavedStore((state) => state.discardCount);
   // A new key empties the forms, because leaving a part gives up what was typed.
   const [formsKey, setFormsKey] = useState(0);
   const isLocked = course.status === COURSE_STATUS.UNDER_REVIEW;
@@ -69,7 +70,7 @@ function LoadedEditor({ course }: { course: AdminCourse }) {
         <EditorNav openPart={openPart} onOpen={showPart} />
       </div>
       {/* All parts stay in the page, so the browser's back button keeps what was typed. */}
-      <div key={formsKey} className="pt-3">
+      <div key={`${formsKey}-${discardCount}`} className="pt-3">
         {EDITOR_PARTS.map((part) => (
           <section
             key={part}
