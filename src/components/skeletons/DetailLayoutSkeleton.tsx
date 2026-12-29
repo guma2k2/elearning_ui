@@ -11,16 +11,16 @@ export function DetailLayoutSkeleton({
   return (
     <div aria-busy="true" aria-label="Loading page details">
       {showDarkHero && (
-        <section className="bg-slate-900">
+        <section className="bg-inverse">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div className="max-w-2xl space-y-4">
-              <Skeleton className="h-3.5 w-48 bg-slate-700" />
-              <Skeleton className="h-8 w-5/6 bg-slate-700" />
-              <Skeleton className="h-4 w-full bg-slate-700" />
-              <Skeleton className="h-4 w-2/3 bg-slate-700" />
+              <Skeleton className="h-3.5 w-48 bg-inverse-raised" />
+              <Skeleton className="h-8 w-5/6 bg-inverse-raised" />
+              <Skeleton className="h-4 w-full bg-inverse-raised" />
+              <Skeleton className="h-4 w-2/3 bg-inverse-raised" />
               <div className="flex gap-3 pt-1">
-                <Skeleton className="h-5 w-28 bg-slate-700" />
-                <Skeleton className="h-5 w-20 bg-slate-700" />
+                <Skeleton className="h-5 w-28 bg-inverse-raised" />
+                <Skeleton className="h-5 w-20 bg-inverse-raised" />
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { AppHeader } from "@/components/layout/AppHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 
 interface ProtectedLayoutProps {
   children: ReactNode;
@@ -9,7 +9,7 @@ interface ProtectedLayoutProps {
 export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <AppHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
     </div>

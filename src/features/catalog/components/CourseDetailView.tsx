@@ -144,6 +144,7 @@ export function CourseDetailView({ courseId }: CourseDetailViewProps) {
                 rating={averageRating}
                 count={reviewCount}
                 size="md"
+                onInverse
               />
               {course.level && (
                 <Badge variant="secondary" className="bg-slate-800 text-slate-100">

@@ -20,7 +20,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="vi" className={inter.variable}>
+    <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-background text-foreground">
         <AppProviders>{children}</AppProviders>
       </body>

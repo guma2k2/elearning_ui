@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/Toaster";
 import { useEndSession } from "@/hooks/useEndSession";
 import { createQueryClient } from "@/lib/queryClient";
 import {
@@ -62,7 +62,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <SessionSync />
       {children}
-      <Toaster richColors position="top-right" />
+      <Toaster />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

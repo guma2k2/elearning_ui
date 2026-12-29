@@ -6,6 +6,8 @@ interface StarRatingProps {
   count?: number;
   showValue?: boolean;
   size?: "sm" | "md";
+  /** For the dark header of the course page. */
+  onInverse?: boolean;
   className?: string;
 }
 
@@ -16,6 +18,7 @@ export function StarRating({
   count,
   showValue = true,
   size = "sm",
+  onInverse = false,
   className,
 }: StarRatingProps) {
   const iconClass = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
@@ -26,14 +29,19 @@ export function StarRating({
       {showValue && (
         <span
           className={cn(
-            "font-bold text-amber-600",
+            "font-bold",
+            onInverse ? "text-inverse-foreground" : "text-rating-text",
             size === "sm" ? "text-xs" : "text-sm"
           )}
         >
           {rating.toFixed(1)}
         </span>
       )}
-      <div className="inline-flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      <div
+        role="img"
+        className="inline-flex items-center gap-0.5"
+        aria-label={`${rating.toFixed(1)} out of 5 stars`}
+      >
         {STAR_INDEXES.map((star) => {
           const filled = star <= Math.floor(rounded);
           const half = !filled && star - 0.5 === rounded;
@@ -43,17 +51,26 @@ export function StarRating({
               className={cn(
                 iconClass,
                 filled
-                  ? "fill-amber-400 text-amber-400"
+                  ? "fill-rating text-rating"
                   : half
-                    ? "fill-amber-400/50 text-amber-400"
-                    : "text-muted-foreground/40"
+                    ? "fill-rating/50 text-rating"
+                    : onInverse
+                      ? "text-inverse-muted/40"
+                      : "text-muted-foreground/40"
               )}
             />
           );
         })}
       </div>
       {count !== undefined && (
-        <span className="text-xs text-muted-foreground">({count})</span>
+        <span
+          className={cn(
+            "text-xs",
+            onInverse ? "text-inverse-muted" : "text-muted-foreground"
+          )}
+        >
+          ({count})
+        </span>
       )}
     </div>
   );
