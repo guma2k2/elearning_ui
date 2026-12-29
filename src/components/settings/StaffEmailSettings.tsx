@@ -8,11 +8,7 @@ import {
   SettingsSection,
 } from "@/components/settings/SettingsSection";
 import { FieldGroup } from "@/components/ui/Field";
-import { useChangeEmailMutation } from "@/features/teach/api/accountApi";
-import {
-  createEmailChangeSchema,
-  type EmailChangeFormValues,
-} from "@/features/teach/schemas/teachSchemas";
+import { useChangeEmailMutation } from "@/hooks/useStaffAccountMutations";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import {
@@ -20,16 +16,20 @@ import {
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
+import {
+  createEmailChangeSchema,
+  type EmailChangeFormValues,
+} from "@/utils/settingsSchemas";
 
-interface TeachEmailSettingsProps {
+interface StaffEmailSettingsProps {
   currentEmail: string;
   isOpen: boolean;
 }
 
-export function TeachEmailSettings({
+export function StaffEmailSettings({
   currentEmail,
   isOpen,
-}: TeachEmailSettingsProps) {
+}: StaffEmailSettingsProps) {
   const messages = useMessages();
   const { apiErrors, settings } = messages;
   const { mutate, isPending } = useChangeEmailMutation();

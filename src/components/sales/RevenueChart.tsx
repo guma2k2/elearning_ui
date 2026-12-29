@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
-import { getAxisTicks } from "@/features/teach/salesPeriod";
+import { getAxisTicks } from "@/utils/salesPeriod";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/format";

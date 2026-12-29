@@ -1,9 +1,9 @@
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useCourseSalesQuery } from "@/features/teach/api/statisticsApi";
-import { ReportButton } from "@/features/teach/components/ReportButton";
-import { SalesTable } from "@/features/teach/components/SalesTable";
-import type { SalesPeriod } from "@/features/teach/salesPeriod";
+import { useCourseSalesQuery } from "@/hooks/useSalesQueries";
+import { ReportButton } from "@/components/sales/ReportButton";
+import { SalesTable } from "@/components/sales/SalesTable";
+import type { SalesPeriod } from "@/utils/salesPeriod";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import type { CourseStatistic } from "@/types/admin";
 import { formatCurrency } from "@/utils/format";

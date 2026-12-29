@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/Button";
 import {
   useDownloadReportMutation,
   type SalesReport,
-} from "@/features/teach/api/statisticsApi";
-import type { SalesPeriod } from "@/features/teach/salesPeriod";
+} from "@/hooks/useSalesQueries";
+import type { SalesPeriod } from "@/utils/salesPeriod";
 import { useMessages } from "@/i18n/LanguageProvider";
 
 interface ReportButtonProps {

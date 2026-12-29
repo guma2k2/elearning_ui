@@ -62,6 +62,21 @@ export type NewEmailFormValues = z.infer<
   ReturnType<typeof createNewEmailFormSchema>
 >;
 
+/** Staff confirm a new email with their password instead of codes. */
+export function createEmailChangeSchema(
+  messages: Messages,
+  currentEmail: string
+) {
+  return createNewEmailFormSchema(messages, currentEmail).extend({
+    // The password form on the same page already uses the element id "currentPassword".
+    password: z.string().min(1, messages.password.required),
+  });
+}
+
+export type EmailChangeFormValues = z.infer<
+  ReturnType<typeof createEmailChangeSchema>
+>;
+
 export function createChangePasswordSchema(
   { password }: Messages,
   policy: PasswordPolicy | undefined

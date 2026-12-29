@@ -11,7 +11,7 @@ import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useReviewsQuery,
-  useWaitingReviewCount,
+  useWaitingReviewCountQuery,
 } from "@/features/admin/api/reviewsApi";
 import { RefuseReviewDialog } from "@/features/admin/components/reviews/RefuseReviewDialog";
 import { ReviewItem } from "@/features/admin/components/reviews/ReviewItem";
@@ -30,7 +30,7 @@ export function ReviewsView({ filters }: { filters: ReviewFilters }) {
   const { view, keyword } = filters;
   const [refusedReview, setRefusedReview] = useState<AdminReview | null>(null);
   const reviewsQuery = useReviewsQuery(filters);
-  const waitingCount = useWaitingReviewCount();
+  const waitingCount = useWaitingReviewCountQuery().data?.totalElements;
 
   const show = (changes: Partial<ReviewFilters>) =>
     router.push(reviewsRoute({ ...filters, pageNum: 0, ...changes }));

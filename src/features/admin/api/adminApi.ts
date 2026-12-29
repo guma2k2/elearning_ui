@@ -7,10 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { adminKeys } from "@/features/admin/api/adminKeys";
-import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
-import { useEndSession } from "@/hooks/useEndSession";
 import { axiosClient } from "@/services/axiosClient";
-import { downloadExcel } from "@/services/downloadExcel";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type {
   AdminCoupon,
@@ -18,74 +15,13 @@ import type {
   AdminUser,
   AdminUserPayload,
   CategoryPost,
-  ChangeOwnEmailRequest,
   CouponPost,
   CourseAssignPromotion,
-  CourseStatistic,
-  DashboardStats,
   Promotion,
   PromotionPost,
-  TimeStatistic,
 } from "@/types/admin";
-import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
 import { uploadImage } from "@/utils/media";
-
-function getYearRange(year: number) {
-  return { from: `${year}-01-01T00:00:00`, to: `${year}-12-31T23:59:59` };
-}
-
-// Dashboard & Statistics
-export function useDashboardStatsQuery() {
-  return useQuery({
-    queryKey: adminKeys.dashboard(),
-    queryFn: async () => {
-      const res = await axiosClient.get<DashboardStats>("/statistic/dashboard");
-      return res.data;
-    },
-  });
-}
-
-export function useTimeStatisticsQuery(year: number) {
-  return useQuery({
-    queryKey: adminKeys.timeStats(year),
-    queryFn: async () => {
-      const res = await axiosClient.get<TimeStatistic[]>("/statistic/time", {
-        params: { year },
-      });
-      return res.data;
-    },
-  });
-}
-
-export function useCourseStatisticsQuery(year: number) {
-  return useQuery({
-    queryKey: adminKeys.courseStats(year),
-    queryFn: async () => {
-      const res = await axiosClient.get<CourseStatistic[]>(
-        "/statistic/course",
-        { params: getYearRange(year) }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useExportTimeStatsMutation() {
-  return useMutation({
-    mutationFn: (year: number) =>
-      downloadExcel("/statistic/time/export", { year }, "revenue-statistics.xlsx"),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
-  });
-}
-
-export function useExportCourseStatsMutation() {
-  return useMutation({
-    mutationFn: (year: number) =>
-      downloadExcel("/statistic/course/export", getYearRange(year), "course-statistics.xlsx"),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Export failed.")),
-  });
-}
 
 // Users
 export function useAdminUsersQuery(
@@ -152,49 +88,6 @@ export function useToggleAdminUserStatusMutation() {
       toast.success("User status updated.");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update status.")),
-  });
-}
-
-export function useUpdateAdminProfileMutation() {
-  const applyProfileUpdate = useApplyProfileUpdate();
-  return useMutation({
-    mutationFn: async (input: {
-      id: number;
-      payload: Omit<AdminUserPayload, "photo">;
-      avatarFile?: File | null;
-    }) => {
-      const photo = input.avatarFile
-        ? await uploadImage(input.avatarFile)
-        : "";
-      const res = await axiosClient.put<AuthUser>(`/admin/users/${input.id}`, {
-        ...input.payload,
-        photo,
-      });
-      await applyProfileUpdate(res.data);
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to update profile.")),
-  });
-}
-
-export function useChangeOwnPasswordMutation() {
-  return useMutation({
-    mutationFn: (data: ChangePasswordRequest) =>
-      axiosClient.put("/admin/users/password", data),
-    onSuccess: () => toast.success("Password changed."),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to change password.")),
-  });
-}
-
-export function useChangeOwnEmailMutation() {
-  const endSession = useEndSession();
-  return useMutation({
-    mutationFn: (data: ChangeOwnEmailRequest) =>
-      axiosClient.put("/admin/users/email", data),
-    onSuccess: () => {
-      toast.success("Email changed. Please sign in with your new email.");
-      return endSession();
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to change email.")),
   });
 }
 

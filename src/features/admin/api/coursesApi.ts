@@ -6,11 +6,25 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import {
+  VIEW_QUERIES,
+  type CourseView,
+} from "@/features/admin/courseFilters";
 import { invalidateCourse } from "@/hooks/useStaffCourseMutations";
+import { useStaffCoursesQuery } from "@/hooks/useStaffCoursesQuery";
 import { axiosClient } from "@/services/axiosClient";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import type { AdminCourse } from "@/types/course";
 import { COURSE_STATUS } from "@/utils/constants";
+
+/** The API has no request for a number alone. */
+export function useCourseCountQuery(view: CourseView) {
+  return useStaffCoursesQuery({
+    ...VIEW_QUERIES[view],
+    pageNum: 0,
+    pageSize: 1,
+  });
+}
 
 const checkedCourseKey = (courseId: number) =>
   ["admin", "course-check", courseId] as const;

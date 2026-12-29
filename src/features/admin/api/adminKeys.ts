@@ -1,9 +1,5 @@
 export const adminKeys = {
   all: ["admin"] as const,
-  dashboard: () => [...adminKeys.all, "dashboard"] as const,
-  timeStats: (year: number) => [...adminKeys.all, "time-stats", year] as const,
-  courseStats: (year: number) =>
-    [...adminKeys.all, "course-stats", year] as const,
   users: (page: number, size: number, keyword: string) =>
     [...adminKeys.all, "users", page, size, keyword] as const,
   students: (page: number, size: number, keyword: string) =>
