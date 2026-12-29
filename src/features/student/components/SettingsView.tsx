@@ -10,6 +10,7 @@ import { EmailSettings } from "@/features/student/components/EmailSettings";
 import { PasswordSettings } from "@/components/settings/PasswordSettings";
 import { PlaceSettings } from "@/components/settings/PlaceSettings";
 import { ProfileSettings } from "@/components/settings/ProfileSettings";
+import { SecuritySettings } from "@/components/settings/SecuritySettings";
 import { SettingsNav } from "@/components/settings/SettingsNav";
 import { findSettingsPart } from "@/utils/settingsParts";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -59,6 +60,7 @@ export function SettingsView() {
               text={settings.passwordText}
               isOpen={part === "password"}
             />
+            <SecuritySettings isStudent isOpen={part === "security"} />
           </div>
         ) : (
           <FormCardSkeleton fields={4} />

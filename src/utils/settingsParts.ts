@@ -3,6 +3,7 @@ export const SETTINGS_PARTS = [
   "language",
   "email",
   "password",
+  "security",
 ] as const;
 
 export type SettingsPart = (typeof SETTINGS_PARTS)[number];

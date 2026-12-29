@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { PasswordSettings } from "@/components/settings/PasswordSettings";
 import { PlaceSettings } from "@/components/settings/PlaceSettings";
 import { ProfileSettings } from "@/components/settings/ProfileSettings";
+import { SecuritySettings } from "@/components/settings/SecuritySettings";
 import { SettingsNav } from "@/components/settings/SettingsNav";
 import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
 import {
@@ -44,6 +45,7 @@ function SettingsForms({ user, part }: { user: AuthUser; part: SettingsPart }) {
         text={settings.staffPasswordText}
         isOpen={part === "password"}
       />
+      <SecuritySettings isStudent={false} isOpen={part === "security"} />
     </div>
   );
 }
