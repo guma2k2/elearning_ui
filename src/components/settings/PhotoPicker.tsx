@@ -3,18 +3,7 @@ import { Camera } from "lucide-react";
 import { PersonAvatar } from "@/components/PersonAvatar";
 import { FieldError } from "@/components/ui/Field";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { MAX_IMAGE_MB } from "@/utils/media";
-
-const PHOTO_TYPES: readonly string[] = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
-
-export interface ChosenPhoto {
-  file: File;
-  url: string;
-}
+import { PHOTO_TYPES, choosePhoto, type ChosenPhoto } from "@/utils/media";
 
 interface PhotoPickerProps {
   name: string;
@@ -38,13 +27,9 @@ export function PhotoPicker({
     event.target.value = "";
     if (!file) return;
 
-    const isAllowed =
-      PHOTO_TYPES.includes(file.type) &&
-      file.size <= MAX_IMAGE_MB * 1024 * 1024;
-    setIsRefused(!isAllowed);
-    if (isAllowed) {
-      onChoose({ file, url: URL.createObjectURL(file) });
-    }
+    const photo = choosePhoto(file);
+    setIsRefused(photo === null);
+    if (photo) onChoose(photo);
   };
 
   return (

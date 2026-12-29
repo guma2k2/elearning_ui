@@ -3,10 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { FormDateTimeInput, FormInput, FormSelect } from "@/components/Form";
-import {
-  PhotoPicker,
-  type ChosenPhoto,
-} from "@/components/settings/PhotoPicker";
+import { PhotoPicker } from "@/components/settings/PhotoPicker";
 import {
   SettingsFooter,
   SettingsSection,
@@ -17,6 +14,7 @@ import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { AuthUser, ProfileUpdate } from "@/types/auth";
 import { splitDate } from "@/utils/format";
+import type { ChosenPhoto } from "@/utils/media";
 import {
   createProfileSchema,
   getToday,

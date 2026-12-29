@@ -43,6 +43,8 @@ interface SettingsFooterProps {
   submitLabel: string;
   isPending: boolean;
   disabled?: boolean;
+  /** Leaves only the error. */
+  isHidden?: boolean;
   error?: string;
   /** Shown next to the button after saving. */
   savedText?: string;
@@ -53,6 +55,7 @@ export function SettingsFooter({
   submitLabel,
   isPending,
   disabled,
+  isHidden = false,
   error,
   savedText,
   children,
@@ -60,13 +63,15 @@ export function SettingsFooter({
   return (
     <div className="space-y-3">
       {error && <FieldError>{error}</FieldError>}
-      <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton isPending={isPending} disabled={disabled}>
-          {submitLabel}
-        </SubmitButton>
-        {children}
-        {savedText && <SavedText>{savedText}</SavedText>}
-      </div>
+      {!isHidden && (
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton isPending={isPending} disabled={disabled}>
+            {submitLabel}
+          </SubmitButton>
+          {children}
+          {savedText && <SavedText>{savedText}</SavedText>}
+        </div>
+      )}
     </div>
   );
 }

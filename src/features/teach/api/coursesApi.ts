@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateCourse } from "@/features/teach/api/editorApi";
 import { axiosClient } from "@/services/axiosClient";
 import type { CourseCreateInput } from "@/types/admin";
 import { STAFF_COURSES_QUERY_KEY } from "@/utils/constants";
@@ -37,8 +38,7 @@ export function useCourseActionMutation() {
     mutationFn: ({ courseId, action }: { courseId: number; action: CourseAction }) =>
       sendCourseAction(courseId, action),
     // Also after an error, because someone else may have changed it first.
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
-    },
+    onSettled: (_data, _error, { courseId }) =>
+      invalidateCourse(queryClient, courseId),
   });
 }

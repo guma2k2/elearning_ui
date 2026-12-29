@@ -1,4 +1,4 @@
-import { useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormInput, FormSelect } from "@/components/Form";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
@@ -43,7 +43,7 @@ export function NewCourseDialog({ onClose, onCreated }: NewCourseDialogProps) {
   const { mutate, error, isPending } = useCreateCourseMutation();
   const submitOnce = useSubmitOnce(isPending);
 
-  const { control, handleSubmit, setError } = useForm<NewCourseFormValues>({
+  const form = useForm<NewCourseFormValues>({
     resolver: zodResolver(createNewCourseSchema(messages)),
     defaultValues: {
       title: "",
@@ -53,6 +53,7 @@ export function NewCourseDialog({ onClose, onCreated }: NewCourseDialogProps) {
       price: "",
     },
   });
+  const { control, handleSubmit, setError } = form;
   const title = useWatch({ control, name: "title" });
 
   const isTitleTaken = (reason: unknown) =>
@@ -136,7 +137,9 @@ export function NewCourseDialog({ onClose, onCreated }: NewCourseDialogProps) {
               }))}
             />
           </div>
-          <PriceFields control={control} />
+          <FormProvider {...form}>
+            <PriceFields />
+          </FormProvider>
         </FieldGroup>
 
         {error && !isTitleTaken(error) && (

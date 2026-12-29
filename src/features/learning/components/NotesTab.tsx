@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
+import { PostForm } from "@/components/PostForm";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import {
   useCreateNoteMutation,
@@ -7,7 +8,6 @@ import {
   type NoteScope,
 } from "@/features/learning/api/learningApi";
 import { NoteItem } from "@/features/learning/components/NoteItem";
-import { PostForm } from "@/features/learning/components/PostForm";
 import { ScopeChips } from "@/features/learning/components/ScopeChips";
 import { MAX_NOTE_LENGTH } from "@/features/learning/schemas/learningSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";

@@ -188,7 +188,7 @@ export function adminCourseEditRoute(courseId: number | string): string {
 }
 
 export function adminCourseQuestionsRoute(courseId: number | string): string {
-  return `/admin/courses/question/${courseId}`;
+  return `${adminCourseEditRoute(courseId)}?part=questions`;
 }
 
 export function adminPromotionAssignRoute(promotionId: number | string): string {

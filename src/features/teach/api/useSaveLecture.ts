@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
-import { handleCourseError } from "@/features/admin/api/adminApi";
-import { adminKeys } from "@/features/admin/api/adminKeys";
+import { handleCourseError } from "@/features/teach/api/curriculumApi";
+import { invalidateCourse } from "@/features/teach/api/editorApi";
 import { axiosClient } from "@/services/axiosClient";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import type { LecturePost } from "@/types/admin";
@@ -59,9 +59,7 @@ export function useSaveLecture(courseId: number) {
         : axiosClient.post("/admin/lectures", body);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: adminKeys.courseDetail(courseId),
-      });
+      void invalidateCourse(queryClient, courseId);
       toast.success("Lecture saved.");
     },
     onError: (error) => {

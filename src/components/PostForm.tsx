@@ -1,18 +1,22 @@
 import { useId, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormTextarea } from "@/components/Form";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FieldLabel } from "@/components/ui/Field";
-import {
-  createPostSchema,
-  type PostFormValues,
-} from "@/features/learning/schemas/learningSchemas";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
+
+// Without texts, because the button stays off until the form is valid.
+function createPostSchema(maxLength: number) {
+  return z.object({ content: z.string().trim().min(1).max(maxLength) });
+}
+
+type PostFormValues = z.infer<ReturnType<typeof createPostSchema>>;
 
 interface PostFormProps {
   label: ReactNode;

@@ -1,9 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { BookOpen, LayoutDashboard, User } from "lucide-react";
 import { AccountMenu } from "@/components/layout/AccountMenu";
+import { GuardedLink } from "@/components/layout/GuardedLink";
 import { LanguageMenu } from "@/components/layout/LanguageMenu";
 import { StaffLayout } from "@/components/layout/StaffLayout";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -34,12 +34,12 @@ export function TeachShell({ user, children }: TeachShellProps) {
       ]}
       tools={
         <>
-          <Link
+          <GuardedLink
             href={ADMIN_ROUTES.COURSES}
             className="rounded-md text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           >
             E-Learning
-          </Link>
+          </GuardedLink>
           <div className="ml-auto flex items-center gap-1">
             <LanguageMenu />
             <AccountMenu user={storeUser ?? user} isInStaffArea />
