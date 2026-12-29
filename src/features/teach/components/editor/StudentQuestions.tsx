@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { LinkedQuestionPanel } from "@/components/LinkedQuestionPanel";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { useCourseQuestionsQuery } from "@/features/teach/api/questionsApi";
+import {
+  questionsKey,
+  useCourseQuestionsQuery,
+} from "@/features/teach/api/questionsApi";
 import { StudentQuestion } from "@/features/teach/components/editor/StudentQuestion";
+import { useLinkedQuestion } from "@/hooks/useLinkedQuestion";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AdminCourse, Section } from "@/types/course";
-import type { LectureRef } from "@/types/learning";
+import type { LectureRef, QuestionLecture } from "@/types/learning";
 import { joinPages } from "@/utils/pages";
 
 function getLessonName(sections: Section[], lecture: LectureRef): string {
@@ -33,7 +38,31 @@ export function StudentQuestions({ course, isOpen }: StudentQuestionsProps) {
   const requestLeave = useUnsavedStore((state) => state.requestLeave);
   const [sectionId, setSectionId] = useState<number>();
   const questionsQuery = useCourseQuestionsQuery(course.id, sectionId, isOpen);
-  const questions = joinPages(questionsQuery.data?.pages);
+  const linkedQuestion = useLinkedQuestion(
+    questionsKey(course.id),
+    course.sections
+  );
+  const [openedId, setOpenedId] = useState(linkedQuestion?.id);
+  if (linkedQuestion && linkedQuestion.id !== openedId) {
+    // Another question was opened, and a chosen section would hide it.
+    setOpenedId(linkedQuestion.id);
+    setSectionId(undefined);
+  }
+  // A chosen section shows its own questions, all in their place.
+  const shownLinked = sectionId === undefined ? linkedQuestion : null;
+  const isLinkedFound = shownLinked?.status === "found";
+  const questions = joinPages(questionsQuery.data?.pages).filter(
+    ({ id }) => !isLinkedFound || id !== shownLinked.question.id
+  );
+
+  const renderQuestion = (question: QuestionLecture) => (
+    <StudentQuestion
+      key={question.id}
+      courseId={course.id}
+      question={question}
+      lessonName={getLessonName(course.sections, question.lecture)}
+    />
+  );
 
   const renderQuestions = () => {
     if (questionsQuery.isPending) return <ListCardsSkeleton count={3} />;
@@ -46,6 +75,7 @@ export function StudentQuestions({ course, isOpen }: StudentQuestionsProps) {
       );
     }
     if (questions.length === 0) {
+      if (isLinkedFound) return null;
       return sectionId === undefined ? (
         <div className="space-y-1 py-10 text-center">
           <h2 className="text-lg font-semibold">{editor.noQuestionsTitle}</h2>
@@ -56,16 +86,7 @@ export function StudentQuestions({ course, isOpen }: StudentQuestionsProps) {
       );
     }
     return (
-      <ul className="space-y-5">
-        {questions.map((question) => (
-          <StudentQuestion
-            key={question.id}
-            courseId={course.id}
-            question={question}
-            lessonName={getLessonName(course.sections, question.lecture)}
-          />
-        ))}
-      </ul>
+      <ul className="space-y-5">{questions.map(renderQuestion)}</ul>
     );
   };
 
@@ -93,6 +114,11 @@ export function StudentQuestions({ course, isOpen }: StudentQuestionsProps) {
             />
           </div>
         </div>
+      )}
+      {shownLinked && (
+        <LinkedQuestionPanel linked={shownLinked}>
+          {renderQuestion}
+        </LinkedQuestionPanel>
       )}
       {renderQuestions()}
       {questionsQuery.isFetchNextPageError ? (

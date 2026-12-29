@@ -1,5 +1,9 @@
+import { redirect } from "next/navigation";
 import { PaymentsView } from "@/features/admin/components/payments/PaymentsView";
-import { parsePaymentFilters } from "@/features/admin/paymentFilters";
+import {
+  findPaymentKindRoute,
+  parsePaymentFilters,
+} from "@/features/admin/paymentFilters";
 import type { SearchParams } from "@/utils/listParams";
 
 interface AdminPaymentsPageProps {
@@ -9,5 +13,8 @@ interface AdminPaymentsPageProps {
 export default async function AdminPaymentsPage({
   searchParams,
 }: AdminPaymentsPageProps) {
-  return <PaymentsView filters={parsePaymentFilters(await searchParams)} />;
+  const params = await searchParams;
+  const kindRoute = findPaymentKindRoute(params);
+  if (kindRoute) redirect(kindRoute);
+  return <PaymentsView filters={parsePaymentFilters(params)} />;
 }

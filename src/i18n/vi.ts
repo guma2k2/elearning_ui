@@ -573,6 +573,8 @@ export const vi: Messages = {
     post: "Đăng câu hỏi",
     posted: "Đã đăng câu hỏi.",
     loadFailed: "Không thể tải các câu hỏi.",
+    linked: "Câu hỏi bạn đã mở",
+    linkedFailed: "Không thể tải câu hỏi bạn đã mở.",
     empty: "Chưa có câu hỏi nào.",
     loadMore: "Xem thêm câu hỏi",
     noAnswers: "Chưa có câu trả lời nào.",

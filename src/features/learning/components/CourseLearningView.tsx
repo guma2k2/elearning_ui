@@ -4,8 +4,10 @@ import Link from "next/link";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Button } from "@/components/ui/Button";
 import { useCourseLearnQuery } from "@/features/learning/api/learningApi";
+import { learningKeys } from "@/features/learning/api/learningKeys";
 import { LearningScreen } from "@/features/learning/components/LearningScreen";
 import { LearningSkeleton } from "@/features/learning/components/LearningSkeleton";
+import { useLinkedQuestion } from "@/hooks/useLinkedQuestion";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -31,6 +33,11 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
   const courseQuery = useCourseLearnQuery(slug);
   // The role decides between learning and a preview.
   const isHydrated = useAuthStore((state) => state.isHydrated);
+
+  const linkedQuestion = useLinkedQuestion(
+    learningKeys.allQuestions(),
+    courseQuery.data?.course.sections
+  );
 
   if (courseQuery.isPending || !isHydrated) {
     return <LearningSkeleton />;
@@ -63,5 +70,18 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
     );
   }
 
-  return <LearningScreen slug={slug} data={courseQuery.data} />;
+  // Its lesson is not known yet, and another one would start to play.
+  if (linkedQuestion?.status === "loading") {
+    return <LearningSkeleton />;
+  }
+
+  return (
+    <LearningScreen
+      // Starts at the lesson of the question, also when it is found only later.
+      key={`${linkedQuestion?.id}-${linkedQuestion?.status === "failed"}`}
+      slug={slug}
+      data={courseQuery.data}
+      linkedQuestion={linkedQuestion}
+    />
+  );
 }

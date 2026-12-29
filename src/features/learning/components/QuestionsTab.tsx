@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { LinkedQuestionPanel } from "@/components/LinkedQuestionPanel";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +11,7 @@ import {
 import { AskQuestionForm } from "@/features/learning/components/AskQuestionForm";
 import { QuestionCard } from "@/features/learning/components/QuestionCard";
 import { FilterChips } from "@/components/FilterChips";
+import type { LinkedQuestion } from "@/hooks/useLinkedQuestion";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import { joinPages } from "@/utils/pages";
@@ -20,12 +22,15 @@ interface QuestionsTabProps {
   sectionId: number | undefined;
   /** Left out in a quiz. */
   lectureId: number | undefined;
+  /** Shown before the others. */
+  linkedQuestion: LinkedQuestion | null;
 }
 
 export function QuestionsTab({
   courseId,
   sectionId,
   lectureId,
+  linkedQuestion,
 }: QuestionsTabProps) {
   const { learning, questions: texts } = useMessages();
   const isStudent = useIsStudent();
@@ -44,7 +49,10 @@ export function QuestionsTab({
   const scope =
     options.find(({ value }) => value === selectedScope) ?? options[0];
   const questionsQuery = useLectureQuestionsQuery(scope.value, scope.id);
-  const questions = joinPages(questionsQuery.data?.pages);
+  const isLinkedFound = linkedQuestion?.status === "found";
+  const questions = joinPages(questionsQuery.data?.pages).filter(
+    ({ id }) => !isLinkedFound || id !== linkedQuestion.question.id
+  );
 
   return (
     <div className="space-y-5">
@@ -71,6 +79,12 @@ export function QuestionsTab({
         />
       )}
 
+      {linkedQuestion && (
+        <LinkedQuestionPanel linked={linkedQuestion}>
+          {(question) => <QuestionCard key={question.id} question={question} />}
+        </LinkedQuestionPanel>
+      )}
+
       {questionsQuery.isPending ? (
         <ListCardsSkeleton count={3} />
       ) : questionsQuery.isLoadingError ? (
@@ -79,7 +93,9 @@ export function QuestionsTab({
           onRetry={questionsQuery.refetch}
         />
       ) : questions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{texts.empty}</p>
+        !isLinkedFound && (
+          <p className="text-sm text-muted-foreground">{texts.empty}</p>
+        )
       ) : (
         <ul className="space-y-5">
           {questions.map((question) => (

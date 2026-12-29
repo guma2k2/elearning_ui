@@ -590,6 +590,8 @@ export const en = {
     post: "Post question",
     posted: "Question posted.",
     loadFailed: "Unable to load the questions.",
+    linked: "The question you opened",
+    linkedFailed: "Unable to load the question you opened.",
     empty: "No questions yet.",
     loadMore: "Load more questions",
     noAnswers: "No answers yet.",

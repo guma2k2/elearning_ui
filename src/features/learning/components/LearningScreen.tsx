@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import {
   Tabs,
@@ -17,6 +17,7 @@ import { QuestionsTab } from "@/features/learning/components/QuestionsTab";
 import { useIsWideScreen } from "@/features/learning/hooks/useIsWideScreen";
 import { getItemKey } from "@/utils/itemKey";
 import { getNumberedSections } from "@/features/learning/numberedSections";
+import type { LinkedQuestion } from "@/hooks/useLinkedQuestion";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";
 import type {
@@ -28,9 +29,29 @@ import type {
 interface LearningScreenProps {
   slug: string;
   data: CourseLearnResponse;
+  linkedQuestion: LinkedQuestion | null;
 }
 
-export function LearningScreen({ slug, data }: LearningScreenProps) {
+function getFirstKey(
+  { curriculumId, type }: CourseLearnResponse,
+  linkedQuestion: LinkedQuestion | null
+): string | null {
+  if (linkedQuestion?.status === "found") {
+    return getItemKey({
+      id: linkedQuestion.question.lecture.id,
+      type: "lecture",
+    });
+  }
+  return curriculumId !== null && type !== null
+    ? getItemKey({ id: curriculumId, type })
+    : null;
+}
+
+export function LearningScreen({
+  slug,
+  data,
+  linkedQuestion,
+}: LearningScreenProps) {
   const { course } = data;
   const { learning } = useMessages();
   const isStudent = useIsStudent();
@@ -39,12 +60,10 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
 
   const mainRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   // Set once, so loading the course again does not move the student.
-  const [selectedKey, setSelectedKey] = useState(() =>
-    data.curriculumId !== null && data.type !== null
-      ? getItemKey({ id: data.curriculumId, type: data.type })
-      : null
-  );
+  const [firstKey] = useState(() => getFirstKey(data, linkedQuestion));
+  const [selectedKey, setSelectedKey] = useState(firstKey);
 
   const sections = getNumberedSections(course.sections);
   const lessons = sections.flatMap((section) =>
@@ -65,11 +84,18 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
   );
   const [search, setSearch] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [selectedTab, setSelectedTab] = useState("overview");
+  const [selectedTab, setSelectedTab] = useState(
+    linkedQuestion ? "qa" : "overview"
+  );
   const [currentSecond, setCurrentSecond] = useState(0);
   const [startSecond, setStartSecond] = useState<number>();
   const activeTab =
     isWide && selectedTab === "lessons" ? "overview" : selectedTab;
+
+  const hasLinkedQuestion = linkedQuestion !== null;
+  useEffect(() => {
+    if (hasLinkedQuestion) tabsRef.current?.scrollIntoView();
+  }, [hasLinkedQuestion]);
 
   // The lesson scrolls on its own beside the list, and with the page without it.
   const scrollToTop = () => {
@@ -185,59 +211,62 @@ export function LearningScreen({ slug, data }: LearningScreenProps) {
             </p>
           )}
 
-          <Tabs
-            value={activeTab}
-            onValueChange={setSelectedTab}
-            className="mx-auto max-w-3xl px-4 pb-12 pt-6 sm:px-6"
-          >
-            <TabsList aria-label={learning.details}>
-              {!isWide && (
-                <TabsTrigger value="lessons">{learning.lessons}</TabsTrigger>
-              )}
-              <TabsTrigger value="overview">{learning.overview}</TabsTrigger>
-              {isStudent && (
-                <TabsTrigger value="notes">{learning.notes}</TabsTrigger>
-              )}
-              <TabsTrigger value="qa">{learning.questions}</TabsTrigger>
-            </TabsList>
+          <div ref={tabsRef}>
+            <Tabs
+              value={activeTab}
+              onValueChange={setSelectedTab}
+              className="mx-auto max-w-3xl px-4 pb-12 pt-6 sm:px-6"
+            >
+              <TabsList aria-label={learning.details}>
+                {!isWide && (
+                  <TabsTrigger value="lessons">{learning.lessons}</TabsTrigger>
+                )}
+                <TabsTrigger value="overview">{learning.overview}</TabsTrigger>
+                {isStudent && (
+                  <TabsTrigger value="notes">{learning.notes}</TabsTrigger>
+                )}
+                <TabsTrigger value="qa">{learning.questions}</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="lessons" className="-mx-4 pt-0 sm:-mx-6">
-              <LessonList {...listProps} />
-            </TabsContent>
+              <TabsContent value="lessons" className="-mx-4 pt-0 sm:-mx-6">
+                <LessonList {...listProps} />
+              </TabsContent>
 
-            <TabsContent value="overview" className="space-y-3 break-words">
-              <h2 className="text-lg font-semibold">{learning.about}</h2>
-              {course.headline && (
-                <p className="font-medium">{course.headline}</p>
-              )}
-              {course.description && (
-                <p className="whitespace-pre-line leading-relaxed">
-                  {course.description}
-                </p>
-              )}
-            </TabsContent>
+              <TabsContent value="overview" className="space-y-3 break-words">
+                <h2 className="text-lg font-semibold">{learning.about}</h2>
+                {course.headline && (
+                  <p className="font-medium">{course.headline}</p>
+                )}
+                {course.description && (
+                  <p className="whitespace-pre-line leading-relaxed">
+                    {course.description}
+                  </p>
+                )}
+              </TabsContent>
 
-            <TabsContent value="notes">
-              <NotesTab
-                courseId={course.id}
-                sectionId={activeLesson?.section.id}
-                lectureId={currentLectureId}
-                hasVideo={
-                  activeItem?.type === "lecture" && Boolean(activeItem.videoId)
-                }
-                currentSecond={currentSecond}
-                onOpen={handleOpenNote}
-              />
-            </TabsContent>
+              <TabsContent value="notes">
+                <NotesTab
+                  courseId={course.id}
+                  sectionId={activeLesson?.section.id}
+                  lectureId={currentLectureId}
+                  hasVideo={
+                    activeItem?.type === "lecture" && Boolean(activeItem.videoId)
+                  }
+                  currentSecond={currentSecond}
+                  onOpen={handleOpenNote}
+                />
+              </TabsContent>
 
-            <TabsContent value="qa">
-              <QuestionsTab
-                courseId={course.id}
-                sectionId={activeLesson?.section.id}
-                lectureId={currentLectureId}
-              />
-            </TabsContent>
-          </Tabs>
+              <TabsContent value="qa">
+                <QuestionsTab
+                  courseId={course.id}
+                  sectionId={activeLesson?.section.id}
+                  lectureId={currentLectureId}
+                  linkedQuestion={selectedKey === firstKey ? linkedQuestion : null}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
         </main>
 
         {isWide && isSidebarOpen && <LessonSidebar {...listProps} />}

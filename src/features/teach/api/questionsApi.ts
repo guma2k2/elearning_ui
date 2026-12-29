@@ -12,7 +12,7 @@ import { answerEndpoint } from "@/utils/user";
 
 const PAGE_SIZE = 20;
 
-const questionsKey = (courseId: number) =>
+export const questionsKey = (courseId: number) =>
   ["teach", "questions", courseId] as const;
 
 /** Without a section, it loads the questions of the whole course. */
