@@ -5,15 +5,19 @@ interface UnsavedState {
   names: Partial<Record<string, string>>;
   /** Waits until the user decides whether to lose `name`. */
   pendingLeave: { name: string; leave: () => void } | null;
+  /** Goes up when a link gives up unsaved changes. It may lead to the same page. */
+  discardCount: number;
   setUnsaved: (id: string, name: string | null) => void;
   /** Runs at once when nothing is unsaved. With ids, only those forms count. */
   requestLeave: (leave: () => void, ids?: string[]) => void;
   clearPendingLeave: () => void;
+  discardUnsaved: () => void;
 }
 
 export const useUnsavedStore = create<UnsavedState>((set, get) => ({
   names: {},
   pendingLeave: null,
+  discardCount: 0,
   setUnsaved: (id, name) =>
     set((state) => {
       const names = { ...state.names };
@@ -33,4 +37,9 @@ export const useUnsavedStore = create<UnsavedState>((set, get) => ({
     }
   },
   clearPendingLeave: () => set({ pendingLeave: null }),
+  discardUnsaved: () =>
+    set(({ names, discardCount }) => ({
+      discardCount:
+        Object.keys(names).length > 0 ? discardCount + 1 : discardCount,
+    })),
 }));

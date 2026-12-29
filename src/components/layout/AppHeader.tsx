@@ -8,6 +8,7 @@ import { CategoryMenu } from "@/components/layout/CategoryMenu";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { LanguageMenu } from "@/components/layout/LanguageMenu";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { NotificationMenu } from "@/components/layout/NotificationMenu";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useMessages } from "@/i18n/LanguageProvider";
@@ -73,7 +74,10 @@ export function AppHeader() {
               <Skeleton className="h-8 w-20" />
             </div>
           ) : user ? (
-            <AccountMenu user={user} />
+            <>
+              <NotificationMenu />
+              <AccountMenu user={user} />
+            </>
           ) : (
             <>
               <Button variant="ghost" size="sm" asChild>

@@ -8,12 +8,17 @@ import { useUnsavedStore } from "@/store/unsavedStore";
 type GuardedLinkProps = Omit<
   ComponentProps<typeof Link>,
   "href" | "onNavigate"
-> & { href: string };
+> & {
+  href: string;
+  /** Runs just before the page changes, and not when the user stays. */
+  onLeave?: () => void;
+};
 
 /** Asks before it leaves a page with unsaved changes. */
-export function GuardedLink({ href, ...props }: GuardedLinkProps) {
+export function GuardedLink({ href, onLeave, ...props }: GuardedLinkProps) {
   const router = useRouter();
   const requestLeave = useUnsavedStore((state) => state.requestLeave);
+  const discardUnsaved = useUnsavedStore((state) => state.discardUnsaved);
 
   return (
     <Link
@@ -21,7 +26,11 @@ export function GuardedLink({ href, ...props }: GuardedLinkProps) {
       href={href}
       onNavigate={(event) => {
         event.preventDefault();
-        requestLeave(() => router.push(href));
+        requestLeave(() => {
+          discardUnsaved();
+          onLeave?.();
+          router.push(href);
+        });
       }}
     />
   );

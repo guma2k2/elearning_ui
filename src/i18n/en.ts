@@ -69,6 +69,32 @@ export const en = {
     signOut: "Sign out",
     signedOut: "Signed out.",
   },
+  notifications: {
+    title: "Notifications",
+    titleWithCount: (count: number) => `Notifications, ${count} unread`,
+    unread: "Unread",
+    markAllRead: "Mark all as read",
+    markAllFailed: "Unable to mark them as read. Please try again.",
+    loadFailed: "Unable to load the notifications.",
+    loadMore: "Load more",
+    empty: "No notifications yet",
+    someone: "Someone",
+    purchaseCompleted: "Your courses are ready",
+    andMore: (title: string, others: number) => `${title} and ${others} more`,
+    newQuestion: (name: string) => `New question from ${name}`,
+    newAnswer: (name: string) => `${name} answered your question`,
+    wroteAgain: (name: string) => `${name} wrote again`,
+    courseReviewed: {
+      APPROVED: "Your course is approved",
+      REFUSED: "Your course needs changes",
+      TAKEN_DOWN: "Your course was taken off sale",
+    },
+    paymentAction: {
+      REFUND: "A refund to send",
+      REVIEW: "A payment to check",
+      TRANSACTION: "A transfer without an order",
+    },
+  },
   cart: {
     title: "Shopping cart",
     titleWithCount: (count: number) =>

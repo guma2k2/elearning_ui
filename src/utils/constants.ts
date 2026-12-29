@@ -69,6 +69,8 @@ export const PASSWORD_POLICY_QUERY_KEY = ["password-policy"] as const;
 
 export const TWO_STEP_QUERY_KEY = ["two-step"] as const;
 
+export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
+
 export const SESSIONS_QUERY_KEY = ["sessions"] as const;
 
 export const ORDER_STATUS = {
