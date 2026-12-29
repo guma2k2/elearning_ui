@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <LoginForm
       redirectTo={Array.isArray(redirect) ? redirect[0] : redirect}
-      socialErrorCode={Array.isArray(error) ? error[0] : error}
+      returnedErrorCode={Array.isArray(error) ? error[0] : error}
     />
   );
 }

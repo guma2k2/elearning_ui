@@ -30,7 +30,12 @@ export interface UserSummary {
 /** The API's answer to a login and to a student's password or email change. */
 export type LoginResponse =
   | { mfaRequired: false; token: string; user: AuthUser }
-  | { mfaRequired: true; token: null; user: null };
+  | { mfaRequired: true; challengeId: string };
+
+/** What the browser gets of it. Without a user, the sign-in still needs a code. */
+export interface SignInResult {
+  user: AuthUser | null;
+}
 
 export interface LoginRequest {
   email: string;

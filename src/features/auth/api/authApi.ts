@@ -1,18 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
 import { saveAccountSettings } from "@/services/accountSettings";
 import { authBffClient, axiosClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
 import { useCodeSentStore } from "@/store/codeSentStore";
-import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  SIGN_IN_ENDED_CODES,
+  getApiErrorCode,
+} from "@/types/api";
 import type {
   AuthUser,
   LoginRequest,
   OutboundAuthRequest,
   RegisterRequest,
+  SignInResult,
   UpdatePasswordRequest,
   VerifyRequest,
   VerifyType,
@@ -21,6 +25,7 @@ import {
   ROUTES,
   getHomeRouteForRole,
   getSafeRedirectPath,
+  withRedirect,
   type SocialProvider,
 } from "@/utils/constants";
 import { getBrowserTimeZone } from "@/utils/format";
@@ -35,24 +40,60 @@ async function saveMissingTimeZone(user: AuthUser): Promise<void> {
   }
 }
 
-export function useLoginMutation(redirectTo?: string) {
+function useOpenAccount(redirectTo?: string) {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
 
+  return (user: AuthUser) => {
+    setUser(user);
+    void saveMissingTimeZone(user);
+    const safeRedirect = getSafeRedirectPath(redirectTo);
+    router.push(safeRedirect ?? getHomeRouteForRole(user.role));
+    router.refresh();
+  };
+}
+
+export function useLoginMutation(redirectTo?: string) {
+  const router = useRouter();
+  const openAccount = useOpenAccount(redirectTo);
+
   return useMutation({
     mutationFn: async (data: LoginRequest) => {
+      const response = await authBffClient.post<SignInResult>("/login", data);
+      return response.data.user;
+    },
+    onSuccess: (user) => {
+      if (user) {
+        openAccount(user);
+      } else {
+        router.push(withRedirect(ROUTES.LOGIN_CODE, redirectTo));
+      }
+    },
+  });
+}
+
+export function useSignInCodeMutation(redirectTo?: string) {
+  const router = useRouter();
+  const openAccount = useOpenAccount(redirectTo);
+
+  return useMutation({
+    mutationFn: async (data: { code: string }) => {
       const response = await authBffClient.post<{ user: AuthUser }>(
-        "/login",
+        "/mfa",
         data
       );
       return response.data.user;
     },
-    onSuccess: (user) => {
-      setUser(user);
-      void saveMissingTimeZone(user);
-      const safeRedirect = getSafeRedirectPath(redirectTo);
-      router.push(safeRedirect ?? getHomeRouteForRole(user.role));
-      router.refresh();
+    onSuccess: openAccount,
+    onError: (error) => {
+      const code = getApiErrorCode(error);
+      if (!code || !SIGN_IN_ENDED_CODES.includes(code)) return;
+      const params = new URLSearchParams({
+        // On the sign-in page, "auth_error" means a wrong password.
+        error: code === API_ERROR_CODES.AUTH_ERROR ? "account_changed" : code,
+        ...(redirectTo && { redirect: redirectTo }),
+      });
+      router.replace(`${ROUTES.LOGIN}?${params.toString()}`);
     },
   });
 }
@@ -77,13 +118,17 @@ export function useOutboundAuthMutation() {
 
   return useMutation({
     mutationFn: async (data: OutboundAuthRequest) => {
-      const response = await authBffClient.post<{ user: AuthUser }>(
+      const response = await authBffClient.post<SignInResult>(
         "/outbound",
         data
       );
       return response.data.user;
     },
     onSuccess: (user) => {
+      if (!user) {
+        router.replace(ROUTES.LOGIN_CODE);
+        return;
+      }
       setUser(user);
       void saveMissingTimeZone(user);
       router.replace(getHomeRouteForRole(user.role));
@@ -93,23 +138,6 @@ export function useOutboundAuthMutation() {
       // The sign-in page explains the code.
       const code = getApiErrorCode(error) ?? API_ERROR_CODES.INTERNAL_ERROR;
       router.replace(`${ROUTES.LOGIN}?error=${encodeURIComponent(code)}`);
-    },
-  });
-}
-
-export function useLogoutMutation() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const clearAuth = useAuthStore((state) => state.clearAuth);
-
-  return useMutation({
-    mutationFn: () => authBffClient.post("/logout"),
-    onSuccess: () => {
-      clearAuth();
-      queryClient.clear();
-      toast.success("Signed out.");
-      router.push(ROUTES.LOGIN);
-      router.refresh();
     },
   });
 }

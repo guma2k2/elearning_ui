@@ -20,11 +20,11 @@ import { ROUTES, withRedirect } from "@/utils/constants";
 
 interface LoginFormProps {
   redirectTo?: string;
-  /** Why Google or GitHub could not sign the person in. */
-  socialErrorCode?: string;
+  /** Why the person came back from Google, GitHub or the page for the code. */
+  returnedErrorCode?: string;
 }
 
-export function LoginForm({ redirectTo, socialErrorCode }: LoginFormProps) {
+export function LoginForm({ redirectTo, returnedErrorCode }: LoginFormProps) {
   const messages = useMessages();
   const { auth, common } = messages;
   const loginMutation = useLoginMutation(redirectTo);
@@ -62,7 +62,7 @@ export function LoginForm({ redirectTo, socialErrorCode }: LoginFormProps) {
         />
       ) : (
         loginMutation.isIdle &&
-        socialErrorCode && <SignInError code={socialErrorCode} />
+        returnedErrorCode && <SignInError code={returnedErrorCode} />
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>

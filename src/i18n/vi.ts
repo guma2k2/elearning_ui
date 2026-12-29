@@ -360,9 +360,13 @@ export const vi: Messages = {
         title: "Tài khoản này đã bị vô hiệu hóa",
         text: "Vui lòng liên hệ bộ phận hỗ trợ.",
       },
-      mfa_not_supported: {
-        title: "Tài khoản này dùng đăng nhập hai bước",
-        text: "Bạn chưa thể đăng nhập tài khoản này trên trang web. Vui lòng liên hệ bộ phận hỗ trợ.",
+      mfa_challenge_expired: {
+        title: "Lần đăng nhập này mất quá nhiều thời gian",
+        text: "Vui lòng bắt đầu lại.",
+      },
+      account_changed: {
+        title: "Tài khoản của bạn vừa thay đổi",
+        text: "Vui lòng đăng nhập lại.",
       },
       staff_password_login_required: {
         title: "Hãy dùng mật khẩu",
@@ -381,6 +385,12 @@ export const vi: Messages = {
         text: "Hãy thử lại, hoặc đăng nhập bằng email và mật khẩu.",
       },
     },
+    appCodeTitle: "Nhập mã của bạn",
+    appCodeText: "Mở ứng dụng xác thực và nhập mã 6 chữ số của tài khoản này.",
+    appCodeWrong: "Mã không đúng hoặc đã được dùng. Hãy đợi mã tiếp theo trong ứng dụng.",
+    tooManyCodesTitle: "Sai mã quá nhiều lần",
+    tooManyCodesText: "Hãy đợi 15 phút rồi đăng nhập lại.",
+    lostPhone: "Bạn bị mất điện thoại? Quản trị viên có thể tắt đăng nhập hai bước cho bạn.",
     notVerifiedSocial:
       "Hãy đăng nhập bằng email và mật khẩu, chúng tôi sẽ gửi cho bạn mã mới.",
     registerText: "Bạn cần tài khoản để mua khóa học hoặc học khóa miễn phí.",

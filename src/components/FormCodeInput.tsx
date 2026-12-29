@@ -13,7 +13,7 @@ type FormCodeInputProps<
 > = FormControlProps<TFieldValues, TName, TTransformedValues> &
   Pick<ComponentProps<typeof Input>, "autoFocus" | "onChange">;
 
-/** For a code from an email. Everything except digits is removed while typing. */
+/** For a code from an email or an authenticator app. Everything except digits is removed while typing. */
 export function FormCodeInput<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
