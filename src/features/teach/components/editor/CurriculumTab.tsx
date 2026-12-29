@@ -4,10 +4,10 @@ import { useState } from "react";
 import { HelpCircle, Plus, Video } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { LectureDialog } from "@/features/admin/components/LectureDialog";
-import { QuestionDialog } from "@/features/admin/components/QuestionDialog";
-import { QuizDialog } from "@/features/admin/components/QuizDialog";
-import { SectionDialog } from "@/features/admin/components/SectionDialog";
+import { LectureDialog } from "@/features/teach/components/editor/LectureDialog";
+import { QuestionDialog } from "@/features/teach/components/editor/QuestionDialog";
+import { QuizDialog } from "@/features/teach/components/editor/QuizDialog";
+import { SectionDialog } from "@/features/teach/components/editor/SectionDialog";
 import type {
   AdminCourse,
   LectureItem,

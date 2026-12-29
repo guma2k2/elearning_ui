@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { PostForm } from "@/components/PostForm";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   useDeleteNoteMutation,
   useUpdateNoteMutation,
 } from "@/features/learning/api/learningApi";
-import { PostForm } from "@/features/learning/components/PostForm";
 import { MAX_NOTE_LENGTH } from "@/features/learning/schemas/learningSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Note } from "@/types/learning";

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Home, type LucideIcon } from "lucide-react";
+import { GuardedLink } from "@/components/layout/GuardedLink";
 import { Badge } from "@/components/ui/Badge";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { ROUTES } from "@/utils/constants";
@@ -52,7 +52,7 @@ export function AdminSidebar({
         {items.map((item) => {
           const active = item.href === activeHref;
           return (
-            <Link
+            <GuardedLink
               key={item.href}
               href={item.href}
               onClick={onNavigate}
@@ -64,15 +64,19 @@ export function AdminSidebar({
             >
               <item.icon className="h-4 w-4 shrink-0" aria-hidden />
               {item.label}
-            </Link>
+            </GuardedLink>
           );
         })}
       </nav>
       <div className="border-t border-inverse-raised p-3">
-        <Link href={ROUTES.HOME} className={cn(LINK_CLASS, IDLE_LINK_CLASS)}>
+        <GuardedLink
+          href={ROUTES.HOME}
+          onClick={onNavigate}
+          className={cn(LINK_CLASS, IDLE_LINK_CLASS)}
+        >
           <Home className="h-4 w-4" aria-hidden />
           {staff.storefront}
-        </Link>
+        </GuardedLink>
       </div>
     </aside>
   );

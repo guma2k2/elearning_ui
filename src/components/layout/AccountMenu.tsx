@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,6 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import { GuardedLink } from "@/components/layout/GuardedLink";
 import { Button } from "@/components/ui/Button";
 import {
   DropdownMenu,
@@ -22,6 +22,7 @@ import {
 import { useMessages } from "@/i18n/LanguageProvider";
 import { authBffClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
+import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AuthUser } from "@/types/auth";
 import { ADMIN_ROUTES, ROUTES, isAdminRole } from "@/utils/constants";
 
@@ -38,6 +39,7 @@ export function AccountMenu({
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearAuth = useAuthStore((state) => state.clearAuth);
+  const requestLeave = useUnsavedStore((state) => state.requestLeave);
   const { header } = useMessages();
   const name = `${user.firstName} ${user.lastName}`;
   const isStaff = isAdminRole(user.role);
@@ -71,44 +73,44 @@ export function AccountMenu({
       }
     >
       <DropdownMenuItem asChild>
-        <Link href={isStaff ? ADMIN_ROUTES.PROFILE : ROUTES.PROFILE}>
+        <GuardedLink href={isStaff ? ADMIN_ROUTES.PROFILE : ROUTES.PROFILE}>
           <User className="h-4 w-4" />
           {header.profile}
-        </Link>
+        </GuardedLink>
       </DropdownMenuItem>
       {isStaff ? (
         <DropdownMenuItem asChild>
           {isInStaffArea ? (
-            <Link href={ROUTES.HOME}>
+            <GuardedLink href={ROUTES.HOME}>
               <Eye className="h-4 w-4" />
               {header.goToWebsite}
-            </Link>
+            </GuardedLink>
           ) : (
-            <Link href={ROUTES.ADMIN}>
+            <GuardedLink href={ROUTES.ADMIN}>
               <ShieldCheck className="h-4 w-4" />
               {header.admin}
-            </Link>
+            </GuardedLink>
           )}
         </DropdownMenuItem>
       ) : (
         <>
           <DropdownMenuItem asChild className="lg:hidden">
-            <Link href={ROUTES.MY_LEARNING}>
+            <GuardedLink href={ROUTES.MY_LEARNING}>
               <BookOpen className="h-4 w-4" />
               {header.myLearning}
-            </Link>
+            </GuardedLink>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={ROUTES.PURCHASE_HISTORY}>
+            <GuardedLink href={ROUTES.PURCHASE_HISTORY}>
               <ReceiptText className="h-4 w-4" />
               {header.purchaseHistory}
-            </Link>
+            </GuardedLink>
           </DropdownMenuItem>
         </>
       )}
       <DropdownMenuSeparator />
       <DropdownMenuItem
-        onClick={() => logoutMutation.mutate()}
+        onClick={() => requestLeave(() => logoutMutation.mutate())}
         disabled={logoutMutation.isPending}
       >
         <LogOut className="h-4 w-4" />

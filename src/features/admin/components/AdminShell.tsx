@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -19,10 +18,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { AdminNavItem } from "@/components/layout/AdminSidebar";
+import { GuardedLink } from "@/components/layout/GuardedLink";
 import { StaffLayout } from "@/components/layout/StaffLayout";
 import { Button } from "@/components/ui/Button";
 import { authBffClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
+import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AuthUser } from "@/types/auth";
 import { ADMIN_ROUTES, ROUTES } from "@/utils/constants";
 
@@ -48,6 +49,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearAuth = useAuthStore((state) => state.clearAuth);
+  const requestLeave = useUnsavedStore((state) => state.requestLeave);
   const storeUser = useAuthStore((state) => state.user);
   const activeUser = storeUser ?? user;
 
@@ -69,17 +71,17 @@ export function AdminShell({ user, children }: AdminShellProps) {
       className="bg-muted/30"
       tools={
         <div className="ml-auto flex items-center gap-3">
-          <Link
+          <GuardedLink
             href={ADMIN_ROUTES.PROFILE}
             className="hidden rounded-md text-sm font-medium hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:inline"
           >
             {activeUser.firstName} {activeUser.lastName}
-          </Link>
+          </GuardedLink>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => logoutMutation.mutate()}
+            onClick={() => requestLeave(() => logoutMutation.mutate())}
             disabled={logoutMutation.isPending}
           >
             <LogOut className="h-4 w-4" />

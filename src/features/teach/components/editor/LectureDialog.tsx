@@ -14,11 +14,11 @@ import {
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
 import { FileUpload } from "@/components/ui/FileUpload";
-import { useSaveLecture } from "@/features/admin/hooks/useSaveLecture";
+import { useSaveLecture } from "@/features/teach/api/useSaveLecture";
 import {
   createLectureSchema,
   type LectureFormValues,
-} from "@/features/admin/schemas/adminSchemas";
+} from "@/features/teach/schemas/curriculumSchemas";
 import type { LectureItem } from "@/types/course";
 import { MAX_VIDEO_MB, VIDEO_TYPES, readVideoDuration } from "@/utils/media";
 

@@ -11,44 +11,46 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { useSaveSectionMutation } from "@/features/admin/api/adminApi";
+import { useSaveQuizMutation } from "@/features/teach/api/curriculumApi";
 import {
-  sectionSchema,
-  type SectionFormValues,
-} from "@/features/admin/schemas/adminSchemas";
-import type { AdminCourse, Section } from "@/types/course";
+  quizSchema,
+  type QuizFormValues,
+} from "@/features/teach/schemas/curriculumSchemas";
+import type { QuizItem } from "@/types/course";
 
-interface SectionDialogProps {
-  course: AdminCourse;
-  section?: Section;
+interface QuizDialogProps {
+  courseId: number;
+  sectionId: number;
+  quiz?: QuizItem;
   onClose: () => void;
 }
 
-export function SectionDialog({
-  course,
-  section,
+export function QuizDialog({
+  courseId,
+  sectionId,
+  quiz,
   onClose,
-}: SectionDialogProps) {
-  const saveMutation = useSaveSectionMutation(course.id);
-  const { control, handleSubmit } = useForm<SectionFormValues>({
-    resolver: zodResolver(sectionSchema),
+}: QuizDialogProps) {
+  const saveMutation = useSaveQuizMutation(courseId);
+  const { control, handleSubmit } = useForm<QuizFormValues>({
+    resolver: zodResolver(quizSchema),
     defaultValues: {
-      title: section?.title ?? "",
-      objective: section?.objective ?? "",
-      number: section?.number ?? course.sections.length + 1,
+      title: quiz?.title ?? "",
+      description: quiz?.description ?? "",
+      number: quiz?.number ?? 1,
     },
   });
 
-  const onSave = (values: SectionFormValues) =>
+  const onSave = (values: QuizFormValues) =>
     saveMutation.mutate(
-      { id: section?.id, payload: { ...values, courseId: course.id } },
+      { id: quiz?.id, payload: { ...values, sectionId } },
       { onSuccess: onClose }
     );
 
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogHeader>
-        <DialogTitle>{section ? "Edit section" : "Add section"}</DialogTitle>
+        <DialogTitle>{quiz ? "Edit quiz" : "Add quiz"}</DialogTitle>
       </DialogHeader>
       <form onSubmit={handleSubmit(onSave)} noValidate>
         <FieldGroup className="gap-4">
@@ -61,14 +63,14 @@ export function SectionDialog({
           />
           <FormTextarea
             control={control}
-            name="objective"
-            label="Objective"
-            rows={2}
+            name="description"
+            label="Description"
+            rows={3}
           />
         </FieldGroup>
         <DialogFooter>
           <Button type="submit" disabled={saveMutation.isPending}>
-            Save section
+            Save quiz
           </Button>
         </DialogFooter>
       </form>

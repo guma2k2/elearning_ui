@@ -1,7 +1,7 @@
-import { useWatch, type Control } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { FormBase, FormRadioGroup } from "@/components/Form";
 import { Input } from "@/components/ui/Input";
-import type { NewCourseFormValues } from "@/features/teach/schemas/teachSchemas";
+import type { PriceFormValues } from "@/features/teach/schemas/teachSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
 
 /** Longer numbers would lose digits. */
@@ -11,11 +11,9 @@ function groupDigits(digits: string): string {
   return digits && Number(digits).toLocaleString("vi-VN");
 }
 
-export function PriceFields({
-  control,
-}: {
-  control: Control<NewCourseFormValues>;
-}) {
+/** Belongs inside a FormProvider, because two different forms have a price. */
+export function PriceFields() {
+  const { control } = useFormContext<PriceFormValues>();
   const { common, search, teach } = useMessages();
   const priceKind = useWatch({ control, name: "priceKind" });
 

@@ -14,6 +14,26 @@ export const IMAGE_TYPES: readonly string[] = [
   "image/gif",
 ];
 export const MAX_IMAGE_MB = 5;
+
+/** For the profile photo and the cover of a course. */
+export const PHOTO_TYPES: readonly string[] = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+export interface ChosenPhoto {
+  file: File;
+  url: string;
+}
+
+/** Returns null for a file that is not allowed. */
+export function choosePhoto(file: File): ChosenPhoto | null {
+  const isAllowed =
+    PHOTO_TYPES.includes(file.type) && file.size <= MAX_IMAGE_MB * 1024 * 1024;
+  return isAllowed ? { file, url: URL.createObjectURL(file) } : null;
+}
+
 export const IMAGE_HINT = "JPG, PNG, WebP, AVIF or GIF, up to 5 MB";
 
 export async function uploadImage(file: File): Promise<string> {

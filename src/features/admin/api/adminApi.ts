@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
-  type QueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { adminKeys } from "@/features/admin/api/adminKeys";
@@ -28,39 +26,21 @@ import type {
   CategoryPost,
   ChangeOwnEmailRequest,
   CouponPost,
-  CourseAction,
   CourseAssignPromotion,
   CourseCreateInput,
   CourseStatistic,
-  CourseUpdatePayload,
   DashboardStats,
   OrderFilters,
   Promotion,
   PromotionPost,
-  QuestionPost,
-  QuizPost,
-  SectionPost,
   TimeStatistic,
 } from "@/types/admin";
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { Category, CategoryWithChildren } from "@/types/category";
-import type { AdminCourse } from "@/types/course";
-import type {
-  AnswerLecture,
-  AnswerLecturePost,
-  QuestionLecture,
-} from "@/types/learning";
 import type { AdminReview } from "@/types/review";
 import { ORDER_STATUS, STAFF_COURSES_QUERY_KEY } from "@/utils/constants";
 import { getBrowserTimeZone } from "@/utils/format";
 import { uploadImage } from "@/utils/media";
-import { answerEndpoint } from "@/utils/user";
-
-const COURSE_CHANGED_CODES: readonly string[] = [
-  API_ERROR_CODES.INVALID_COURSE_STATUS,
-  API_ERROR_CODES.COURSE_UNDER_REVIEW,
-  API_ERROR_CODES.COURSE_CONTENT_CHANGED,
-];
 
 function getYearRange(year: number) {
   return { from: `${year}-01-01T00:00:00`, to: `${year}-12-31T23:59:59` };
@@ -333,45 +313,7 @@ export function useDeleteCategoryMutation() {
   });
 }
 
-// Courses & Curriculum
-export function useAdminCourseDetailQuery(courseId: number) {
-  return useQuery({
-    queryKey: adminKeys.courseDetail(courseId),
-    queryFn: async () => {
-      const res = await axiosClient.get<AdminCourse>(
-        `/admin/courses/${courseId}`
-      );
-      return res.data;
-    },
-    // An admin approves the version on the screen, so it is only replaced after
-    // an action on this page.
-    staleTime: Infinity,
-    gcTime: 0,
-  });
-}
-
-function invalidateCourse(queryClient: QueryClient, courseId: number) {
-  void queryClient.invalidateQueries({
-    queryKey: STAFF_COURSES_QUERY_KEY,
-  });
-  return queryClient.invalidateQueries({
-    queryKey: adminKeys.courseDetail(courseId),
-  });
-}
-
-/** Shows the error, and loads the course again when someone else changed it first. */
-export function handleCourseError(
-  queryClient: QueryClient,
-  courseId: number,
-  error: unknown,
-  fallback: string
-) {
-  toast.error(getApiErrorMessage(error, fallback));
-  if (COURSE_CHANGED_CODES.includes(getApiErrorCode(error) ?? "")) {
-    return invalidateCourse(queryClient, courseId);
-  }
-}
-
+// Courses
 export function useCreateCourseMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -385,62 +327,6 @@ export function useCreateCourseMutation() {
   });
 }
 
-export function useUpdateCourseMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      payload: Omit<CourseUpdatePayload, "image">;
-      imageFile?: File | null;
-    }) => {
-      const image = input.imageFile
-        ? await uploadImage(input.imageFile)
-        : "";
-      await axiosClient.put(`/admin/courses/${courseId}`, {
-        ...input.payload,
-        image,
-      });
-    },
-    onSuccess: () => {
-      toast.success("Course updated.");
-      return invalidateCourse(queryClient, courseId);
-    },
-    onError: (err) =>
-      handleCourseError(queryClient, courseId, err, "Unable to update course."),
-  });
-}
-
-function sendCourseAction(courseId: number, action: CourseAction) {
-  const url = `/admin/courses/${courseId}`;
-  switch (action.type) {
-    case "submit":
-    case "unpublish":
-      return axiosClient.post(`${url}/${action.type}`);
-    case "approve":
-      return axiosClient.put(`${url}/status`, {
-        status: "PUBLISHED",
-        contentUpdatedAt: action.contentUpdatedAt ?? undefined,
-      });
-    case "refuse":
-      return axiosClient.put(`${url}/status`, {
-        status: "UNPUBLISHED",
-        reason: action.reason,
-      });
-  }
-}
-
-export function useCourseActionMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (action: CourseAction) => sendCourseAction(courseId, action),
-    onSuccess: () => {
-      toast.success("Course status updated.");
-      return invalidateCourse(queryClient, courseId);
-    },
-    onError: (err) =>
-      handleCourseError(queryClient, courseId, err, "Unable to update status."),
-  });
-}
-
 export function useDeleteCourseMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -450,104 +336,6 @@ export function useDeleteCourseMutation() {
     // Also after an error, because someone else may have deleted it first.
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
-    },
-  });
-}
-
-export function useSaveSectionMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: SectionPost }) =>
-      id
-        ? axiosClient.put(`/admin/sections/${id}`, payload)
-        : axiosClient.post("/admin/sections", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
-      toast.success("Section saved.");
-    },
-    onError: (err) =>
-      handleCourseError(queryClient, courseId, err, "Unable to save section."),
-  });
-}
-
-export function useSaveQuizMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: QuizPost }) =>
-      id
-        ? axiosClient.put(`/admin/quizzes/${id}`, payload)
-        : axiosClient.post("/admin/quizzes", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
-      toast.success("Quiz saved.");
-    },
-    onError: (err) =>
-      handleCourseError(queryClient, courseId, err, "Unable to save quiz."),
-  });
-}
-
-export function useSaveQuestionMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: QuestionPost }) =>
-      id
-        ? axiosClient.put(`/admin/questions/${id}`, payload)
-        : axiosClient.post("/admin/questions", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.courseDetail(courseId) });
-      toast.success("Question saved.");
-    },
-    onError: (err) =>
-      handleCourseError(queryClient, courseId, err, "Unable to save question."),
-  });
-}
-
-// Instructor Q&A
-export function useAdminCourseQuestionsQuery(courseId: number) {
-  return useInfiniteQuery({
-    queryKey: adminKeys.courseQuestions(courseId),
-    initialPageParam: 0,
-    queryFn: async ({ pageParam }) => {
-      const res = await axiosClient.get<PageResponse<QuestionLecture>>(
-        `/question-lecture/course/${courseId}`,
-        { params: { pageNum: pageParam } }
-      );
-      return res.data;
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.pageNumber + 1 < lastPage.totalPages
-        ? lastPage.pageNumber + 1
-        : undefined,
-  });
-}
-
-export function useCreateInstructorAnswerMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: AnswerLecturePost) =>
-      axiosClient.post("/user-answer", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: adminKeys.courseQuestions(courseId),
-      });
-      toast.success("Reply sent.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to send reply.")),
-  });
-}
-
-export function useDeleteInstructorAnswerMutation(courseId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (answer: AnswerLecture) =>
-      axiosClient.delete(`${answerEndpoint(answer.user.role)}/${answer.id}`),
-    onSuccess: () => toast.success("Reply deleted."),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete reply.")),
-    // Also after an error, because someone else may have deleted it first.
-    onSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: adminKeys.courseQuestions(courseId),
-      });
     },
   });
 }

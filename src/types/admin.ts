@@ -167,11 +167,6 @@ export interface CourseCreateInput {
   free: boolean;
 }
 
-export type CourseAction =
-  | { type: "submit" | "unpublish" }
-  | { type: "approve"; contentUpdatedAt: string | null }
-  | { type: "refuse"; reason: string };
-
 export interface AdminOrder extends Order {
   reasonFailed: string | null;
 }

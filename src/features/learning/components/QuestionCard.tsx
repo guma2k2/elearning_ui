@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { PersonAvatar } from "@/components/PersonAvatar";
+import { PostForm } from "@/components/PostForm";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -9,7 +10,6 @@ import {
   useDeleteAnswerMutation,
   useDeleteQuestionMutation,
 } from "@/features/learning/api/learningApi";
-import { PostForm } from "@/features/learning/components/PostForm";
 import { MAX_QUESTION_TEXT_LENGTH } from "@/features/learning/schemas/learningSchemas";
 import { useDateFormat } from "@/hooks/useDateFormat";
 import { useMessages } from "@/i18n/LanguageProvider";

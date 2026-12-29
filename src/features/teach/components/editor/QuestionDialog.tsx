@@ -16,11 +16,11 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { useSaveQuestionMutation } from "@/features/admin/api/adminApi";
+import { useSaveQuestionMutation } from "@/features/teach/api/curriculumApi";
 import {
   questionSchema,
   type QuestionFormValues,
-} from "@/features/admin/schemas/adminSchemas";
+} from "@/features/teach/schemas/curriculumSchemas";
 
 const QUESTION_TYPES = [
   { value: "SINGLE_CHOICE", label: "Single choice (1 correct answer)" },

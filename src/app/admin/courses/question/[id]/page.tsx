@@ -1,22 +1,14 @@
-import { notFound } from "next/navigation";
-import { CourseQuestionsView } from "@/features/admin/components/CourseQuestionsView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { redirect } from "next/navigation";
+import { adminCourseQuestionsRoute } from "@/utils/constants";
 
 interface CourseQuestionsPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function AdminCourseQuestionsPage({
+/** Old links lead to the questions in the course editor. */
+export default async function CourseQuestionsPage({
   params,
 }: CourseQuestionsPageProps) {
   const { id } = await params;
-  const courseId = Number(id);
-  if (!Number.isInteger(courseId) || courseId <= 0) {
-    notFound();
-  }
-  return (
-    <EnglishContent>
-      <CourseQuestionsView courseId={courseId} />
-    </EnglishContent>
-  );
+  redirect(adminCourseQuestionsRoute(id));
 }

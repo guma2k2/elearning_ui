@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Ban, Eye, Search } from "lucide-react";
 import { FormDateTimeInput, FormInput, FormSelect } from "@/components/Form";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { ReasonDialog } from "@/components/ReasonDialog";
 import { Button } from "@/components/ui/Button";
 import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
@@ -18,7 +19,6 @@ import {
   useCancelOrderMutation,
 } from "@/features/admin/api/adminApi";
 import { PagedTable } from "@/features/admin/components/PagedTable";
-import { ReasonDialog } from "@/features/admin/components/ReasonDialog";
 import {
   orderFilterSchema,
   type OrderFilterValues,
