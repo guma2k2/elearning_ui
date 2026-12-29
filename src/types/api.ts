@@ -50,6 +50,7 @@ export const API_ERROR_CODES = {
   SECTION_NOT_FOUND: "section_not_found",
   LECTURE_NOT_FOUND: "lecture_not_found",
   UNAUTHENTICATED: "unauthenticated",
+  INVALID_TOKEN: "invalid_token",
   INVALID_COURSE_STATUS: "invalid_course_status",
   COURSE_UNDER_REVIEW: "course_under_review",
   COURSE_CONTENT_CHANGED: "course_content_changed",

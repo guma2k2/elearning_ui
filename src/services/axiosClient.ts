@@ -32,6 +32,9 @@ export const authBffClient = axios.create({
   },
 });
 
+/** For the other routes of this website's own server. A 401 does not end the session. */
+export const bffClient = axios.create({ baseURL: "/api" });
+
 function isUnauthorized(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 401;
 }

@@ -6,7 +6,7 @@ Web interface for an online learning platform: students find, buy and take cours
 
 ## Running the project
 
-Requires Node.js 20.9 or later and a running backend. Set the backend URL in `.env` with the `BACKEND_URL` variable.
+Requires Node.js 22 or later and a running backend. Set the backend URL in `.env` with the `BACKEND_URL` variable.
 
 ```bash
 npm install

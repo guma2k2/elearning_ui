@@ -8,12 +8,13 @@ import {
 import { axiosClient } from "@/services/axiosClient";
 import type { PageResponse } from "@/types/api";
 import type { AnswerLecture, QuestionLecture } from "@/types/learning";
+import { TEACH_QUESTIONS_QUERY_KEY } from "@/utils/constants";
 import { answerEndpoint } from "@/utils/user";
 
 const PAGE_SIZE = 20;
 
 export const questionsKey = (courseId: number) =>
-  ["teach", "questions", courseId] as const;
+  [...TEACH_QUESTIONS_QUERY_KEY, courseId] as const;
 
 /** Without a section, it loads the questions of the whole course. */
 export function useCourseQuestionsQuery(
