@@ -45,6 +45,15 @@ export function describeTimeZone(timeZone: string): TimeZoneEntry {
   return { timeZone, city, offset: name?.replace("GMT", "") || "+00:00" };
 }
 
+/** For example "(UTC+07:00) Ho Chi Minh City". */
+export function getTimeZoneLabel(
+  { timeZone, city, offset }: TimeZoneEntry,
+  vietnamCity: string
+): string {
+  const name = timeZone === VIETNAM_TIME_ZONE ? vietnamCity : city;
+  return offset === null ? name : `(UTC${offset}) ${name}`;
+}
+
 function toMinutes(offset: string | null): number {
   const [hours, minutes] = (offset ?? "+00:00").slice(1).split(":").map(Number);
   return (offset?.startsWith("-") ? -1 : 1) * (hours * 60 + minutes);

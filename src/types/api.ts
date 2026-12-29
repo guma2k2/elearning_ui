@@ -44,6 +44,9 @@ export const API_ERROR_CODES = {
   COURSE_CONTENT_CHANGED: "course_content_changed",
   INVALID_ORDER_STATUS: "invalid_order_status",
   VIDEO_NOT_FOUND: "video_not_found",
+  COUPON_CODE_DUPLICATED: "coupon_code_duplicated",
+  PROMOTION_NOT_FOUND: "promotion_not_found",
+  PROMOTION_CONFLICT: "promotion_conflict",
 } as const;
 
 // These codes carry technical text that is not suitable for display.

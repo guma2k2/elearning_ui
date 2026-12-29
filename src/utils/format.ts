@@ -50,11 +50,18 @@ export function getBrowserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-/** Converts a UTC time from the API to a datetime-local value in the browser's time zone. */
-export function toDateTimeLocal(utcTimestamp: string): string {
-  const date = new Date(utcTimestamp);
-  const offsetMs = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 19);
+/**
+ * Converts a UTC time from the API to a datetime-local value.
+ * Without a time zone, the browser's is used.
+ */
+export function toDateTimeLocal(
+  utcTimestamp: string,
+  timeZone?: string
+): string {
+  // Swedish dates look like "2026-12-31 23:59:59".
+  return new Date(utcTimestamp)
+    .toLocaleString("sv-SE", { timeZone })
+    .replace(" ", "T");
 }
 
 /** Without a time zone, the browser's is used. */

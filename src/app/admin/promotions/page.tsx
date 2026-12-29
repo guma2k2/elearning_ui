@@ -1,10 +1,12 @@
-import { PromotionsView } from "@/features/admin/components/PromotionsView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { PromotionsView } from "@/features/admin/components/promotions/PromotionsView";
+import { getPageParam, type SearchParams } from "@/utils/listParams";
 
-export default function AdminPromotionsPage() {
-  return (
-    <EnglishContent>
-      <PromotionsView />
-    </EnglishContent>
-  );
+interface AdminPromotionsPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminPromotionsPage({
+  searchParams,
+}: AdminPromotionsPageProps) {
+  return <PromotionsView pageNum={getPageParam(await searchParams)} />;
 }

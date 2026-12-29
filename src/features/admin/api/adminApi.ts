@@ -10,15 +10,10 @@ import { adminKeys } from "@/features/admin/api/adminKeys";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type {
-  AdminCoupon,
   AdminStudent,
   AdminUser,
   AdminUserPayload,
   CategoryPost,
-  CouponPost,
-  CourseAssignPromotion,
-  Promotion,
-  PromotionPost,
 } from "@/types/admin";
 import type { Category, CategoryWithChildren } from "@/types/category";
 import { uploadImage } from "@/utils/media";
@@ -192,110 +187,5 @@ export function useDeleteCategoryMutation() {
       void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "categories"] });
       void queryClient.invalidateQueries({ queryKey: adminKeys.parentCategories() });
     },
-  });
-}
-
-// Coupons
-export function useAdminCouponsQuery(pageNum: number, pageSize: number) {
-  return useQuery({
-    queryKey: adminKeys.coupons(pageNum, pageSize),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<AdminCoupon>>(
-        "/admin/coupons/paging",
-        { params: { pageNum, pageSize } }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useSaveCouponMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: CouponPost }) =>
-      id
-        ? axiosClient.put(`/admin/coupons/${id}`, payload)
-        : axiosClient.post("/admin/coupons", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "coupons"] });
-      toast.success("Coupon saved.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save coupon.")),
-  });
-}
-
-export function useDeleteCouponMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => axiosClient.delete(`/admin/coupons/${id}`),
-    onSuccess: () => toast.success("Coupon deleted."),
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete coupon.")),
-    // Also after an error, because someone else may have deleted it first.
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "coupons"] });
-    },
-  });
-}
-
-// Promotions
-export function useAdminPromotionsQuery(pageNum: number, pageSize: number) {
-  return useQuery({
-    queryKey: adminKeys.promotions(pageNum, pageSize),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<Promotion>>(
-        "/admin/promotions/paging",
-        { params: { pageNum, pageSize } }
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useSavePromotionMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id?: number; payload: PromotionPost }) =>
-      id
-        ? axiosClient.put(`/admin/promotions/${id}`, payload)
-        : axiosClient.post("/admin/promotions", payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "promotions"] });
-      toast.success("Promotion saved.");
-    },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to save promotion.")),
-  });
-}
-
-export function usePromotionCoursesQuery(promotionId: number) {
-  return useQuery({
-    queryKey: adminKeys.promotionCourses(promotionId),
-    queryFn: async () => {
-      const res = await axiosClient.get<CourseAssignPromotion[]>(
-        `/admin/courses/promotions/${promotionId}`
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useToggleCoursePromotionMutation(promotionId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ courseId, assign }: { courseId: number; assign: boolean }) =>
-      assign
-        ? axiosClient.post(
-            `/admin/add/course/${courseId}/to/promotion/${promotionId}`
-          )
-        : axiosClient.delete(
-            `/admin/remove/course/${courseId}/from/promotion/${promotionId}`
-          ),
-    onSuccess: () => {
-      toast.success("Promotion assignment updated.");
-      return queryClient.invalidateQueries({
-        queryKey: adminKeys.promotionCourses(promotionId),
-      });
-    },
-    onError: (err) =>
-      toast.error(getApiErrorMessage(err, "Unable to update assignment.")),
   });
 }
