@@ -2,12 +2,12 @@ import { create } from "zustand";
 
 interface UnsavedState {
   /** What is typed or chosen and not saved, by the id of its form. */
-  names: Record<string, string>;
-  /** Waits until the user decides whether to lose it. */
-  pendingLeave: (() => void) | null;
+  names: Partial<Record<string, string>>;
+  /** Waits until the user decides whether to lose `name`. */
+  pendingLeave: { name: string; leave: () => void } | null;
   setUnsaved: (id: string, name: string | null) => void;
-  /** Runs at once when nothing is unsaved. */
-  requestLeave: (leave: () => void) => void;
+  /** Runs at once when nothing is unsaved. With an id, only that form counts. */
+  requestLeave: (leave: () => void, id?: string) => void;
   clearPendingLeave: () => void;
 }
 
@@ -21,11 +21,13 @@ export const useUnsavedStore = create<UnsavedState>((set, get) => ({
       if (name !== null) names[id] = name;
       return { names };
     }),
-  requestLeave: (leave) => {
-    if (Object.keys(get().names).length === 0) {
+  requestLeave: (leave, id) => {
+    const { names } = get();
+    const name = id === undefined ? Object.values(names).at(0) : names[id];
+    if (name === undefined) {
       leave();
     } else {
-      set({ pendingLeave: leave });
+      set({ pendingLeave: { name, leave } });
     }
   },
   clearPendingLeave: () => set({ pendingLeave: null }),

@@ -10,8 +10,9 @@ import { FormCardSkeleton } from "@/components/skeletons/FormCardSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useEditedCourseQuery } from "@/features/teach/api/editorApi";
+import { useIsContentBusy } from "@/features/teach/api/curriculumApi";
+import { ContentPart } from "@/features/teach/components/editor/ContentPart";
 import { CoursePageForm } from "@/features/teach/components/editor/CoursePageForm";
-import { CurriculumTab } from "@/features/teach/components/editor/CurriculumTab";
 import { EditorHead } from "@/features/teach/components/editor/EditorHead";
 import { EditorNav } from "@/features/teach/components/editor/EditorNav";
 import { GoalsForm } from "@/features/teach/components/editor/GoalsForm";
@@ -23,7 +24,6 @@ import {
   findEditorPart,
   type EditorPart,
 } from "@/features/teach/editorParts";
-import { EnglishContent } from "@/i18n/EnglishContent";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
@@ -57,6 +57,8 @@ function LoadedEditor({ course }: { course: AdminCourse }) {
   const [formsKey, setFormsKey] = useState(0);
   const isLocked = course.status === COURSE_STATUS.UNDER_REVIEW;
 
+  const isContentBusy = useIsContentBusy(course.id);
+
   const showPart = (part: EditorPart) => {
     if (part === openPart) return;
     requestLeave(() => {
@@ -66,11 +68,7 @@ function LoadedEditor({ course }: { course: AdminCourse }) {
   };
 
   const parts: Record<EditorPart, ReactNode> = {
-    content: (
-      <EnglishContent>
-        <CurriculumTab course={course} readOnly={isLocked} />
-      </EnglishContent>
-    ),
+    content: <ContentPart course={course} isLocked={isLocked} />,
     page: <CoursePageForm course={course} isLocked={isLocked} />,
     goals: <GoalsForm course={course} isLocked={isLocked} />,
     questions: (
@@ -79,9 +77,11 @@ function LoadedEditor({ course }: { course: AdminCourse }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 pb-8 text-sm">
-      <EditorHead course={course} onOpenPart={showPart} />
-      <EditorNav openPart={openPart} onOpen={showPart} />
+    <div className="group/editor flex flex-col gap-3 pb-8 text-sm">
+      <div inert={isContentBusy} className="contents">
+        <EditorHead course={course} onOpenPart={showPart} />
+        <EditorNav openPart={openPart} onOpen={showPart} />
+      </div>
       {/* All parts stay in the page, so the browser's back button keeps what was typed. */}
       <div key={formsKey} className="pt-3">
         {EDITOR_PARTS.map((part) => (

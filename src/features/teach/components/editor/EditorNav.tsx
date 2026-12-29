@@ -4,6 +4,7 @@ import {
   editorPartHref,
   type EditorPart,
 } from "@/features/teach/editorParts";
+import { HIDDEN_BY_OPEN_ITEM } from "@/features/teach/openItem";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
@@ -23,7 +24,10 @@ export function EditorNav({ openPart, onOpen }: EditorNavProps) {
   return (
     <nav
       aria-label={teach.course}
-      className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className={cn(
+        "-mx-4 flex gap-1 overflow-x-auto border-b px-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
+        HIDDEN_BY_OPEN_ITEM
+      )}
     >
       {EDITOR_PARTS.map((part) => {
         const isOpen = part === openPart;

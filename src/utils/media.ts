@@ -27,6 +27,10 @@ export interface ChosenPhoto {
   url: string;
 }
 
+export function isAllowedVideo({ type, size }: File): boolean {
+  return VIDEO_TYPES.includes(type) && size <= MAX_VIDEO_MB * 1024 * 1024;
+}
+
 /** Returns null for a file that is not allowed. */
 export function choosePhoto(file: File): ChosenPhoto | null {
   const isAllowed =
@@ -48,7 +52,7 @@ export async function uploadImage(file: File): Promise<string> {
   return response.data.url;
 }
 
-/** Sends the file straight to the storage and returns the id of the video. */
+/** Sends the file straight to the storage and returns the id of the ready video. */
 export async function uploadVideo(
   file: File,
   signal: AbortSignal,
@@ -69,19 +73,15 @@ export async function uploadVideo(
       ([name]) => name.toLowerCase() !== "content-length"
     )
   );
-  try {
-    await axios.put(upload.uploadUrl, file, {
-      headers,
-      signal,
-      onUploadProgress: ({ loaded }: AxiosProgressEvent) =>
-        onProgress(Math.floor((loaded / file.size) * 100)),
-    });
-  } catch (error) {
-    if (axios.isCancel(error)) throw error;
-    throw new Error("The video upload was interrupted. Save again to retry.", {
-      cause: error,
-    });
-  }
+  await axios.put(upload.uploadUrl, file, {
+    headers,
+    signal,
+    onUploadProgress: ({ loaded }: AxiosProgressEvent) =>
+      onProgress(Math.floor((loaded / file.size) * 100)),
+  });
+  await axiosClient.post(`/admin/videos/${upload.id}/complete`, undefined, {
+    signal,
+  });
   return upload.id;
 }
 
