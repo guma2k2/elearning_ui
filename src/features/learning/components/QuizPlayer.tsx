@@ -10,7 +10,7 @@ import {
 import { QuestionTiles } from "@/features/learning/components/QuestionTiles";
 import { QuizHeader } from "@/features/learning/components/QuizHeader";
 import { QuizResult } from "@/features/learning/components/QuizResult";
-import { useSubmitOnce } from "@/features/learning/hooks/useSubmitOnce";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { LearnQuestion, LearnQuiz } from "@/types/learning";

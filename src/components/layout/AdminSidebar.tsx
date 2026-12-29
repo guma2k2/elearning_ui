@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Home, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { ROUTES } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 
@@ -29,6 +32,8 @@ export function AdminSidebar({
   activeHref,
   onNavigate,
 }: AdminSidebarProps) {
+  const { staff } = useMessages();
+
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col bg-inverse text-inverse-foreground">
       <div className="flex h-16 shrink-0 items-center gap-2 border-b border-inverse-raised px-5">
@@ -41,7 +46,7 @@ export function AdminSidebar({
         </Badge>
       </div>
       <nav
-        aria-label="Admin"
+        aria-label={roleLabel}
         className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
       >
         {items.map((item) => {
@@ -66,7 +71,7 @@ export function AdminSidebar({
       <div className="border-t border-inverse-raised p-3">
         <Link href={ROUTES.HOME} className={cn(LINK_CLASS, IDLE_LINK_CLASS)}>
           <Home className="h-4 w-4" aria-hidden />
-          Storefront
+          {staff.storefront}
         </Link>
       </div>
     </aside>

@@ -29,6 +29,7 @@ export const API_ERROR_CODES = {
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
   COURSE_NOT_FOUND: "course_not_found",
+  COURSE_TITLE_DUPLICATED: "course_title_duplicated",
   COURSE_NOT_ENROLLED: "course_not_enrolled",
   UNAUTHORIZED: "unauthorized",
   QUESTION_NOT_FOUND: "question_not_found",

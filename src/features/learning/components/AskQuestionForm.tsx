@@ -6,13 +6,13 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FieldGroup } from "@/components/ui/Field";
 import { useCreateQuestionMutation } from "@/features/learning/api/learningApi";
-import { useSubmitOnce } from "@/features/learning/hooks/useSubmitOnce";
 import {
   MAX_QUESTION_TITLE_LENGTH,
   MAX_QUESTION_TEXT_LENGTH,
   questionLectureSchema,
   type QuestionLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 

@@ -52,6 +52,9 @@ export const LEARNING_ROUTE_PATTERN = /^\/course\/[^/]+\/learning(\/|$)/;
 
 export const CART_QUERY_KEY = ["catalog", "carts"] as const;
 
+/** Also the start of the key of each page of the list. */
+export const STAFF_COURSES_QUERY_KEY = ["admin", "courses"] as const;
+
 export const MY_LEARNING_QUERY_KEY = ["student", "my-learning"] as const;
 
 export const ORDER_STATUS = {

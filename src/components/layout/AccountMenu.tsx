@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronDown,
+  Eye,
   LogOut,
   ReceiptText,
   ShieldCheck,
@@ -26,9 +27,14 @@ import { ADMIN_ROUTES, ROUTES, isAdminRole } from "@/utils/constants";
 
 interface AccountMenuProps {
   user: AuthUser;
+  /** In the staff area, staff get the way back to the website instead. */
+  isInStaffArea?: boolean;
 }
 
-export function AccountMenu({ user }: AccountMenuProps) {
+export function AccountMenu({
+  user,
+  isInStaffArea = false,
+}: AccountMenuProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearAuth = useAuthStore((state) => state.clearAuth);
@@ -72,10 +78,17 @@ export function AccountMenu({ user }: AccountMenuProps) {
       </DropdownMenuItem>
       {isStaff ? (
         <DropdownMenuItem asChild>
-          <Link href={ROUTES.ADMIN}>
-            <ShieldCheck className="h-4 w-4" />
-            {header.admin}
-          </Link>
+          {isInStaffArea ? (
+            <Link href={ROUTES.HOME}>
+              <Eye className="h-4 w-4" />
+              {header.goToWebsite}
+            </Link>
+          ) : (
+            <Link href={ROUTES.ADMIN}>
+              <ShieldCheck className="h-4 w-4" />
+              {header.admin}
+            </Link>
+          )}
         </DropdownMenuItem>
       ) : (
         <>

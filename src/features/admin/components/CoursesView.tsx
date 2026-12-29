@@ -21,10 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/DropdownMenu";
-import {
-  useAdminCoursesQuery,
-  useDeleteCourseMutation,
-} from "@/features/admin/api/adminApi";
+import { useDeleteCourseMutation } from "@/features/admin/api/adminApi";
 import { CourseCreateDialog } from "@/features/admin/components/CourseCreateDialog";
 import { PagedTable } from "@/features/admin/components/PagedTable";
 import { PublicationBadge } from "@/features/admin/components/StatusBadges";
@@ -32,6 +29,7 @@ import {
   statusSearchFilterSchema,
   type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
+import { useStaffCoursesQuery } from "@/hooks/useStaffCoursesQuery";
 import type { AdminCourse } from "@/types/course";
 import {
   COURSE_STATUSES,
@@ -49,12 +47,12 @@ export function CoursesView() {
   const [createOpen, setCreateOpen] = useState(false);
   const [toDelete, setToDelete] = useState<AdminCourse | null>(null);
 
-  const coursesQuery = useAdminCoursesQuery(
+  const coursesQuery = useStaffCoursesQuery({
     pageNum,
-    PAGE_SIZE,
+    pageSize: PAGE_SIZE,
     keyword,
-    statusFilter
-  );
+    status: statusFilter === "ALL" ? undefined : statusFilter,
+  });
   const deleteMutation = useDeleteCourseMutation();
 
   const filterForm = useForm<StatusSearchFilterValues>({
