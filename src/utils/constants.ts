@@ -84,6 +84,8 @@ export const ADMIN_ROUTES = {
   REVIEWS: "/admin/reviews",
 } as const;
 
+const COURSE_CHECK_PREFIX = `${ADMIN_ROUTES.COURSES}/review`;
+
 /** Instructors can open the other pages of the staff area too. */
 export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.USERS,
@@ -93,6 +95,7 @@ export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.PROMOTIONS,
   ADMIN_ROUTES.ORDERS,
   ADMIN_ROUTES.REVIEWS,
+  COURSE_CHECK_PREFIX,
 ] as const;
 
 export const COURSE_STATUS = {
@@ -178,6 +181,10 @@ function withCouponCode(route: string, couponCode?: string): string {
 
 export function courseLearningRoute(slug: string): string {
   return `/course/${encodeURIComponent(slug)}/learning`;
+}
+
+export function adminCourseCheckRoute(courseId: number): string {
+  return `${COURSE_CHECK_PREFIX}/${courseId}`;
 }
 
 export function adminCourseEditRoute(courseId: number | string): string {

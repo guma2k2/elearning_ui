@@ -55,11 +55,6 @@ export interface CourseLearnResponse {
   type: LearnItem["type"] | null;
 }
 
-export interface VideoLink {
-  url: string;
-  expiresAt: string;
-}
-
 export interface LearningLecturePost {
   lectureId: number;
   watchingSecond: number;

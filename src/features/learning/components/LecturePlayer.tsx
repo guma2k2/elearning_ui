@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from "react";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useVideoLinkQuery } from "@/features/learning/api/learningApi";
+import { useVideoLinkQuery } from "@/hooks/useVideoLinkQuery";
 import { useLectureProgress } from "@/features/learning/hooks/useLectureProgress";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";

@@ -30,7 +30,6 @@ import type {
   QuestionLecturePost,
   QuizAttemptPost,
   QuizAttemptResult,
-  VideoLink,
 } from "@/types/learning";
 import { answerEndpoint } from "@/utils/user";
 
@@ -60,22 +59,6 @@ export function useCourseProgressQuery(slug: string, enabled: boolean) {
     select: (items) =>
       items.find((item) => item.course.slug === slug)?.percentFinished ?? 0,
     enabled,
-  });
-}
-
-export function useVideoLinkQuery(lectureId: number) {
-  return useQuery({
-    queryKey: learningKeys.videoLink(lectureId),
-    queryFn: async () => {
-      const response = await axiosClient.get<VideoLink>(
-        `/lectures/${lectureId}/video`
-      );
-      return response.data;
-    },
-    // A new link would restart the video, so it is only replaced on request.
-    staleTime: Infinity,
-    // Links expire, so none is kept for the next time the lecture is opened.
-    gcTime: 0,
   });
 }
 

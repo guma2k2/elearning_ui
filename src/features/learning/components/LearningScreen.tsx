@@ -15,7 +15,7 @@ import { LessonToolbar } from "@/features/learning/components/LessonToolbar";
 import { NotesTab } from "@/features/learning/components/NotesTab";
 import { QuestionsTab } from "@/features/learning/components/QuestionsTab";
 import { useIsWideScreen } from "@/features/learning/hooks/useIsWideScreen";
-import { getItemKey } from "@/features/learning/itemKey";
+import { getItemKey } from "@/utils/itemKey";
 import { getNumberedSections } from "@/features/learning/numberedSections";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useIsStudent } from "@/store/authStore";

@@ -4,6 +4,7 @@ import { DropdownMenuItem } from "@/components/ui/DropdownMenu";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminCourse } from "@/types/course";
 import {
+  adminCourseCheckRoute,
   adminCourseEditRoute,
   adminCourseQuestionsRoute,
 } from "@/utils/constants";
@@ -32,7 +33,7 @@ export function AdminCourseMenu({ course, onAction }: AdminCourseMenuProps) {
   return (
     <>
       <DropdownMenuItem asChild>
-        <Link href={adminCourseEditRoute(course.id)}>
+        <Link href={adminCourseCheckRoute(course.id)}>
           <Eye className="h-4 w-4" />
           {getOpenLabel()}
         </Link>
@@ -54,7 +55,7 @@ export function AdminCourseMenu({ course, onAction }: AdminCourseMenuProps) {
       {isOnSale && (
         <DropdownMenuItem destructive onClick={() => onAction("takeOffSale")}>
           <Ban className="h-4 w-4" />
-          {admin.courses.takeOffSale}
+          {admin.courses.takeOffSale.confirm}
         </DropdownMenuItem>
       )}
       {!isOnSale && !isInReview && (

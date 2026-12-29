@@ -7,7 +7,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { getItemKey } from "@/features/learning/itemKey";
+import { getItemKey } from "@/utils/itemKey";
 import { toSearchText } from "@/features/learning/lessonSearch";
 import type {
   NumberedLesson,

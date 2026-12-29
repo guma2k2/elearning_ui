@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
 import { ReadyList } from "@/features/teach/components/editor/ReadyList";
-import { ReviewButtons } from "@/features/teach/components/editor/ReviewButtons";
 import { StageNotes } from "@/features/teach/components/editor/StageNotes";
 import { StatusButtons } from "@/features/teach/components/editor/StatusButtons";
 import { getReadiness } from "@/features/teach/courseReadiness";
@@ -21,6 +20,7 @@ import {
   ADMIN_ROUTES,
   COURSE_STATUS,
   ROLES,
+  adminCourseCheckRoute,
   courseLearningRoute,
 } from "@/utils/constants";
 import {
@@ -45,7 +45,6 @@ export function EditorHead({ course, onOpenPart }: EditorHeadProps) {
   const isAdmin = user?.role === ROLES.ADMIN;
   const isOwner = user?.id === course.user?.id;
   const isDraft = course.status === COURSE_STATUS.UNPUBLISHED;
-  const isInReview = course.status === COURSE_STATUS.UNDER_REVIEW;
   const needsCheck =
     isAdmin &&
     course.status === COURSE_STATUS.PUBLISHED &&
@@ -79,7 +78,6 @@ export function EditorHead({ course, onOpenPart }: EditorHeadProps) {
         </div>
         <div className={cn("flex flex-wrap gap-2", HIDDEN_BY_OPEN_ITEM)}>
           <Button variant="outline" asChild>
-            {/* In a new tab, so that coming back does not load a newer version to approve. */}
             <Link
               href={courseLearningRoute(course.slug)}
               target="_blank"
@@ -94,11 +92,12 @@ export function EditorHead({ course, onOpenPart }: EditorHeadProps) {
             isOwner={isOwner}
             checkBeforeSubmit={checkBeforeSubmit}
           />
-          {isAdmin && !isDraft && (
-            <ReviewButtons
-              course={course}
-              canApprove={isInReview || needsCheck}
-            />
+          {isAdmin && (
+            <Button variant="outline" asChild>
+              <GuardedLink href={adminCourseCheckRoute(course.id)}>
+                {editor.checkCourse}
+              </GuardedLink>
+            </Button>
           )}
         </div>
       </div>

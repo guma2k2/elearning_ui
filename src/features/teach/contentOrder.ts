@@ -1,12 +1,5 @@
-import type { CurriculumItem, Section } from "@/types/course";
-
-/** A lesson and a quiz can have the same id, so the type is part of the key. */
-export function getItemKey({
-  type,
-  id,
-}: Pick<CurriculumItem, "type" | "id">): string {
-  return `${type}-${id}`;
-}
+import type { Section } from "@/types/course";
+import { getItemKey } from "@/utils/itemKey";
 
 export function getSectionKey(sectionId: number): string {
   return `section-${sectionId}`;
