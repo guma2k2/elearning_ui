@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/Tabs";
 import { useUserOrdersQuery } from "@/features/commerce/api/commerceApi";
 import { CommercePage } from "@/features/commerce/components/CommercePage";
-import { EmptyPanel } from "@/features/commerce/components/EmptyPanel";
+import { EmptyPanel } from "@/components/EmptyPanel";
 import { OrderCard } from "@/features/commerce/components/OrderCard";
 import {
   ORDER_TABS,

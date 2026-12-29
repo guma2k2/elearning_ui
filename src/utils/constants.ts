@@ -60,6 +60,9 @@ export const ORDER_STATUS = {
   FAILURE: "FAILURE",
 } as const;
 
+/** Of every code that the API sends by email. */
+export const CODE_LENGTH = 6;
+
 export const GENDERS = [
   { value: "MALE", label: "Male" },
   { value: "FEMALE", label: "Female" },

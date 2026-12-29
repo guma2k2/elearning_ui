@@ -15,7 +15,7 @@ import {
 } from "@/features/auth/components/AuthCard";
 import { CodeForm } from "@/features/auth/components/CodeForm";
 import { ResetPasswordForm } from "@/features/auth/components/ResetPasswordForm";
-import { SubmitButton } from "@/features/auth/components/SubmitButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   createForgotPasswordSchema,
   type ForgotPasswordFormValues,

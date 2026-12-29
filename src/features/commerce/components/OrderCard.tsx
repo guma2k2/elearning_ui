@@ -7,11 +7,12 @@ import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
 import { getOrderKind } from "@/features/commerce/orderKind";
+import { useDateFormat } from "@/hooks/useDateFormat";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Order, OrderDetail } from "@/types/order";
 import { ORDER_STATUS, courseDetailRoute } from "@/utils/constants";
 import { cn } from "@/utils/cn";
-import { formatCurrency, formatDateTime } from "@/utils/format";
+import { formatCurrency } from "@/utils/format";
 
 /** The API sends this text in every language when an order has no coupon. */
 const NO_COUPON = "No coupon";
@@ -50,6 +51,7 @@ interface OrderCardProps {
 export function OrderCard({ order }: OrderCardProps) {
   const messages = useMessages();
   const { orders } = messages;
+  const { formatDateTime } = useDateFormat();
   const detailsId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const { orderDetails } = order;

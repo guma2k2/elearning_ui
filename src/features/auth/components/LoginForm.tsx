@@ -9,7 +9,7 @@ import { useLoginMutation } from "@/features/auth/api/authApi";
 import { AuthCard, AuthLink } from "@/features/auth/components/AuthCard";
 import { SignInError } from "@/features/auth/components/SignInError";
 import { SocialSignIn } from "@/features/auth/components/SocialSignIn";
-import { SubmitButton } from "@/features/auth/components/SubmitButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   createLoginSchema,
   type LoginFormValues,

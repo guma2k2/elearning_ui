@@ -14,10 +14,10 @@ import {
   answerLectureSchema,
   type AnswerLectureFormValues,
 } from "@/features/learning/schemas/learningSchemas";
+import { useDateFormat } from "@/hooks/useDateFormat";
 import { useAuthStore } from "@/store/authStore";
 import type { AnswerLecture, QuestionLecture } from "@/types/learning";
 import { ROLES } from "@/utils/constants";
-import { formatDate } from "@/utils/format";
 import { isSameUser } from "@/utils/user";
 
 interface ReplyFormProps {
@@ -80,6 +80,7 @@ export function QuestionCard({
   onDelete,
 }: QuestionCardProps) {
   const user = useAuthStore((state) => state.user);
+  const { formatDate } = useDateFormat();
   const isAdmin = user?.role === ROLES.ADMIN;
   const deleteAnswerMutation = useDeleteAnswerMutation();
   const [answerToDelete, setAnswerToDelete] = useState<AnswerLecture | null>(

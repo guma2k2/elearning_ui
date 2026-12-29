@@ -4,12 +4,13 @@ import Link from "next/link";
 import { ChevronRight, Star } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useDateFormat } from "@/hooks/useDateFormat";
 import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import type { CategoryWithChildren } from "@/types/category";
 import type { Course } from "@/types/course";
 import { categorySearchRoute } from "@/utils/constants";
-import { formatDate, formatRating } from "@/utils/format";
+import { formatRating } from "@/utils/format";
 
 const LINK_CLASS =
   "rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverse-foreground";
@@ -53,6 +54,7 @@ export function CourseHero({ course }: CourseHeroProps) {
   const language = useLanguage();
   const messages = useMessages();
   const { coursePage } = messages;
+  const { formatDate } = useDateFormat();
   const categoriesQuery = useParentCategoriesQuery();
   const crumbs = getCrumbs(categoriesQuery.data ?? [], course.categoryId);
 

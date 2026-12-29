@@ -1,5 +1,5 @@
-import { ProfileView } from "@/features/student/components/ProfileView";
+import { SettingsView } from "@/features/student/components/SettingsView";
 
 export default function ProfilePage() {
-  return <ProfileView />;
+  return <SettingsView />;
 }

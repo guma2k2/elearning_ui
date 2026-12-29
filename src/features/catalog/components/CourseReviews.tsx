@@ -7,14 +7,16 @@ import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
 import { StarRating } from "@/components/ui/StarRating";
 import { useCourseReviewsInfiniteQuery } from "@/features/catalog/api/catalogApi";
-import { PersonAvatar } from "@/features/catalog/components/PersonAvatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { RATING_BREAKDOWN_ROWS } from "@/features/catalog/rating";
+import { useDateFormat } from "@/hooks/useDateFormat";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import type { Course } from "@/types/course";
 import type { Review } from "@/types/review";
-import { formatDate, formatRating } from "@/utils/format";
+import { formatRating } from "@/utils/format";
 
 function ReviewItem({ review }: { review: Review }) {
+  const { formatDate } = useDateFormat();
   const { student } = review;
   const name = `${student.firstName} ${student.lastName}`;
 

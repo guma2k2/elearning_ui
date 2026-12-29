@@ -1,17 +1,23 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useApplyProfileUpdate } from "@/hooks/useApplyProfileUpdate";
+import type { PlaceFormValues } from "@/features/student/schemas/studentSchemas";
+import { useMessages } from "@/i18n/LanguageProvider";
+import {
+  applyUpdatedUser,
+  saveAccountSettings,
+} from "@/services/accountSettings";
 import {
   authBffClient,
   axiosClient,
   trackTokenChange,
 } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
-import { getApiErrorMessage } from "@/types/api";
 import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
 import type { LearningCourseItem } from "@/types/cart";
+import type { OwnReview } from "@/types/review";
 import type {
   ChangeEmailRequest,
   StudentProfileUpdatePayload,
@@ -32,82 +38,76 @@ export function useMyLearningQuery() {
   });
 }
 
-export interface SaveReviewInput {
-  reviewId?: number;
+/** The review was saved, but the request to check it again failed. */
+export class ReviewNotSentError extends Error {}
+
+interface SendReviewInput {
   courseId: number;
+  review: OwnReview | null;
   content: string;
   ratingStar: number;
 }
 
-export function useSaveReviewMutation() {
+export function useSendReviewMutation() {
   const queryClient = useQueryClient();
+  const { review: texts } = useMessages();
 
   return useMutation({
     mutationFn: async ({
-      reviewId,
       courseId,
+      review,
       content,
       ratingStar,
-    }: SaveReviewInput) => {
-      if (reviewId !== undefined) {
-        await axiosClient.put(`/reviews/${reviewId}`, { content, ratingStar });
-      } else {
-        await axiosClient.post("/reviews", {
-          courseId,
-          content,
-          ratingStar,
-        });
+    }: SendReviewInput) => {
+      if (review === null) {
+        await axiosClient.post("/reviews", { courseId, content, ratingStar });
+        return;
+      }
+      await axiosClient.put(`/reviews/${review.id}`, { content, ratingStar });
+      // The API only sends the other reviews to be checked by itself.
+      if (review.status === "UNPUBLISHED") {
+        try {
+          await axiosClient.put(`/admin/reviews/${review.id}/status`, {
+            status: "UNDER_REVIEW",
+            reason: "",
+          });
+        } catch (cause) {
+          throw new ReviewNotSentError(undefined, { cause });
+        }
       }
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MY_LEARNING_QUERY_KEY });
-      toast.success("Review saved.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to save review."));
-    },
+    onSuccess: () => toast.success(texts.sent),
+    // Also after an error: another tab may have written a review.
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: MY_LEARNING_QUERY_KEY }),
   });
 }
 
-export function useResubmitReviewMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (reviewId: number) =>
-      axiosClient.put(`/admin/reviews/${reviewId}/status`, {
-        status: "UNDER_REVIEW",
-        reason: "",
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MY_LEARNING_QUERY_KEY });
-      toast.success("Review submitted for approval.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to submit review."));
-    },
-  });
-}
-
-export interface UpdateProfileInput {
+interface UpdateProfileInput {
   payload: Omit<StudentProfileUpdatePayload, "photo">;
-  avatarFile?: File | null;
+  photoFile: File | null;
 }
 
 export function useUpdateProfileMutation() {
-  const applyProfileUpdate = useApplyProfileUpdate();
+  return useMutation({
+    mutationFn: async ({ payload, photoFile }: UpdateProfileInput) => {
+      const photo = photoFile ? await uploadImage(photoFile) : "";
+      const { data: user } = await axiosClient.put<AuthUser>(
+        "/students/profile",
+        { ...payload, photo }
+      );
+      await applyUpdatedUser(user);
+    },
+  });
+}
+
+export function useSavePlaceMutation(user: AuthUser) {
+  const router = useRouter();
 
   return useMutation({
-    mutationFn: async ({ payload, avatarFile }: UpdateProfileInput) => {
-      const photo = avatarFile ? await uploadImage(avatarFile) : "";
-      const response = await axiosClient.put<AuthUser>("/students/profile", {
-        ...payload,
-        photo,
-      });
-      await applyProfileUpdate(response.data);
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to update profile."));
-    },
+    mutationFn: (place: PlaceFormValues) => saveAccountSettings(user, place),
+    // The server renders the page in the new language. What was typed stays.
+    onSuccess: () => router.refresh(),
   });
 }
 
@@ -119,13 +119,7 @@ export function useChangePasswordMutation() {
       trackTokenChange(
         authBffClient.put<{ user: AuthUser }>("/password", data)
       ),
-    onSuccess: ({ data }) => {
-      setUser(data.user);
-      toast.success("Password changed.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to change password."));
-    },
+    onSuccess: ({ data }) => setUser(data.user),
   });
 }
 
@@ -133,12 +127,6 @@ export function useRequestEmailChangeMutation() {
   return useMutation({
     mutationFn: (newEmail: string) =>
       axiosClient.post("/students/email/change-request", { newEmail }),
-    onSuccess: () => {
-      toast.success("We sent a code to both email addresses.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to send the codes."));
-    },
   });
 }
 
@@ -148,12 +136,6 @@ export function useChangeEmailMutation() {
   return useMutation({
     mutationFn: (data: ChangeEmailRequest) =>
       trackTokenChange(authBffClient.put<{ user: AuthUser }>("/email", data)),
-    onSuccess: ({ data }) => {
-      setUser(data.user);
-      toast.success("Email changed.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to change email."));
-    },
+    onSuccess: ({ data }) => setUser(data.user),
   });
 }

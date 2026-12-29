@@ -23,7 +23,14 @@ export function PersonAvatar({ name, photo, className }: PersonAvatarProps) {
       )}
     >
       {photo ? (
-        <Image src={photo} alt="" fill sizes="80px" className="object-cover" />
+        <Image
+          src={photo}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover"
+          unoptimized={photo.startsWith("blob:")}
+        />
       ) : (
         initials
       )}

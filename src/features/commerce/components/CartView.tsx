@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { CartItemRow } from "@/features/commerce/components/CartItemRow";
 import { CommercePage } from "@/features/commerce/components/CommercePage";
-import { EmptyPanel } from "@/features/commerce/components/EmptyPanel";
+import { EmptyPanel } from "@/components/EmptyPanel";
 import { TotalLayoutSkeleton } from "@/features/commerce/components/TotalLayoutSkeleton";
 import {
   TotalBar,

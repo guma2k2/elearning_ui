@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Messages } from "@/i18n/en";
 import type { PasswordPolicy } from "@/types/passwordPolicy";
+import { CODE_LENGTH } from "@/utils/constants";
 import { createNewPasswordSchema } from "@/utils/passwordPolicy";
 
 export function createLoginSchema({ auth, password }: Messages) {
@@ -43,8 +44,6 @@ export function createForgotPasswordSchema({ auth }: Messages) {
 export type ForgotPasswordFormValues = z.infer<
   ReturnType<typeof createForgotPasswordSchema>
 >;
-
-export const CODE_LENGTH = 6;
 
 /** Without a text, because the button stays off until the code is complete. */
 export const codeSchema = z.object({

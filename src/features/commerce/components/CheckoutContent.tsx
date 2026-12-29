@@ -6,7 +6,7 @@ import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { EmptyPanel } from "@/features/commerce/components/EmptyPanel";
+import { EmptyPanel } from "@/components/EmptyPanel";
 import {
   TotalBar,
   TotalPanel,

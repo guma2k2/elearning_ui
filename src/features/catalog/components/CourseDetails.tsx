@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { CourseCurriculum } from "@/features/catalog/components/CourseCurriculum";
 import { CourseReviews } from "@/features/catalog/components/CourseReviews";
-import { PersonAvatar } from "@/features/catalog/components/PersonAvatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Course } from "@/types/course";
 
