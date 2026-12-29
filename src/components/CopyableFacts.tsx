@@ -2,12 +2,15 @@ import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { useMessages } from "@/i18n/LanguageProvider";
+import { cn } from "@/utils/cn";
 
 export interface Fact {
   name: string;
   value: string;
   /** What the button copies. Without it, there is no button. */
   copy?: string;
+  /** For the one that people get wrong most often. */
+  isHighlighted?: boolean;
 }
 
 export function CopyableFacts({ facts }: { facts: readonly Fact[] }) {
@@ -24,13 +27,18 @@ export function CopyableFacts({ facts }: { facts: readonly Fact[] }) {
 
   return (
     <dl className="divide-y border-y tabular-nums">
-      {facts.map(({ name, value, copy }) => (
+      {facts.map(({ name, value, copy, isHighlighted }) => (
         <div
           key={name}
           className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_40px] items-center gap-x-2 py-1.5"
         >
           <dt className="text-xs text-muted-foreground">{name}</dt>
-          <dd className="row-start-2 text-[15px] font-semibold [overflow-wrap:anywhere]">
+          <dd
+            className={cn(
+              "row-start-2 text-[15px] font-semibold [overflow-wrap:anywhere]",
+              isHighlighted && "tracking-wider text-primary"
+            )}
+          >
             {value}
           </dd>
           {copy && (

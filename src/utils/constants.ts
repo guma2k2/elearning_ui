@@ -99,6 +99,10 @@ export const ADMIN_ROUTES = {
   SETTINGS: "/admin/settings",
 } as const;
 
+export function transferRoute(orderId: string): string {
+  return `${ROUTES.PAYMENT}/transfer/${orderId}`;
+}
+
 const COURSE_CHECK_PREFIX = `${ADMIN_ROUTES.COURSES}/review`;
 
 /** Instructors can open the other pages of the staff area too. */

@@ -32,6 +32,8 @@ export const API_ERROR_CODES = {
   TOO_MANY_REQUESTS: "too_many_requests",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
+  ORDER_NOT_FOUND: "order_not_found",
+  ORDER_EXPIRED: "order_expired",
   PAYMENT_NOT_FOUND: "payment_not_found",
   PAYMENT_ALREADY_PROCESSED: "payment_already_processed",
   PAYMENT_NOT_IN_REVIEW: "payment_not_in_review",

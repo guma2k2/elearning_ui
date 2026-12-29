@@ -10,6 +10,16 @@ export interface VNPayResponse {
 
 export type PaymentMethod = "VNPAY" | "SEPAY";
 
+/** Where to send the money of an order, and what to write as the note. */
+export interface TransferDetails {
+  bank: string;
+  accountNumber: string;
+  accountName: string;
+  amount: number;
+  content: string;
+  expiresAt: string;
+}
+
 export type PaymentReviewReason =
   | "SUSPECTED_FRAUD"
   | "REVERSED"
