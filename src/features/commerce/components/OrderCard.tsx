@@ -10,12 +10,9 @@ import { getOrderKind } from "@/features/commerce/orderKind";
 import { useDateFormat } from "@/hooks/useDateFormat";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Order, OrderDetail } from "@/types/order";
-import { ORDER_STATUS, courseDetailRoute } from "@/utils/constants";
+import { NO_COUPON, ORDER_STATUS, courseDetailRoute } from "@/utils/constants";
 import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/format";
-
-/** The API sends this text in every language when an order has no coupon. */
-const NO_COUPON = "No coupon";
 
 function OrderCourseRow({ detail }: { detail: OrderDetail }) {
   const { course } = detail;

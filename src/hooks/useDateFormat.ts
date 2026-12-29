@@ -11,6 +11,8 @@ export function useDateFormat() {
     (savedTimeZone && resolveTimeZone(savedTimeZone)) || undefined;
 
   return {
+    /** Undefined for the browser's. */
+    timeZone,
     formatDate: (utcTimestamp: string) => formatDate(utcTimestamp, timeZone),
     formatDateTime: (utcTimestamp: string) =>
       formatDateTime(utcTimestamp, timeZone),

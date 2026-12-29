@@ -12,13 +12,6 @@ export const keywordFilterSchema = z.object({
 
 export type KeywordFilterValues = z.infer<typeof keywordFilterSchema>;
 
-export const statusSearchFilterSchema = z.object({
-  keyword: z.string(),
-  status: z.string(),
-});
-
-export type StatusSearchFilterValues = z.infer<typeof statusSearchFilterSchema>;
-
 const firstNameSchema = z
   .string()
   .trim()
@@ -151,39 +144,3 @@ export const promotionSchema = z
   .refine(endsAfterStart, END_TIME_ISSUE);
 
 export type PromotionFormValues = z.infer<typeof promotionSchema>;
-
-export const orderFilterSchema = z
-  .object({
-    from: z.string(),
-    to: z.string(),
-    orderId: z
-      .string()
-      .trim()
-      .pipe(z.union([z.literal(""), z.uuid("Enter the full order ID.")])),
-    status: z.string(),
-  })
-  .refine(({ from, to }) => !from || !to || from <= to, {
-    message: "This date is before the first one.",
-    path: ["to"],
-  });
-
-export type OrderFilterValues = z.infer<typeof orderFilterSchema>;
-
-const requiredReasonSchema = z
-  .string()
-  .trim()
-  .min(1, "Please give a reason.")
-  .max(255, "The reason cannot exceed 255 characters.");
-
-export const reviewStatusSchema = z.discriminatedUnion("status", [
-  z.object({
-    status: z.literal("UNPUBLISHED"),
-    reason: requiredReasonSchema,
-  }),
-  z.object({
-    status: z.enum(["PUBLISHED", "UNDER_REVIEW"]),
-    reason: z.string(),
-  }),
-]);
-
-export type ReviewStatusFormValues = z.infer<typeof reviewStatusSchema>;

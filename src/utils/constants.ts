@@ -63,6 +63,9 @@ export const ORDER_STATUS = {
   FAILURE: "FAILURE",
 } as const;
 
+/** The API sends this text in every language when an order has no coupon. */
+export const NO_COUPON = "No coupon";
+
 /** Of every code that the API sends by email. */
 export const CODE_LENGTH = 6;
 
@@ -109,20 +112,6 @@ export const REVIEW_STATUS = {
   UNDER_REVIEW: "UNDER_REVIEW",
   UNPUBLISHED: "UNPUBLISHED",
 } as const;
-
-export const REVIEW_STATUSES = [
-  { value: "ALL", label: "All statuses" },
-  { value: "PUBLISHED", label: "Published" },
-  { value: "UNDER_REVIEW", label: "Under review" },
-  { value: "UNPUBLISHED", label: "Unpublished" },
-] as const;
-
-export const ADMIN_ORDER_STATUSES = [
-  { value: "ALL", label: "All statuses" },
-  { value: "SUCCESS", label: "Success" },
-  { value: "PENDING", label: "Pending" },
-  { value: "FAILURE", label: "Failed" },
-] as const;
 
 export const USER_ROLE_OPTIONS = [
   { value: ROLES.ADMIN, label: "Admin" },

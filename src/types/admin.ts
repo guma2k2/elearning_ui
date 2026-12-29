@@ -178,14 +178,6 @@ export interface AdminOrder extends Order {
   reasonFailed: string | null;
 }
 
-export interface OrderFilters {
-  /** Both are dates in the time zone of the browser. */
-  from: string;
-  to: string;
-  orderId: string;
-  status: string;
-}
-
 export interface VideoUpload {
   id: string;
   uploadUrl: string;

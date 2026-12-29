@@ -1,10 +1,13 @@
-import { ReviewsView } from "@/features/admin/components/ReviewsView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { ReviewsView } from "@/features/admin/components/reviews/ReviewsView";
+import { parseReviewFilters } from "@/features/admin/reviewFilters";
+import type { SearchParams } from "@/utils/listParams";
 
-export default function AdminReviewsPage() {
-  return (
-    <EnglishContent>
-      <ReviewsView />
-    </EnglishContent>
-  );
+interface AdminReviewsPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminReviewsPage({
+  searchParams,
+}: AdminReviewsPageProps) {
+  return <ReviewsView filters={parseReviewFilters(await searchParams)} />;
 }
