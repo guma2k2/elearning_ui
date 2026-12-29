@@ -103,6 +103,7 @@ export const ADMIN_ROUTES = {
   ORDERS: "/admin/orders",
   PAYMENTS: "/admin/payments",
   REFUNDS: "/admin/refunds",
+  EARNINGS: "/admin/earnings",
   REVIEWS: "/admin/reviews",
   SETTINGS: "/admin/settings",
 } as const;
@@ -127,6 +128,8 @@ export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.SETTINGS,
   COURSE_CHECK_PREFIX,
 ] as const;
+
+export const INSTRUCTOR_ONLY_PREFIXES = [ADMIN_ROUTES.EARNINGS] as const;
 
 export const COURSE_STATUS = {
   PUBLISHED: "PUBLISHED",

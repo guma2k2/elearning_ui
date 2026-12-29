@@ -6,7 +6,7 @@ import {
   useCheckRefundMutation,
   useRefundsQuery,
 } from "@/features/admin/api/paymentsApi";
-import { PagedList } from "@/features/admin/components/PagedList";
+import { PagedList } from "@/components/PagedList";
 import { RefundDialog } from "@/features/admin/components/refunds/RefundDialog";
 import { RefundList } from "@/features/admin/components/refunds/RefundList";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";

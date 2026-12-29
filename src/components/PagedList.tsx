@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, type LucideIcon } from "lucide-react";
 import { EmptyPanel } from "@/components/EmptyPanel";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
@@ -13,14 +13,16 @@ interface PagedListProps<TItem> {
   query: UseQueryResult<PageResponse<TItem>>;
   getPageRoute: (pageNum: number) => string;
   texts: { loadFailed: string; none: string; noneText: string };
+  emptyIcon?: LucideIcon;
   children: (items: TItem[]) => ReactNode;
 }
 
-/** One page of a list of open work, and what shows instead of it. */
+/** One page of a list, and what shows instead of it. */
 export function PagedList<TItem>({
   query,
   getPageRoute,
   texts,
+  emptyIcon = CircleCheck,
   children,
 }: PagedListProps<TItem>) {
   const router = useRouter();
@@ -36,7 +38,7 @@ export function PagedList<TItem>({
   const { content, pageNumber, totalElements, totalPages } = query.data;
   if (content.length === 0) {
     return (
-      <EmptyPanel icon={CircleCheck} title={texts.none} text={texts.noneText} />
+      <EmptyPanel icon={emptyIcon} title={texts.none} text={texts.noneText} />
     );
   }
 
