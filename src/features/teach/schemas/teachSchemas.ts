@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Messages } from "@/i18n/en";
 import { COURSE_LEVEL_VALUES } from "@/utils/constants";
+import { createNewEmailFormSchema } from "@/utils/settingsSchemas";
 
 export const MAX_COURSE_TITLE_LENGTH = 60;
 
@@ -30,4 +31,18 @@ export function createNewCourseSchema({ teach }: Messages) {
 
 export type NewCourseFormValues = z.infer<
   ReturnType<typeof createNewCourseSchema>
+>;
+
+export function createEmailChangeSchema(
+  messages: Messages,
+  currentEmail: string
+) {
+  return createNewEmailFormSchema(messages, currentEmail).extend({
+    // The password form on the same page already uses the element id "currentPassword".
+    password: z.string().min(1, messages.password.required),
+  });
+}
+
+export type EmailChangeFormValues = z.infer<
+  ReturnType<typeof createEmailChangeSchema>
 >;

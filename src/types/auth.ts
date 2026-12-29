@@ -50,6 +50,17 @@ export interface OutboundAuthRequest {
   registrationId: SocialProvider;
 }
 
+export interface ProfileUpdate {
+  firstName: string;
+  lastName: string;
+  /** The API keeps the saved values when these are left out. */
+  gender?: "MALE" | "FEMALE";
+  day?: number;
+  month?: number;
+  year?: number;
+  photoFile: File | null;
+}
+
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;

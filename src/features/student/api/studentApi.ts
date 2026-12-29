@@ -1,27 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { PlaceFormValues } from "@/features/student/schemas/studentSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
-import {
-  applyUpdatedUser,
-  saveAccountSettings,
-} from "@/services/accountSettings";
+import { applyUpdatedUser } from "@/services/accountSettings";
 import {
   authBffClient,
   axiosClient,
   trackTokenChange,
 } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
-import type { AuthUser, ChangePasswordRequest } from "@/types/auth";
+import type {
+  AuthUser,
+  ChangePasswordRequest,
+  ProfileUpdate,
+} from "@/types/auth";
 import type { LearningCourseItem } from "@/types/cart";
 import type { OwnReview } from "@/types/review";
-import type {
-  ChangeEmailRequest,
-  StudentProfileUpdatePayload,
-} from "@/types/student";
+import type { ChangeEmailRequest } from "@/types/student";
 import { MY_LEARNING_QUERY_KEY } from "@/utils/constants";
 import { uploadImage } from "@/utils/media";
 
@@ -83,31 +79,16 @@ export function useSendReviewMutation() {
   });
 }
 
-interface UpdateProfileInput {
-  payload: Omit<StudentProfileUpdatePayload, "photo">;
-  photoFile: File | null;
-}
-
-export function useUpdateProfileMutation() {
+export function useUpdateProfileMutation(userId: number) {
   return useMutation({
-    mutationFn: async ({ payload, photoFile }: UpdateProfileInput) => {
+    mutationFn: async ({ photoFile, ...profile }: ProfileUpdate) => {
       const photo = photoFile ? await uploadImage(photoFile) : "";
       const { data: user } = await axiosClient.put<AuthUser>(
         "/students/profile",
-        { ...payload, photo }
+        { ...profile, id: userId, photo }
       );
       await applyUpdatedUser(user);
     },
-  });
-}
-
-export function useSavePlaceMutation(user: AuthUser) {
-  const router = useRouter();
-
-  return useMutation({
-    mutationFn: (place: PlaceFormValues) => saveAccountSettings(user, place),
-    // The server renders the page in the new language. What was typed stays.
-    onSuccess: () => router.refresh(),
   });
 }
 

@@ -2,21 +2,22 @@ import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormSelect } from "@/components/Form";
-import { Button } from "@/components/ui/Button";
-import { FieldGroup } from "@/components/ui/Field";
-import { useSavePlaceMutation } from "@/features/student/api/studentApi";
 import {
   SettingsFooter,
   SettingsSection,
-} from "@/features/student/components/SettingsSection";
-import {
-  placeSchema,
-  type PlaceFormValues,
-} from "@/features/student/schemas/studentSchemas";
+} from "@/components/settings/SettingsSection";
+import { Button } from "@/components/ui/Button";
+import { FieldGroup } from "@/components/ui/Field";
+import { useSavePlaceMutation } from "@/hooks/useSavePlaceMutation";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n/language";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { AuthUser } from "@/types/auth";
+import {
+  placeSchema,
+  type PlaceFormValues,
+} from "@/utils/settingsSchemas";
 import {
   VIETNAM_TIME_ZONE,
   describeTimeZone,
@@ -33,12 +34,14 @@ const LANGUAGE_OPTIONS = LANGUAGES.map((language) => ({
 
 interface PlaceSettingsProps {
   user: AuthUser;
+  text: string;
   isOpen: boolean;
 }
 
-export function PlaceSettings({ user, isOpen }: PlaceSettingsProps) {
+export function PlaceSettings({ user, text, isOpen }: PlaceSettingsProps) {
   const { apiErrors, language: languageTexts, settings } = useMessages();
   const saveMutation = useSavePlaceMutation(user);
+  const submitOnce = useSubmitOnce(saveMutation.isPending);
   const browserTimeZone = getResolvedBrowserTimeZone();
   const savedTimeZone =
     user.timezone === null
@@ -72,11 +75,13 @@ export function PlaceSettings({ user, isOpen }: PlaceSettingsProps) {
   return (
     <SettingsSection
       title={settings.place}
-      text={settings.placeText}
+      text={text}
       isOpen={isOpen}
     >
       <form
-        onSubmit={handleSubmit((values) => saveMutation.mutate(values))}
+        onSubmit={handleSubmit((values) =>
+          submitOnce(() => saveMutation.mutate(values))
+        )}
         onChange={hideSaved}
         noValidate
       >
