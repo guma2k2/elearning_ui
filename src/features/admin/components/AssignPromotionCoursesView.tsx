@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
+import { ArrowLeft, Minus, Plus } from "lucide-react";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import {
   usePromotionCoursesQuery,
   useToggleCoursePromotionMutation,
 } from "@/features/admin/api/adminApi";
+import type { CourseAssignPromotion } from "@/types/admin";
 import { ADMIN_ROUTES } from "@/utils/constants";
 
 export function AssignPromotionCoursesView({
@@ -18,15 +21,48 @@ export function AssignPromotionCoursesView({
   const coursesQuery = usePromotionCoursesQuery(promotionId);
   const toggleMutation = useToggleCoursePromotionMutation(promotionId);
 
-  if (coursesQuery.isLoading) {
-    return (
-      <div className="max-w-4xl space-y-6">
-        <TableSkeleton columns={3} rows={6} />
-      </div>
-    );
-  }
-
-  const courses = coursesQuery.data ?? [];
+  const columns: DataTableColumn<CourseAssignPromotion>[] = [
+    { key: "id", header: "Course ID", cell: (row) => row.id },
+    {
+      key: "title",
+      header: "Title",
+      cell: (row) => row.title,
+      className: "font-medium",
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => (
+        <Badge variant={row.assigned ? "success" : "secondary"}>
+          {row.assigned ? "Assigned" : "Not assigned"}
+        </Badge>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      cell: (row) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          disabled={toggleMutation.isPending}
+          onClick={() =>
+            toggleMutation.mutate({ courseId: row.id, assign: !row.assigned })
+          }
+          aria-label={row.assigned ? "Remove course" : "Assign course"}
+        >
+          {row.assigned ? (
+            <Minus className="h-4 w-4" />
+          ) : (
+            <Plus className="h-4 w-4" />
+          )}
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -39,56 +75,25 @@ export function AssignPromotionCoursesView({
           Back to promotions
         </Link>
         <h1 className="text-2xl font-bold tracking-tight">
-          Assign Courses (Promotion #{promotionId})
+          Assign courses (promotion #{promotionId})
         </h1>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3">Course ID</th>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {courses.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={3}
-                  className="px-4 py-8 text-center text-muted-foreground"
-                >
-                  No courses available.
-                </td>
-              </tr>
-            ) : (
-              courses.map((course) => (
-                <tr key={course.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3">{course.id}</td>
-                  <td className="px-4 py-3 font-medium">{course.title}</td>
-                  <td className="px-4 py-3 text-right">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={course.assigned ? "outline" : "default"}
-                      disabled={toggleMutation.isPending}
-                      onClick={() =>
-                        toggleMutation.mutate({
-                          courseId: course.id,
-                          assign: !course.assigned,
-                        })
-                      }
-                    >
-                      {course.assigned ? "Remove" : "Assign"}
-                    </Button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {coursesQuery.isLoadingError ? (
+        <LoadErrorAlert
+          title="Unable to load the courses."
+          onRetry={coursesQuery.refetch}
+        />
+      ) : (
+        <DataTable
+          label="Courses of the promotion"
+          columns={columns}
+          rows={coursesQuery.data ?? []}
+          getRowKey={(row) => row.id}
+          emptyMessage="No courses available."
+          isLoading={coursesQuery.isPending}
+        />
+      )}
     </div>
   );
 }

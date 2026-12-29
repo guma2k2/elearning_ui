@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Ellipsis,
   MessageSquare,
   Pencil,
   Plus,
@@ -12,19 +13,26 @@ import {
   Trash2,
 } from "lucide-react";
 import { FormInput, FormSelect } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { PaginationBar } from "@/components/ui/PaginationBar";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import type { DataTableColumn } from "@/components/ui/DataTable";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/DropdownMenu";
 import {
   useAdminCoursesQuery,
   useDeleteCourseMutation,
 } from "@/features/admin/api/adminApi";
 import { CourseCreateDialog } from "@/features/admin/components/CourseCreateDialog";
+import { PagedTable } from "@/features/admin/components/PagedTable";
+import { PublicationBadge } from "@/features/admin/components/StatusBadges";
 import {
   statusSearchFilterSchema,
   type StatusSearchFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
+import type { AdminCourse } from "@/types/course";
 import {
   COURSE_STATUSES,
   adminCourseEditRoute,
@@ -39,6 +47,7 @@ export function CoursesView() {
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [createOpen, setCreateOpen] = useState(false);
+  const [toDelete, setToDelete] = useState<AdminCourse | null>(null);
 
   const coursesQuery = useAdminCoursesQuery(
     pageNum,
@@ -53,14 +62,76 @@ export function CoursesView() {
     defaultValues: { keyword: "", status: "ALL" },
   });
 
-  const pageData = coursesQuery.data;
-  const courses = pageData?.content ?? [];
+  const columns: DataTableColumn<AdminCourse>[] = [
+    { key: "id", header: "ID", cell: (row) => row.id },
+    {
+      key: "title",
+      header: "Title",
+      cell: (row) => row.title,
+      className: "max-w-xs truncate font-medium",
+    },
+    {
+      key: "instructor",
+      header: "Instructor",
+      cell: (row) => row.createdBy,
+      className: "text-muted-foreground",
+    },
+    {
+      key: "price",
+      header: "Price",
+      cell: (row) => (row.free ? "Free" : formatCurrency(row.price)),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => <PublicationBadge status={row.status} />,
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      cell: (row) => (
+        <DropdownMenu
+          label={`Actions for ${row.title}`}
+          trigger={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              aria-label={`Actions for ${row.title}`}
+            >
+              <Ellipsis className="h-4 w-4" />
+            </Button>
+          }
+        >
+          <DropdownMenuItem asChild>
+            <Link href={adminCourseEditRoute(row.id)}>
+              <Pencil className="h-4 w-4" />
+              Edit
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={adminCourseQuestionsRoute(row.id)}>
+              <MessageSquare className="h-4 w-4" />
+              Q&amp;A
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem destructive onClick={() => setToDelete(row)}>
+            <Trash2 className="h-4 w-4" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenu>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight">
-          Courses Management
+          Courses management
         </h1>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" />
@@ -98,108 +169,34 @@ export function CoursesView() {
         </Button>
       </form>
 
-      {coursesQuery.isLoading ? (
-        <TableSkeleton columns={6} rows={6} />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Title</th>
-                <th className="px-4 py-3">Instructor</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {courses.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No courses found.
-                  </td>
-                </tr>
-              ) : (
-                courses.map((course) => (
-                  <tr key={course.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{course.id}</td>
-                    <td className="max-w-xs truncate px-4 py-3 font-medium">
-                      {course.title}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {course.createdBy}
-                    </td>
-                    <td className="px-4 py-3">
-                      {course.free ? "Free" : formatCurrency(course.price)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline">
-                        {course.status}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          asChild
-                        >
-                          <Link
-                            href={adminCourseEditRoute(course.id)}
-                            aria-label="Edit course"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          asChild
-                        >
-                          <Link
-                            href={adminCourseQuestionsRoute(course.id)}
-                            aria-label="Course Q&A"
-                          >
-                            <MessageSquare className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => deleteMutation.mutate(course.id)}
-                          aria-label="Delete course"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={coursesQuery}
+        label="Courses"
+        columns={columns}
+        emptyMessage="No courses found."
+        errorTitle="Unable to load the courses."
+        onPageChange={setPageNum}
+      />
 
       {createOpen && (
         <CourseCreateDialog onClose={() => setCreateOpen(false)} />
+      )}
+
+      {toDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setToDelete(null)}
+          title={`Delete course "${toDelete.title}"?`}
+          description="The course will be deleted."
+          confirmLabel="Delete course"
+          destructive
+          isPending={deleteMutation.isPending}
+          onConfirm={() =>
+            deleteMutation.mutate(toDelete.id, {
+              onSuccess: () => setToDelete(null),
+            })
+          }
+        />
       )}
     </div>
   );

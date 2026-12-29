@@ -81,11 +81,11 @@ export function AdminProfileView() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Admin Profile</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Admin profile</h1>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Account Details</CardTitle>
+          <CardTitle className="text-lg">Account details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4 border-b pb-5">
@@ -103,7 +103,7 @@ export function AdminProfileView() {
                 <User className="h-8 w-8 text-muted-foreground" />
               )}
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2">
               <Upload className="h-4 w-4" />
               Change photo
               <input

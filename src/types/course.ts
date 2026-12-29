@@ -5,6 +5,9 @@ export interface Answer {
   correct: boolean;
 }
 
+/** The status of a course or a review. */
+export type PublicationStatus = "PUBLISHED" | "UNDER_REVIEW" | "UNPUBLISHED";
+
 export type QuestionType = "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
 
 export interface Question {
@@ -93,7 +96,7 @@ export interface Course {
   createdAt: string;
   updatedAt: string;
   free: boolean;
-  status: string;
+  status: PublicationStatus;
   price: number;
   /** The price after the running promotion. Always 0 in the admin list and after a save. */
   discountedPrice: number;

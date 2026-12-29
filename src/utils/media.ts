@@ -3,7 +3,18 @@ import { axiosClient } from "@/services/axiosClient";
 import type { VideoUpload } from "@/types/admin";
 
 export const VIDEO_TYPES: readonly string[] = ["video/mp4", "video/webm"];
-export const MAX_VIDEO_BYTES = 2 * 1024 ** 3;
+export const MAX_VIDEO_MB = 2048;
+
+/** Everything a browser shows except SVG, which the API refuses. */
+export const IMAGE_TYPES: readonly string[] = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+];
+export const MAX_IMAGE_MB = 5;
+export const IMAGE_HINT = "JPG, PNG, WebP, AVIF or GIF, up to 5 MB";
 
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();

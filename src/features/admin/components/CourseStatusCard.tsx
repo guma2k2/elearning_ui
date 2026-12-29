@@ -3,23 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/Dialog";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useCourseActionMutation } from "@/features/admin/api/adminApi";
 import { ReasonDialog } from "@/features/admin/components/ReasonDialog";
+import { PublicationBadge } from "@/features/admin/components/StatusBadges";
 import { useAuthStore } from "@/store/authStore";
 import type { AdminCourse } from "@/types/course";
 import {
   COURSE_STATUS,
-  COURSE_STATUSES,
   ROLES,
   courseLearningRoute,
 } from "@/utils/constants";
@@ -49,28 +43,7 @@ export function CourseStatusCard({ course }: { course: AdminCourse }) {
   return (
     <Card className="max-w-4xl">
       <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="space-y-1.5">
-          <Badge variant="outline">
-            {COURSE_STATUSES.find(({ value }) => value === course.status)
-              ?.label ?? course.status}
-          </Badge>
-          {isUnderReview && (
-            <p className="text-sm text-muted-foreground">
-              This course is under review, so it cannot be edited.
-              {isOwner && " Cancel the submission to change it."}
-            </p>
-          )}
-          {isPublished && canApprove && (
-            <p className="text-sm text-muted-foreground">
-              This course was edited after the last review.
-            </p>
-          )}
-          {course.status === COURSE_STATUS.UNPUBLISHED && course.reason && (
-            <p className="whitespace-pre-line text-sm">
-              <strong>Reason of the last review:</strong> {course.reason}
-            </p>
-          )}
-        </div>
+        <PublicationBadge status={course.status} />
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
@@ -143,6 +116,31 @@ export function CourseStatusCard({ course }: { course: AdminCourse }) {
             </Button>
           )}
         </div>
+
+        {isUnderReview && (
+          <Alert
+            className="w-full"
+            title="This course is under review, so it cannot be edited."
+          >
+            {isOwner && "Cancel the submission to change it."}
+          </Alert>
+        )}
+        {isPublished && canApprove && (
+          <Alert
+            variant="warning"
+            className="w-full"
+            title="This course was edited after the last review."
+          />
+        )}
+        {course.status === COURSE_STATUS.UNPUBLISHED && course.reason && (
+          <Alert
+            variant="warning"
+            className="w-full"
+            title="Reason of the last review"
+          >
+            <p className="whitespace-pre-line">{course.reason}</p>
+          </Alert>
+        )}
       </CardContent>
 
       {dialog === "refuse" && (
@@ -161,33 +159,21 @@ export function CourseStatusCard({ course }: { course: AdminCourse }) {
         />
       )}
       {dialog === "stopSelling" && (
-        <Dialog open onOpenChange={closeDialog}>
-          <DialogHeader>
-            <DialogTitle>Stop selling this course?</DialogTitle>
-            <DialogDescription>
-              Nobody can find or buy it anymore. Students who own it keep their
-              access. To sell it again, an admin has to approve it again.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={closeDialog}>
-              Back
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={actionMutation.isPending}
-              onClick={() =>
-                actionMutation.mutate(
-                  { type: "unpublish" },
-                  { onSettled: closeDialog }
-                )
-              }
-            >
-              Stop selling
-            </Button>
-          </DialogFooter>
-        </Dialog>
+        <ConfirmDialog
+          open
+          onOpenChange={closeDialog}
+          title={`Stop selling "${course.title}"?`}
+          description="Nobody can find or buy it anymore. Students who own it keep their access. To sell it again, an admin has to approve it again."
+          confirmLabel="Stop selling"
+          destructive
+          isPending={actionMutation.isPending}
+          onConfirm={() =>
+            actionMutation.mutate(
+              { type: "unpublish" },
+              { onSuccess: closeDialog }
+            )
+          }
+        />
       )}
     </Card>
   );

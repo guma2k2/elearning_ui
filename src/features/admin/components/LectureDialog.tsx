@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -12,33 +12,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { FieldError, FieldGroup } from "@/components/ui/Field";
+import { FieldGroup } from "@/components/ui/Field";
+import { FileUpload } from "@/components/ui/FileUpload";
 import { useSaveLecture } from "@/features/admin/hooks/useSaveLecture";
 import {
   createLectureSchema,
   type LectureFormValues,
 } from "@/features/admin/schemas/adminSchemas";
 import type { LectureItem } from "@/types/course";
-import {
-  MAX_VIDEO_BYTES,
-  VIDEO_TYPES,
-  readVideoDuration,
-} from "@/utils/media";
+import { MAX_VIDEO_MB, VIDEO_TYPES, readVideoDuration } from "@/utils/media";
 
 interface LectureDialogProps {
   courseId: number;
   sectionId: number;
   lecture?: LectureItem;
   onClose: () => void;
-}
-
-function getVideoError(file: File): string | null {
-  if (!VIDEO_TYPES.includes(file.type)) {
-    return "Choose an MP4 or WebM video.";
-  }
-  return file.size > MAX_VIDEO_BYTES
-    ? "The video cannot be bigger than 2 GB."
-    : null;
 }
 
 export function LectureDialog({
@@ -49,7 +37,7 @@ export function LectureDialog({
 }: LectureDialogProps) {
   const saveMutation = useSaveLecture(courseId);
   const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string>();
   const chosenFileRef = useRef<File | null>(null);
 
   const savedDuration = lecture?.duration ?? 0;
@@ -64,12 +52,9 @@ export function LectureDialog({
     },
   });
 
-  const handleVideoChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-    const error = file && getVideoError(file);
-    const video = error ? null : file;
+  const handleVideoChange = async (video: File | null) => {
     chosenFileRef.current = video;
-    setVideoError(error);
+    setVideoError(undefined);
     setVideoFile(video);
     setValue("duration", video ? 0 : savedDuration);
     if (!video) return;
@@ -86,8 +71,6 @@ export function LectureDialog({
   };
 
   const onSave = (values: LectureFormValues) => {
-    // The chosen file was refused, so saving would silently leave it out.
-    if (videoError && !videoFile) return;
     saveMutation.mutate(
       {
         id: lecture?.id,
@@ -122,24 +105,21 @@ export function LectureDialog({
               label="Order number"
               type="number"
             />
-            <div className="space-y-1.5">
-              <label htmlFor="lecture-video" className="text-sm font-medium">
-                {lecture?.videoId
+            <FileUpload
+              label={
+                lecture?.videoId
                   ? "Replace the video (optional)"
-                  : "Video file (optional)"}
-              </label>
-              <input
-                id="lecture-video"
-                type="file"
-                accept={VIDEO_TYPES.join(",")}
-                onChange={handleVideoChange}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-xs file:font-medium"
-              />
-              <p className="text-xs text-muted-foreground">
-                MP4 or WebM, at most 2 GB.
-              </p>
-              {videoError && <FieldError>{videoError}</FieldError>}
-            </div>
+                  : "Video file (optional)"
+              }
+              hint="MP4 or WebM, up to 2 GB"
+              accept={VIDEO_TYPES}
+              maxSizeMb={MAX_VIDEO_MB}
+              file={videoFile}
+              onFileChange={handleVideoChange}
+              onReject={setVideoError}
+              progress={saveMutation.progress ?? undefined}
+              error={videoError}
+            />
             <FormInput
               control={control}
               name="duration"
@@ -154,20 +134,10 @@ export function LectureDialog({
             />
           </FieldGroup>
         </fieldset>
-        {saveMutation.progress !== null && (
-          <div className="mt-4 space-y-1.5" role="status">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full bg-primary"
-                style={{ width: `${saveMutation.progress}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {saveMutation.progress < 100
-                ? `Uploading the video: ${saveMutation.progress}%`
-                : "Saving the video..."}
-            </p>
-          </div>
+        {saveMutation.progress === 100 && (
+          <p role="status" className="mt-4 text-xs text-muted-foreground">
+            Saving the video...
+          </p>
         )}
         <DialogFooter>
           {saveMutation.progress !== null && (

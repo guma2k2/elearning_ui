@@ -84,9 +84,9 @@ export const COURSE_STATUS = {
 } as const;
 
 export const COURSE_STATUSES = [
-  { value: "ALL", label: "All Statuses" },
+  { value: "ALL", label: "All statuses" },
   { value: "PUBLISHED", label: "Published" },
-  { value: "UNDER_REVIEW", label: "Under Review" },
+  { value: "UNDER_REVIEW", label: "Under review" },
   { value: "UNPUBLISHED", label: "Unpublished" },
 ] as const;
 
@@ -97,17 +97,17 @@ export const REVIEW_STATUS = {
 } as const;
 
 export const REVIEW_STATUSES = [
-  { value: "ALL", label: "All Statuses" },
+  { value: "ALL", label: "All statuses" },
   { value: "PUBLISHED", label: "Published" },
-  { value: "UNDER_REVIEW", label: "Under Review" },
+  { value: "UNDER_REVIEW", label: "Under review" },
   { value: "UNPUBLISHED", label: "Unpublished" },
 ] as const;
 
 export const ADMIN_ORDER_STATUSES = [
-  { value: "ALL", label: "All Statuses" },
+  { value: "ALL", label: "All statuses" },
   { value: "SUCCESS", label: "Success" },
   { value: "PENDING", label: "Pending" },
-  { value: "FAILURE", label: "Failure" },
+  { value: "FAILURE", label: "Failed" },
 ] as const;
 
 export const USER_ROLE_OPTIONS = [
@@ -119,7 +119,7 @@ export const USER_ROLE_OPTIONS = [
 export const DEFAULT_COURSE_LEVEL = "AllLevel";
 
 export const COURSE_LEVELS = [
-  { value: "AllLevel", label: "All Levels" },
+  { value: "AllLevel", label: "All levels" },
   { value: "Beginner", label: "Beginner" },
   { value: "Intermediate", label: "Intermediate" },
   { value: "Expert", label: "Expert" },

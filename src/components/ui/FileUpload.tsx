@@ -53,6 +53,8 @@ export function FileUpload({
   const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault();
     setIsDragging(false);
+    // A disabled fieldset around the field does not stop a drop.
+    if (event.currentTarget.control?.matches(":disabled")) return;
     choose(event.dataTransfer.files[0]);
   };
 
@@ -100,7 +102,7 @@ export function FileUpload({
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed border-input p-6 text-center text-sm hover:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
+            "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed border-input p-6 text-center text-sm hover:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-disabled:pointer-events-none has-disabled:opacity-50",
             isDragging && "border-primary bg-accent",
             error && "border-destructive"
           )}

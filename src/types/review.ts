@@ -1,8 +1,6 @@
 import type { PageResponse } from "@/types/api";
 import type { UserSummary } from "@/types/auth";
-import type { CourseBrief } from "@/types/course";
-
-export type ReviewStatus = "PUBLISHED" | "UNDER_REVIEW" | "UNPUBLISHED";
+import type { CourseBrief, PublicationStatus } from "@/types/course";
 
 export interface Review {
   id: number;
@@ -10,7 +8,7 @@ export interface Review {
   ratingStar: number;
   createdAt: string;
   updatedAt: string;
-  status: ReviewStatus;
+  status: PublicationStatus;
   reason: string;
   student: UserSummary;
 }

@@ -4,20 +4,20 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ban, Eye, Search } from "lucide-react";
-import { FormInput, FormSelect } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
-import { Badge } from "@/components/ui/Badge";
+import { FormDateTimeInput, FormInput, FormSelect } from "@/components/Form";
+import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { Button } from "@/components/ui/Button";
+import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
   Dialog,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/Dialog";
-import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminOrdersQuery,
   useCancelOrderMutation,
 } from "@/features/admin/api/adminApi";
+import { PagedTable } from "@/features/admin/components/PagedTable";
 import { ReasonDialog } from "@/features/admin/components/ReasonDialog";
 import {
   orderFilterSchema,
@@ -63,12 +63,86 @@ export function OrdersView() {
     defaultValues: EMPTY_FILTERS,
   });
 
-  const pageData = ordersQuery.data;
-  const orders = pageData?.content ?? [];
+  const columns: DataTableColumn<AdminOrder>[] = [
+    {
+      key: "id",
+      header: "Order ID",
+      cell: (row) => `#${row.id}`,
+      className: "font-medium",
+    },
+    {
+      key: "student",
+      header: "Student",
+      cell: (row) => row.student,
+      className: "text-muted-foreground",
+    },
+    {
+      key: "date",
+      header: "Date",
+      cell: (row) => formatDate(row.createdAt),
+      className: "text-muted-foreground",
+    },
+    {
+      key: "total",
+      header: "Total",
+      cell: (row) => formatCurrency(row.totalPrice),
+      className: "font-semibold",
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => (
+        <>
+          <OrderStatusBadge status={row.status} />
+          {row.failureCode && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {FAILURE_LABELS[row.failureCode]}
+            </p>
+          )}
+          {row.reasonFailed && (
+            <p className="max-w-xs whitespace-pre-line text-xs text-muted-foreground">
+              {row.reasonFailed}
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      cell: (row) => (
+        <div className="inline-flex gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => setDetailOrder(row)}
+            aria-label="View order"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+          {row.status === ORDER_STATUS.PENDING && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-destructive hover:text-destructive"
+              onClick={() => setCancelTarget(row)}
+              aria-label="Cancel order"
+            >
+              <Ban className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Orders Management</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Orders management</h1>
 
       <form
         onSubmit={filterForm.handleSubmit((values) => {
@@ -78,22 +152,20 @@ export function OrdersView() {
         className="flex flex-wrap items-end gap-2"
       >
         <div className="w-44">
-          <FormInput
+          <FormDateTimeInput
             control={filterForm.control}
             name="from"
-            type="date"
             label="From"
           />
         </div>
         <div className="w-44">
-          <FormInput
+          <FormDateTimeInput
             control={filterForm.control}
             name="to"
-            type="date"
             label="To"
           />
         </div>
-        <div className="w-80">
+        <div className="w-full max-w-80">
           <FormInput
             control={filterForm.control}
             name="orderId"
@@ -115,99 +187,14 @@ export function OrdersView() {
         </Button>
       </form>
 
-      {ordersQuery.isLoading ? (
-        <TableSkeleton columns={6} rows={6} />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Order ID</th>
-                <th className="px-4 py-3">Student</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {orders.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No orders found.
-                  </td>
-                </tr>
-              ) : (
-                orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3 font-medium">#{order.id}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {order.student}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {formatDate(order.createdAt)}
-                    </td>
-                    <td className="px-4 py-3 font-semibold">
-                      {formatCurrency(order.totalPrice)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline">{order.status}</Badge>
-                      {order.failureCode && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {FAILURE_LABELS[order.failureCode]}
-                        </p>
-                      )}
-                      {order.reasonFailed && (
-                        <p className="max-w-xs whitespace-pre-line text-xs text-muted-foreground">
-                          {order.reasonFailed}
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => setDetailOrder(order)}
-                          aria-label="View order"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        {order.status === ORDER_STATUS.PENDING && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={() => setCancelTarget(order)}
-                            aria-label="Cancel order"
-                          >
-                            <Ban className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={ordersQuery}
+        label="Orders"
+        columns={columns}
+        emptyMessage="No orders found."
+        errorTitle="Unable to load the orders."
+        onPageChange={setPageNum}
+      />
 
       <Dialog
         open={detailOrder !== null}

@@ -156,7 +156,7 @@ function SectionCard({
                 {item.type === "lecture" ? (
                   <Video className="h-4 w-4 text-primary" />
                 ) : (
-                  <HelpCircle className="h-4 w-4 text-amber-500" />
+                  <HelpCircle className="h-4 w-4 text-muted-foreground" />
                 )}
                 <span>{item.title}</span>
               </div>
