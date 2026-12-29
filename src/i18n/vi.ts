@@ -264,6 +264,9 @@ export const vi: Messages = {
       others > 0 ? `${firstTitle} và ${others} khóa học khác` : firstTitle,
     pendingNote:
       "Chưa thanh toán. Đơn hàng tự kết thúc sau 15 phút kể từ khi đặt.",
+    payNow: "Thanh toán ngay",
+    payOnlyOnce:
+      "Chỉ thanh toán nếu bạn chưa chuyển khoản cho đơn hàng này.",
     failures: {
       PAYMENT_FAILED:
         "Thanh toán không thành công hoặc đã bị hủy. Để mua khóa học, hãy đặt lại.",
