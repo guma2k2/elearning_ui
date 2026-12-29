@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminShell } from "@/features/admin/components/AdminShell";
+import { TeachShell } from "@/features/teach/components/TeachShell";
 import { EnglishContent } from "@/i18n/EnglishContent";
 import { getServerSession } from "@/lib/authCookies";
-import { ROUTES, isAdminRole } from "@/utils/constants";
+import { ROLES, ROUTES, isAdminRole } from "@/utils/constants";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -16,6 +17,10 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
   }
   if (!isAdminRole(session.user.role)) {
     redirect(ROUTES.FORBIDDEN);
+  }
+
+  if (session.user.role === ROLES.INSTRUCTOR) {
+    return <TeachShell user={session.user}>{children}</TeachShell>;
   }
 
   return (

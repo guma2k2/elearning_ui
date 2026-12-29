@@ -50,7 +50,7 @@ import type {
   QuestionLecture,
 } from "@/types/learning";
 import type { AdminReview } from "@/types/review";
-import { ORDER_STATUS } from "@/utils/constants";
+import { ORDER_STATUS, STAFF_COURSES_QUERY_KEY } from "@/utils/constants";
 import { getBrowserTimeZone } from "@/utils/format";
 import { uploadImage } from "@/utils/media";
 import { answerEndpoint } from "@/utils/user";
@@ -364,31 +364,6 @@ export function useDeleteCategoryMutation() {
 }
 
 // Courses & Curriculum
-export function useAdminCoursesQuery(
-  pageNum: number,
-  pageSize: number,
-  keyword: string,
-  status: string
-) {
-  return useQuery({
-    queryKey: adminKeys.courses(pageNum, pageSize, keyword, status),
-    queryFn: async () => {
-      const res = await axiosClient.get<PageResponse<AdminCourse>>(
-        "/admin/courses/paging",
-        {
-          params: {
-            pageNum,
-            pageSize,
-            ...(keyword ? { keyword } : {}),
-            ...(status && status !== "ALL" ? { status } : {}),
-          },
-        }
-      );
-      return res.data;
-    },
-  });
-}
-
 export function useAdminCourseDetailQuery(courseId: number) {
   return useQuery({
     queryKey: adminKeys.courseDetail(courseId),
@@ -407,7 +382,7 @@ export function useAdminCourseDetailQuery(courseId: number) {
 
 function invalidateCourse(queryClient: QueryClient, courseId: number) {
   void queryClient.invalidateQueries({
-    queryKey: [...adminKeys.all, "courses"],
+    queryKey: STAFF_COURSES_QUERY_KEY,
   });
   return queryClient.invalidateQueries({
     queryKey: adminKeys.courseDetail(courseId),
@@ -433,7 +408,7 @@ export function useCreateCourseMutation() {
     mutationFn: (input: CourseCreateInput) =>
       axiosClient.post("/admin/courses", input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
+      void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
       toast.success("Course created.");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to create course.")),
@@ -504,7 +479,7 @@ export function useDeleteCourseMutation() {
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete course.")),
     // Also after an error, because someone else may have deleted it first.
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
+      void queryClient.invalidateQueries({ queryKey: STAFF_COURSES_QUERY_KEY });
     },
   });
 }

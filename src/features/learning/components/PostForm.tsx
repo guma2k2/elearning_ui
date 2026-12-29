@@ -6,11 +6,11 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FieldLabel } from "@/components/ui/Field";
-import { useSubmitOnce } from "@/features/learning/hooks/useSubmitOnce";
 import {
   createPostSchema,
   type PostFormValues,
 } from "@/features/learning/schemas/learningSchemas";
+import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 

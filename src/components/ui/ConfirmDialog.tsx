@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
@@ -21,6 +22,8 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   destructive?: boolean;
   isPending?: boolean;
+  /** Why it did not work. The dialog stays open to show it. */
+  error?: string;
 }
 
 export function ConfirmDialog({
@@ -32,6 +35,7 @@ export function ConfirmDialog({
   onConfirm,
   destructive = false,
   isPending = false,
+  error,
 }: ConfirmDialogProps) {
   const { common } = useMessages();
   // Two fast clicks arrive before the button is disabled.
@@ -56,6 +60,7 @@ export function ConfirmDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
+      {error && <Alert variant="destructive" title={error} />}
       <DialogFooter>
         <Button
           type="button"

@@ -17,7 +17,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 002 | Apply the design system | Done | |
 | 003 | [Shop pages](003-shop-pages.md) | Header, home, search with the level filter, ratings on cards, course page, cart, checkout, purchase history | |
 | 004 | [Student account and learning](004-student-account-and-learning.md) | Sign-in pages, My learning, account settings, lessons, quiz | 003 |
-| 005 | Instructor area | Own menu, my courses, course editor, deleting content, editing questions, dashboard, profile | 003 (its first pull request) |
+| 005 | [Instructor area](005-instructor-area.md) | Own menu, my courses, course editor, deleting content, editing questions, dashboard, profile | 003 (its first pull request) |
 | 006 | Admin pages | Course check, lists, dashboard, categories, coupons, promotions, students, staff, profile | 005 |
 | 007 | Account security | Two-step sign-in, signed-in devices, password and lock settings, unlocking an account | 004, 006 |
 | 008 | Bank transfer and payment admin | SePay, payments to check, transfers without an order, refunds | 003, 006 |
@@ -25,7 +25,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 010 | Payouts | Earnings, bank account, paying instructors, revenue share | 005, 006 |
 | 011 | Certificates | Getting, showing, checking and revoking a certificate | 004, 006 |
 
-005 needs only the language support of 003, not its pages. The draft [003: Small gaps](003-small-gaps.md) is split: the level filter and ratings are in the new 003, deleting content and editing questions to 005.
+005 needs only the language support of 003, not its pages.
 
 ## What changes on the existing pages
 
@@ -53,7 +53,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | Course page: numbers of the instructor, "More from …" | Always 0 and an empty list | Left out in 003. Needs a change in the API |
 | Password rules are fixed | Admins can change them | Keep loading the rules from the API, as today |
 | An answer that is removed goes when the question is saved | Saving keeps answers that are left out. Deleting needs one more request per answer | 005 sends these requests after saving |
-| Lessons are moved by dragging | No request for a new order. A lesson gets a new `number` when it is saved | Work out in 005 |
+| Lessons are moved by dragging | No request for a new order. A lesson gets a new `number` when it is saved | "Save order" sends one request per moved item, see 005 |
 | Sign-in says that two-step accounts cannot sign in | They can, with a code | 007 replaces the message |
 
 ## Missing in the design
