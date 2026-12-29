@@ -9,7 +9,7 @@ import type {
   TwoStepSetup,
   TwoStepStatus,
 } from "@/types/twoStep";
-import { TWO_STEP_QUERY_KEY } from "@/utils/constants";
+import { SESSIONS_QUERY_KEY, TWO_STEP_QUERY_KEY } from "@/utils/constants";
 
 export function useTwoStepQuery(enabled: boolean) {
   return useQuery({
@@ -42,10 +42,13 @@ export function useConfirmTwoStepMutation() {
   return useMutation({
     mutationFn: (code: string) =>
       axiosClient.post("/mfa/totp/confirm", { code }),
-    onSuccess: () =>
+    onSuccess: () => {
       queryClient.setQueryData<TwoStepStatus>(TWO_STEP_QUERY_KEY, {
         enabled: true,
-      }),
+      });
+      // The API has signed out all other devices.
+      void queryClient.invalidateQueries({ queryKey: SESSIONS_QUERY_KEY });
+    },
   });
 }
 

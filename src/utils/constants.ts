@@ -67,6 +67,8 @@ export const MY_LEARNING_QUERY_KEY = ["student", "my-learning"] as const;
 
 export const TWO_STEP_QUERY_KEY = ["two-step"] as const;
 
+export const SESSIONS_QUERY_KEY = ["sessions"] as const;
+
 export const ORDER_STATUS = {
   SUCCESS: "SUCCESS",
   PENDING: "PENDING",
