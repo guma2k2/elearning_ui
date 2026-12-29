@@ -376,9 +376,13 @@ export const en = {
         title: "This account is disabled",
         text: "Please contact support.",
       },
-      mfa_not_supported: {
-        title: "This account uses two-step sign-in",
-        text: "You can't sign in to it on this website yet. Please contact support.",
+      mfa_challenge_expired: {
+        title: "This sign-in took too long",
+        text: "Please start again.",
+      },
+      account_changed: {
+        title: "Your account has just changed",
+        text: "Please sign in again.",
       },
       staff_password_login_required: {
         title: "Use your password",
@@ -397,6 +401,12 @@ export const en = {
         text: "Try again, or sign in with your email and password.",
       },
     },
+    appCodeTitle: "Enter your code",
+    appCodeText: "Open your authenticator app and enter the 6-digit code for this account.",
+    appCodeWrong: "The code is wrong or was already used. Wait for the next one in your app.",
+    tooManyCodesTitle: "Too many wrong codes",
+    tooManyCodesText: "Wait 15 minutes, then sign in again.",
+    lostPhone: "Lost your phone? An admin can turn off two-step sign-in for you.",
     notVerifiedSocial:
       "Sign in with your email and password, and we send you a new code.",
     registerText: "You need one to buy a course or start a free one.",

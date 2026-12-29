@@ -24,7 +24,9 @@ export const API_ERROR_CODES = {
   INVALID_CODE: "invalid_code",
   CURRENT_PASSWORD_INCORRECT: "current_password_incorrect",
   REVIEW_ALREADY_EXISTS: "review_already_exists",
-  MFA_NOT_SUPPORTED: "mfa_not_supported",
+  AUTH_ERROR: "auth_error",
+  MFA_CHALLENGE_EXPIRED: "mfa_challenge_expired",
+  TOO_MANY_REQUESTS: "too_many_requests",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
   COURSE_NOT_FOUND: "course_not_found",
@@ -50,6 +52,13 @@ export const API_ERROR_CODES = {
   PROMOTION_NOT_FOUND: "promotion_not_found",
   PROMOTION_CONFLICT: "promotion_conflict",
 } as const;
+
+/** After these, a sign-in that waits for a code must start again. */
+export const SIGN_IN_ENDED_CODES: readonly string[] = [
+  API_ERROR_CODES.MFA_CHALLENGE_EXPIRED,
+  API_ERROR_CODES.AUTH_ERROR,
+  API_ERROR_CODES.ACCOUNT_DISABLED,
+];
 
 // These codes carry technical text that is not suitable for display.
 const TECHNICAL_ERROR_CODES: readonly string[] = [

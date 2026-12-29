@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
 import { setLanguageCookie } from "@/lib/requestLanguage";
 import type { AuthUser, SessionResponse } from "@/types/auth";
-import { AUTH_COOKIES } from "@/utils/constants";
+import { AUTH_COOKIES, SIGN_IN_CHALLENGE_COOKIE } from "@/utils/constants";
 
 const DEFAULT_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+
+/** As long as the API accepts a code for it. */
+const SIGN_IN_CHALLENGE_MAX_AGE_SECONDS = 60 * 5;
 
 export function parseJwtMaxAge(token: string): number {
   const parts = token.split(".");
@@ -70,6 +73,25 @@ export async function clearAuthCookies(): Promise<void> {
   cookieStore.delete(AUTH_COOKIES.TOKEN);
   cookieStore.delete(AUTH_COOKIES.ROLE);
   cookieStore.delete(AUTH_COOKIES.USER);
+}
+
+export async function setSignInChallenge(challengeId: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(
+    SIGN_IN_CHALLENGE_COOKIE,
+    challengeId,
+    getBaseCookieOptions(SIGN_IN_CHALLENGE_MAX_AGE_SECONDS)
+  );
+}
+
+export async function getSignInChallenge(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return cookieStore.get(SIGN_IN_CHALLENGE_COOKIE)?.value ?? null;
+}
+
+export async function clearSignInChallenge(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(SIGN_IN_CHALLENGE_COOKIE);
 }
 
 export async function getAuthToken(): Promise<string | null> {

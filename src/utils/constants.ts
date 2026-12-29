@@ -16,6 +16,9 @@ export const AUTH_COOKIES = {
 
 export const OAUTH_STATE_COOKIE = "oauth2_state";
 
+/** Holds a sign-in that still needs a code. It gives no access by itself. */
+export const SIGN_IN_CHALLENGE_COOKIE = "sign_in_challenge";
+
 export const LANGUAGE_COOKIE = "language";
 
 export const SOCIAL_PROVIDERS = ["google", "github"] as const;
@@ -25,6 +28,7 @@ export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
+  LOGIN_CODE: "/login/code",
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgotpassword",
   FORBIDDEN: "/forbidden",
@@ -46,7 +50,11 @@ export const PROTECTED_PREFIXES = [
   ROUTES.ADMIN,
 ] as const;
 
-export const GUEST_ONLY_PATHS = [ROUTES.LOGIN, ROUTES.REGISTER] as const;
+export const GUEST_ONLY_PATHS = [
+  ROUTES.LOGIN,
+  ROUTES.LOGIN_CODE,
+  ROUTES.REGISTER,
+] as const;
 
 export const LEARNING_ROUTE_PATTERN = /^\/course\/[^/]+\/learning(\/|$)/;
 
@@ -66,7 +74,7 @@ export const ORDER_STATUS = {
 /** The API sends this text in every language when an order has no coupon. */
 export const NO_COUPON = "No coupon";
 
-/** Of every code that the API sends by email. */
+/** Of every code from an email or an authenticator app. */
 export const CODE_LENGTH = 6;
 
 export const ADMIN_ROUTES = {

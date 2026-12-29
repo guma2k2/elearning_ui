@@ -10,7 +10,8 @@ const WARNING_CODES: readonly string[] = [
   "account_not_verified",
   "account_locked",
   "too_many_requests",
-  "mfa_not_supported",
+  "mfa_challenge_expired",
+  "account_changed",
 ];
 
 interface SignInErrorProps {

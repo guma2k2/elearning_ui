@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
-import { setAuthCookies } from "@/lib/authCookies";
+import {
+  clearSignInChallenge,
+  setAuthCookies,
+  setSignInChallenge,
+} from "@/lib/authCookies";
 import { toClientResponse, type BackendResult } from "@/lib/backendResponse";
-import { API_ERROR_CODES } from "@/types/api";
-import type { LoginResponse } from "@/types/auth";
+import type { LoginResponse, SignInResult } from "@/types/auth";
 
-/** Stores the new token of a login response in the cookies and returns only the user. */
+/** Keeps the token, or the id of a sign-in that needs a code, in cookies that scripts cannot read. */
 export async function toLoginClientResponse(
   result: BackendResult
 ): Promise<NextResponse> {
@@ -14,15 +17,11 @@ export async function toLoginClientResponse(
 
   const login = result.data as LoginResponse;
   if (login.mfaRequired) {
-    return NextResponse.json(
-      {
-        code: API_ERROR_CODES.MFA_NOT_SUPPORTED,
-        message: "Two-step login is not supported on the website yet.",
-      },
-      { status: 403 }
-    );
+    await setSignInChallenge(login.challengeId);
+    return NextResponse.json({ user: null } satisfies SignInResult);
   }
 
+  await clearSignInChallenge();
   await setAuthCookies(login.token, login.user);
-  return NextResponse.json({ user: login.user });
+  return NextResponse.json({ user: login.user } satisfies SignInResult);
 }
