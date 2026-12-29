@@ -43,7 +43,7 @@ export function VnPayCallbackView({ queryString }: VnPayCallbackViewProps) {
             </div>
           ) : callbackQuery.isSuccess ? (
             <>
-              <CheckCircle2 className="h-12 w-12 text-emerald-600" />
+              <CheckCircle2 className="h-12 w-12 text-success" />
               <h1 className="text-2xl font-bold">Payment successful</h1>
               <p className="text-sm text-muted-foreground">
                 Your course will appear in My learning in a moment.
@@ -60,7 +60,7 @@ export function VnPayCallbackView({ queryString }: VnPayCallbackViewProps) {
           ) : (
             <>
               {isUnderReview ? (
-                <Clock className="h-12 w-12 text-muted-foreground" />
+                <Clock className="h-12 w-12 text-warning" />
               ) : (
                 <AlertCircle className="h-12 w-12 text-destructive" />
               )}

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import {
   ArrowRight,
   ChevronLeft,
@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { CourseCard } from "@/components/CourseCard";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { CardGridSkeleton } from "@/components/skeletons/CardGridSkeleton";
 import { Button } from "@/components/ui/Button";
 import {
@@ -25,16 +26,12 @@ import { ROUTES } from "@/utils/constants";
 
 interface CourseCarouselSectionProps {
   title: string;
-  courses?: CourseListItem[];
-  isLoading: boolean;
-  isError: boolean;
+  query: UseQueryResult<CourseListItem[]>;
 }
 
 function CourseCarouselSection({
   title,
-  courses,
-  isLoading,
-  isError,
+  query,
 }: CourseCarouselSectionProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -72,13 +69,14 @@ function CourseCarouselSection({
         </div>
       </div>
 
-      {isLoading ? (
+      {query.isPending ? (
         <CardGridSkeleton count={4} />
-      ) : isError ? (
-        <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-          Unable to load courses right now. Make sure the backend API is running.
-        </div>
-      ) : !courses || courses.length === 0 ? (
+      ) : query.isLoadingError ? (
+        <LoadErrorAlert
+          title="Unable to load these courses."
+          onRetry={query.refetch}
+        />
+      ) : query.data.length === 0 ? (
         <div className="rounded-xl border border-dashed bg-muted/30 p-8 text-center text-sm text-muted-foreground">
           No courses found in this section yet.
         </div>
@@ -87,7 +85,7 @@ function CourseCarouselSection({
           ref={scrollRef}
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 motion-safe:scroll-smooth"
         >
-          {courses.map((course) => (
+          {query.data.map((course) => (
             <div
               key={course.id}
               className="w-[260px] shrink-0 snap-start sm:w-[280px]"
@@ -110,21 +108,21 @@ export function CatalogHome() {
   const featuredQuery = useCoursesByCategoryQuery(featuredCategory);
   const bestSellersQuery = useBestSellerCoursesQuery();
 
-  const enrolledPreview = myLearningQuery.data?.slice(0, 5) ?? [];
 
   return (
     <div>
       <CategoryBar />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-        <section className="grid items-center gap-8 overflow-hidden rounded-2xl border bg-card p-6 shadow-sm md:grid-cols-2 md:p-10">
-          <div className="space-y-5">
+        <section className="rounded-2xl border bg-card p-6 shadow-sm md:p-10">
+          <div className="max-w-2xl space-y-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
               <TrendingUp className="h-3.5 w-3.5" />
               Learn in-demand skills
             </span>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Build skills for your future with E-Learning
+              Build skills for your future with{" "}
+              <span className="whitespace-nowrap">E-Learning</span>
             </h1>
             <p className="text-base text-muted-foreground">
               Explore practical courses taught by experienced instructors across
@@ -144,20 +142,9 @@ export function CatalogHome() {
               )}
             </div>
           </div>
-
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border">
-            <Image
-              src="/images/banner-udemy.jpg"
-              alt="E-Learning banner"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              priority
-            />
-          </div>
         </section>
 
-        {isStudent && enrolledPreview.length > 0 && (
+        {isStudent && myLearningQuery.data?.length !== 0 && (
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight">My learning</h2>
@@ -165,28 +152,33 @@ export function CatalogHome() {
                 <Link href={ROUTES.MY_LEARNING}>View all</Link>
               </Button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
-              {enrolledPreview.map((item) => (
-                <CourseCard key={item.id} course={item.course} />
-              ))}
-            </div>
+            {myLearningQuery.isPending ? (
+              <CardGridSkeleton count={4} />
+            ) : myLearningQuery.isLoadingError ? (
+              <LoadErrorAlert
+                title="Unable to load your courses."
+                onRetry={myLearningQuery.refetch}
+              />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+                {myLearningQuery.data.slice(0, 5).map((item) => (
+                  <CourseCard key={item.id} course={item.course} />
+                ))}
+              </div>
+            )}
           </section>
         )}
 
         {featuredCategory && (
           <CourseCarouselSection
             title={`${featuredCategory} courses`}
-            courses={featuredQuery.data}
-            isLoading={featuredQuery.isLoading}
-            isError={featuredQuery.isError}
+            query={featuredQuery}
           />
         )}
 
         <CourseCarouselSection
           title="Best seller courses"
-          courses={bestSellersQuery.data}
-          isLoading={bestSellersQuery.isLoading}
-          isError={bestSellersQuery.isError}
+          query={bestSellersQuery}
         />
       </div>
     </div>

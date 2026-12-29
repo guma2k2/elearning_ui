@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useParentCategoriesQuery } from "@/features/catalog/api/catalogApi";
 import { ROUTES } from "@/utils/constants";
@@ -36,17 +37,36 @@ export function CategoryBar() {
     >
       <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
         {categories.map((category) => (
-          <Link
+          <div
             key={category.id}
-            href={`${ROUTES.COURSES_SEARCH}?catName=${encodeURIComponent(category.name)}`}
-            onMouseEnter={() => setActiveParentId(category.id)}
-            className={cn(
-              "shrink-0 px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
-              activeParentId === category.id && "text-primary"
-            )}
+            className="flex shrink-0 items-center"
           >
-            {category.name}
-          </Link>
+            <Link
+              href={`${ROUTES.COURSES_SEARCH}?catName=${encodeURIComponent(category.name)}`}
+              onMouseEnter={() => setActiveParentId(category.id)}
+              className={cn(
+                "px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
+                activeParentId === category.id && "text-primary"
+              )}
+            >
+              {category.name}
+            </Link>
+            {category.childrens.length > 0 && (
+              <button
+                type="button"
+                aria-label={`Subcategories of ${category.name}`}
+                aria-expanded={activeParentId === category.id}
+                onClick={() =>
+                  setActiveParentId(
+                    activeParentId === category.id ? null : category.id
+                  )
+                }
+                className="-ml-2 rounded p-1 text-muted-foreground hover:text-primary"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         ))}
       </div>
 

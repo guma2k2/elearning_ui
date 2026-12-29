@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { RotateCcw, Search } from "lucide-react";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Button } from "@/components/ui/Button";
+import { RadioGroup } from "@/components/ui/RadioGroup";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
@@ -77,8 +79,6 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
   };
 
   const pageData = coursesQuery.data;
-  const courses = pageData?.content ?? [];
-  const totalCourses = pageData?.totalElements ?? 0;
   const childCategories = categoryQuery.data?.childrens ?? [];
 
   return (
@@ -88,13 +88,13 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
           <h1 className="text-2xl font-bold tracking-tight">
             {filters.keyword
               ? `Results for "${filters.keyword}"`
-              : filters.categoryName || filters.catName || "All Courses"}
+              : filters.categoryName || filters.catName || "All courses"}
           </h1>
-          {coursesQuery.isLoading ? (
-            <Skeleton className="mt-1 h-4 w-32" />
-          ) : (
+          {coursesQuery.isPending && <Skeleton className="mt-1 h-4 w-32" />}
+          {pageData && (
             <p className="text-sm text-muted-foreground">
-              {totalCourses} course{totalCourses === 1 ? "" : "s"} found
+              {pageData.totalElements} course
+              {pageData.totalElements === 1 ? "" : "s"} found
             </p>
           )}
         </div>
@@ -128,61 +128,39 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
 
           {childCategories.length > 0 && (
             <div className="space-y-2.5 border-b pb-5">
-              <h2 className="text-sm font-semibold">Subcategories</h2>
-              <div className="space-y-1.5">
-                {childCategories.map((cat) => {
-                  const checked = filters.categoryName === cat.name;
-                  return (
-                    <label
-                      key={cat.id}
-                      className="flex cursor-pointer items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="categoryName"
-                        checked={checked}
-                        onChange={() =>
-                          navigateWithFilters({
-                            ...filters,
-                            categoryName: cat.name,
-                            pageNum: 0,
-                          })
-                        }
-                        className="accent-primary"
-                      />
-                      <span>{cat.name}</span>
-                    </label>
-                  );
-                })}
-              </div>
+              <h2 id="subcategories" className="text-sm font-semibold">
+                Subcategories
+              </h2>
+              <RadioGroup
+                name="categoryName"
+                aria-labelledby="subcategories"
+                className="gap-1.5"
+                options={childCategories.map(({ name }) => ({
+                  label: name,
+                  value: name,
+                }))}
+                value={filters.categoryName ?? ""}
+                onChange={(categoryName) =>
+                  navigateWithFilters({ ...filters, categoryName, pageNum: 0 })
+                }
+              />
             </div>
           )}
 
           <div className="space-y-2.5 border-b pb-5">
-            <h2 className="text-sm font-semibold">Ratings</h2>
-            <div className="space-y-1.5">
-              {RATING_FILTER_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    name="ratingStar"
-                    checked={filters.ratingStar === option.value}
-                    onChange={() =>
-                      navigateWithFilters({
-                        ...filters,
-                        ratingStar: option.value,
-                        pageNum: 0,
-                      })
-                    }
-                    className="accent-primary"
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </div>
+            <h2 id="ratings" className="text-sm font-semibold">
+              Ratings
+            </h2>
+            <RadioGroup
+              name="ratingStar"
+              aria-labelledby="ratings"
+              className="gap-1.5"
+              options={RATING_FILTER_OPTIONS}
+              value={filters.ratingStar ?? ""}
+              onChange={(ratingStar) =>
+                navigateWithFilters({ ...filters, ratingStar, pageNum: 0 })
+              }
+            />
           </div>
 
           <div className="space-y-2.5">
@@ -207,7 +185,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
         </aside>
 
         <section className="space-y-4 lg:col-span-3">
-          {coursesQuery.isLoading ? (
+          {coursesQuery.isPending ? (
             <div className="divide-y rounded-xl border bg-card" aria-busy="true">
               {[1, 2, 3, 4].map((item) => (
                 <div key={item} className="flex flex-col gap-4 p-4 sm:flex-row">
@@ -222,12 +200,12 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
                 </div>
               ))}
             </div>
-          ) : coursesQuery.isError ? (
-            <div className="rounded-xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
-              Unable to load search results right now. Make sure the backend API
-              is running.
-            </div>
-          ) : courses.length === 0 ? (
+          ) : coursesQuery.isLoadingError ? (
+            <LoadErrorAlert
+              title="Unable to load the courses."
+              onRetry={coursesQuery.refetch}
+            />
+          ) : coursesQuery.data.content.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-muted/30 p-12 text-center">
               <Search className="h-8 w-8 text-muted-foreground" />
               <p className="font-medium">No matching courses found</p>
@@ -237,7 +215,7 @@ export function CourseSearchView({ filters }: CourseSearchViewProps) {
             </div>
           ) : (
             <div className="divide-y rounded-xl border bg-card">
-              {courses.map((course) => (
+              {coursesQuery.data.content.map((course) => (
                 <CourseSearchResult key={course.id} course={course} />
               ))}
             </div>

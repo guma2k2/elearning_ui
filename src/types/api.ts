@@ -20,6 +20,7 @@ export const API_ERROR_CODES = {
   MFA_NOT_SUPPORTED: "mfa_not_supported",
   PAYMENT_FAILED: "payment_failed",
   PAYMENT_UNDER_REVIEW: "payment_under_review",
+  COURSE_NOT_FOUND: "course_not_found",
   QUESTION_NOT_FOUND: "question_not_found",
   ANSWER_NOT_FOUND: "answer_not_found",
   QUIZ_NOT_FOUND: "quiz_not_found",

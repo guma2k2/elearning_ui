@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, Clock, Loader2, PlayCircle, Video } from "lucide-react";
 import { CouponForm } from "@/components/CouponForm";
+import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -85,12 +85,9 @@ export function CoursePurchaseCard({ course }: CoursePurchaseCardProps) {
   return (
     <Card className="sticky top-20 overflow-hidden shadow-md">
       <div className="relative aspect-video w-full bg-muted">
-        <Image
-          src={course.image || "/images/banner-udemy.jpg"}
-          alt={course.title}
-          fill
+        <CourseImage
+          course={course}
           sizes="(max-width: 1024px) 100vw, 33vw"
-          className="object-cover"
           priority
         />
       </div>
