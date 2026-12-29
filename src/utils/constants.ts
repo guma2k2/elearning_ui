@@ -104,6 +104,7 @@ export const ADMIN_ROUTES = {
   PAYMENTS: "/admin/payments",
   REFUNDS: "/admin/refunds",
   EARNINGS: "/admin/earnings",
+  PAYOUTS: "/admin/payouts",
   REVIEWS: "/admin/reviews",
   SETTINGS: "/admin/settings",
 } as const;
@@ -124,6 +125,7 @@ export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.ORDERS,
   ADMIN_ROUTES.PAYMENTS,
   ADMIN_ROUTES.REFUNDS,
+  ADMIN_ROUTES.PAYOUTS,
   ADMIN_ROUTES.REVIEWS,
   ADMIN_ROUTES.SETTINGS,
   COURSE_CHECK_PREFIX,

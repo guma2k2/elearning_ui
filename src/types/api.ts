@@ -37,6 +37,8 @@ export const API_ERROR_CODES = {
   PAYMENT_NOT_FOUND: "payment_not_found",
   PAYMENT_ALREADY_PROCESSED: "payment_already_processed",
   PAYMENT_NOT_IN_REVIEW: "payment_not_in_review",
+  PAYOUT_NOTHING_TO_PAY: "payout_nothing_to_pay",
+  PAYOUT_AMOUNT_CHANGED: "payout_amount_changed",
   TRANSACTION_NOT_FOUND: "transaction_not_found",
   COURSE_NOT_FOUND: "course_not_found",
   COURSE_TITLE_DUPLICATED: "course_title_duplicated",

@@ -29,3 +29,26 @@ export interface Payout {
   paidAt: string;
   accountNumber: string;
 }
+
+/** All unpaid earnings of an instructor until the end of a month. */
+export interface DuePayout {
+  instructorId: number;
+  fullName: string;
+  email: string;
+  amount: number;
+  earningCount: number;
+  account: BankAccount | null;
+}
+
+export interface PaidPayout {
+  id: number;
+  fullName: string;
+  email: string;
+  /** "yyyy-MM" */
+  month: string;
+  amount: number;
+  reference: string;
+  paidAt: string;
+  /** As it was when the payout was marked. */
+  account: BankAccount;
+}

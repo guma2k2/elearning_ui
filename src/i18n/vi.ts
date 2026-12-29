@@ -934,6 +934,7 @@ export const vi: Messages = {
       orders: "Đơn hàng",
       payments: "Thanh toán",
       refunds: "Hoàn tiền",
+      payouts: "Trả tiền giảng viên",
       coupons: "Mã giảm giá",
       promotions: "Khuyến mãi",
       categories: "Danh mục",
@@ -957,6 +958,7 @@ export const vi: Messages = {
       paymentsToCheck: () => "thanh toán cần kiểm tra",
       transfers: () => "giao dịch chưa có đơn hàng",
       refundsToSend: () => "khoản cần hoàn tiền",
+      instructorsToPay: () => "giảng viên cần được trả tiền",
       nothing: "Không có gì đang chờ bạn.",
       loadFailed: "Không thể tải hết những việc đang chờ.",
     },
@@ -1245,6 +1247,68 @@ export const vi: Messages = {
       confirm: "Tôi đã gửi tiền",
       done: (amount, student) =>
         `Đã đánh dấu là đã trả lại ${amount} cho ${student}.`,
+    },
+    payouts: {
+      intro:
+        "Chuyển khoản cho từng giảng viên phần của họ, rồi đánh dấu đã trả ở đây.",
+      views: { due: "Cần trả", paid: "Đã trả" },
+      until: "Đến hết",
+      earlierMonths: "Đã gồm cả tiền chưa trả của các tháng trước.",
+      instructor: "Giảng viên",
+      bankAccount: "Tài khoản ngân hàng",
+      noAccount: "Chưa có tài khoản ngân hàng",
+      bank: "Ngân hàng",
+      accountNumber: "Số tài khoản",
+      accountName: "Tên tài khoản",
+      amount: "Số tiền",
+      due: {
+        loadFailed: "Không thể tải các khoản trả tiền.",
+        none: "Đã trả cho mọi người",
+        noneText: "Không giảng viên nào còn tiền chưa trả cho tháng này.",
+        sales: "Lượt bán",
+        toPay: "Cần trả",
+        pay: "Trả tiền",
+        payTo: (name) => `Trả tiền cho ${name}`,
+        noAccountHint:
+          "Chưa thể trả tiền cho giảng viên chưa có tài khoản ngân hàng. Họ thêm tài khoản ở trang Thu nhập của mình, và tiền vẫn được giữ cho đến lúc đó.",
+      },
+      paid: {
+        loadFailed: "Không thể tải các khoản trả tiền.",
+        none: "Chưa trả khoản nào",
+        noneText: "Các khoản xuất hiện ở đây sau khi bạn đánh dấu đã trả.",
+        paidOn: (date) => `Trả ngày ${date}`,
+        month: "Tháng",
+        sentTo: "Đã chuyển vào",
+        reference: "Mã tham chiếu ngân hàng",
+      },
+      dialog: {
+        text: (count, month) =>
+          `${count} lượt bán đến hết ${month.toLowerCase()}.`,
+        reference: "Mã tham chiếu của lần chuyển khoản",
+        referenceHint:
+          "Nhập mã tham chiếu mà ngân hàng đã đưa cho bạn. Giảng viên thấy mã này trong các lần trả tiền của họ.",
+        referenceRequired: "Nhập mã tham chiếu của lần chuyển khoản.",
+        referenceTooLong: "Dùng tối đa 100 ký tự.",
+        hint: "Trang này không gửi tiền. Hãy chuyển khoản trước, rồi đánh dấu đã trả.",
+        confirm: "Đánh dấu đã trả",
+        confirmAnyway: "Vẫn đánh dấu đã trả",
+        done: (amount, name) => `Đã đánh dấu là đã trả ${amount} cho ${name}.`,
+        alreadyPaid: (name) =>
+          `Không còn gì cần trả cho ${name}. Đã có người đánh dấu đã trả. Hãy xem trong "Đã trả" trước khi chuyển tiền lần nữa.`,
+        accountChanged:
+          "Tài khoản ngân hàng đã thay đổi. Chưa có gì được đánh dấu.",
+        accountChangedText:
+          'Nếu bạn đã chuyển tiền vào tài khoản cũ, hãy dùng "Vẫn đánh dấu đã trả". Khi đó lịch sử sẽ hiện tài khoản mới.',
+        amountChanged: "Số tiền đã thay đổi. Chưa có gì được đánh dấu.",
+        amountChangedText:
+          "Số tiền bạn chuyển phải bằng số tiền mới trước khi bạn đánh dấu đã trả.",
+        before: "Trước đó:",
+        now: "Bây giờ:",
+        checkFailed:
+          "Không thể kiểm tra lại khoản này. Chưa có gì được đánh dấu. Hãy thử lại.",
+        noAnswer:
+          "Không nhận được câu trả lời nên khoản này có thể đã được lưu. Bạn có thể thử lại mà không lo. Cùng một lượt bán không bao giờ bị đánh dấu hai lần.",
+      },
     },
     sales: {
       statuses: {
@@ -1804,6 +1868,8 @@ export const vi: Messages = {
     order_expired:
       "Đơn hàng này không được thanh toán kịp thời. Vui lòng đặt lại.",
     payment_not_found: "Thanh toán này không còn tồn tại.",
+    payout_account_missing:
+      "Giảng viên này không còn tài khoản ngân hàng. Chưa có gì được đánh dấu.",
     payment_not_refundable: "Thanh toán này không có gì cần hoàn tiền.",
     payment_already_processed:
       "Đơn hàng này đã được xử lý. Hãy xem lịch sử mua hàng trước khi đặt lại.",
