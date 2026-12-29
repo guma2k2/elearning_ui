@@ -227,6 +227,11 @@ export const en = {
     unknownTitle: "We could not confirm this payment",
     unknownText: "Look at your purchase history before you pay again.",
   },
+  copying: {
+    copy: (name: string) => `Copy: ${name}`,
+    done: "Copied.",
+    failed: "Unable to copy. Select the text and copy it yourself.",
+  },
   orders: {
     tabsLabel: "Orders by status",
     tabs: {
@@ -823,6 +828,7 @@ export const en = {
       courses: "Courses",
       reviews: "Reviews",
       orders: "Orders",
+      payments: "Payments",
       coupons: "Coupons",
       promotions: "Promotions",
       categories: "Categories",
@@ -1006,6 +1012,120 @@ export const en = {
         text: "The student can order again. Only admins see your reason. If the money has already arrived, the order stays as it is.",
         confirm: "Cancel order",
         done: "The order was cancelled.",
+      },
+    },
+    payments: {
+      intros: {
+        check: "The system could not confirm these payments. Oldest first.",
+        transfers: "Money that arrived without a matching order. Oldest first.",
+      },
+      views: {
+        check: "To check",
+        transfers: "Transfers without an order",
+      },
+      methods: {
+        VNPAY: "VNPay",
+        SEPAY: "Bank transfer",
+      },
+      student: "Student",
+      problem: "Problem",
+      orderAmount: "Order amount",
+      arrived: "Arrived",
+      notKnown: "Not known",
+      amount: "Amount",
+      time: "Time",
+      transferNote: "Transfer note",
+      noNote: "No note",
+      transactionCode: "Transaction code",
+      bankReference: "Bank reference",
+      decision: "What happened?",
+      decisionRequired: "Choose what happened.",
+      final: "You can't change this later.",
+      save: "Save decision",
+      alreadyHandled: "Someone else has already handled this.",
+      check: {
+        loadFailed: "Unable to load the payments to check.",
+        none: "Nothing to check",
+        noneText:
+          "A payment comes here when the system can't confirm it by itself.",
+        reasons: {
+          AMOUNT_MISMATCH: "The amount is wrong",
+          NO_ANSWER: "VNPay did not answer",
+          SUSPECTED_FRAUD: "VNPay suspects fraud",
+          REVERSED: "The bank took the money, but VNPay has no payment",
+        },
+        open: "Check",
+        openOf: (student: string) => `Check the payment of ${student}`,
+        title: "Check this payment",
+        text: (problem: string) =>
+          `${problem}. The student does not have the courses yet.`,
+        tooLittle: (arrived: string, difference: string) =>
+          `${arrived} (${difference} too little)`,
+        tooMuch: (arrived: string, difference: string) =>
+          `${arrived} (${difference} too much)`,
+        helpVnPay:
+          "Search for the transaction code in the VNPay merchant portal and see if the full amount arrived.",
+        helpTooLittle:
+          "Look in your bank statement and see if the rest of the money arrived too.",
+        helpTooMuch: (difference: string) =>
+          `Look in your bank statement. Before you accept the payment, send the extra ${difference} back.`,
+        accept: "The full amount arrived",
+        acceptHint: "The order is paid and the student gets the courses.",
+        close: "It did not arrive, or I paid it back",
+        closeHint: "The order stays failed. The student can order again.",
+        accepted: (student: string) =>
+          `The order is paid. ${student} gets the courses.`,
+        closed: "Payment closed. The order stays failed.",
+      },
+      transfers: {
+        loadFailed: "Unable to load the transfers.",
+        none: "Nothing is waiting",
+        noneText:
+          "A transfer comes here when the system finds no order for it.",
+        reasons: {
+          NO_CODE: "No payment code in the note",
+          ALREADY_PAID: "The order was already paid",
+          PROCESSING_FAILED: "The system could not handle it",
+        },
+        open: "Handle",
+        openOf: (amount: string, time: string) =>
+          `Handle the transfer of ${amount}, ${time}`,
+        title: "Find the order of this transfer",
+        text: (problem: string) =>
+          `${problem}. The money arrived, but no course was given for it.`,
+        helpNoCode:
+          "Ask your bank who sent it, or look for an order with the same amount and time.",
+        helpFailed:
+          "The system tried for 15 minutes. You can use the money for the same order again.",
+        assign: "Use it for an order",
+        assignHint: "Next, you see the order before you confirm.",
+        close: "I paid it back, or it is not for a course",
+        closeHint: "No order changes.",
+        closed: "Transfer closed. No order changed.",
+        orderIdHint: "Copy it from the order in Orders.",
+        showOrder: "Show the order",
+        noOrder: "No order has this ID.",
+        orderPaid: "This order is already paid.",
+        confirmTitle: "Use the transfer for this order?",
+        confirmText: (amount: string, student: string) =>
+          `The transfer of ${amount} is used for the order of ${student}.`,
+        sameAmount: "The amount is right. The student gets the courses.",
+        otherAmountTitle: "The amount is not right",
+        otherAmount: (transfer: string, order: string) =>
+          `The transfer is ${transfer}, but the order is ${order}. The payment goes to "To check", and the student does not get the courses yet.`,
+        back: "Back",
+        confirm: "Use for this order",
+        assigned: "The money is used for the order.",
+        assignedToCheck:
+          'The amount is not the amount of the order. The payment is now under "To check".',
+        paidTwiceTitle: "Pay this money back",
+        paidTwiceText: "The order was already paid. The money arrived again.",
+        paidTwiceBank:
+          "Send the money back from your bank first. This page does not send any money.",
+        paidTwiceVnPay:
+          "Refund the money in the VNPay merchant portal first. This page does not send any money.",
+        paidBack: "Mark as paid back",
+        markedPaidBack: "Marked as paid back.",
       },
     },
     sales: {
@@ -1524,6 +1644,7 @@ export const en = {
     coupon_already_used: "You have already used this coupon.",
     order_expired:
       "This order was not paid in time. Please order again.",
+    payment_not_found: "This payment does not exist anymore.",
     payment_already_processed:
       "This order was already processed. Check your purchase history before ordering again.",
     question_already_answered: "Answered questions cannot be deleted.",

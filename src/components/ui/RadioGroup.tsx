@@ -15,6 +15,8 @@ export interface RadioGroupProps
   value: string;
   onChange: (value: string) => void;
   orientation?: "vertical" | "horizontal";
+  /** Frames each option, for a choice that needs an explanation. */
+  cards?: boolean;
 }
 
 /** The ref points to the first radio, so a form can focus it. */
@@ -26,6 +28,7 @@ export const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
       value,
       onChange,
       orientation = "vertical",
+      cards = false,
       className,
       ...props
     },
@@ -44,7 +47,11 @@ export const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
       {options.map((option, index) => (
         <label
           key={option.value}
-          className="flex cursor-pointer items-start gap-2 text-sm text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50"
+          className={cn(
+            "flex cursor-pointer items-start gap-2 text-sm text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50",
+            cards &&
+              "gap-3 rounded-lg border border-input px-4 py-3.5 font-medium hover:bg-accent has-checked:border-primary has-checked:bg-accent"
+          )}
         >
           <input
             ref={index === 0 ? ref : undefined}
@@ -59,7 +66,12 @@ export const RadioGroup = forwardRef<HTMLInputElement, RadioGroupProps>(
           <span>
             {option.label}
             {option.description && (
-              <span className="block text-xs text-muted-foreground">
+              <span
+                className={cn(
+                  "block text-muted-foreground",
+                  cards ? "font-normal" : "text-xs"
+                )}
+              >
                 {option.description}
               </span>
             )}

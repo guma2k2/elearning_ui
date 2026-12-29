@@ -7,3 +7,49 @@ export interface VNPayResponse {
   message: string;
   paymentUrl: string;
 }
+
+export type PaymentMethod = "VNPAY" | "SEPAY";
+
+export type PaymentReviewReason =
+  | "SUSPECTED_FRAUD"
+  | "REVERSED"
+  | "AMOUNT_MISMATCH"
+  | "NO_ANSWER";
+
+/** A payment that an admin has to decide about. */
+export interface PaymentReview {
+  paymentId: string;
+  orderId: string;
+  studentEmail: string;
+  method: PaymentMethod;
+  amount: number;
+  /** The total of the transfers with a wrong amount. */
+  receivedAmount: number | null;
+  reason: PaymentReviewReason;
+  txnRef: string;
+  bankTranNo: string | null;
+  resultAt: string;
+}
+
+export type ReviewDecision = "ACCEPT" | "CLOSE";
+
+export type UnmatchedTransferReason =
+  | "NO_CODE"
+  | "ALREADY_PAID"
+  | "PROCESSING_FAILED";
+
+/** Money that arrived and could not be used for an order. */
+export interface UnmatchedTransfer {
+  id: number;
+  provider: PaymentMethod;
+  reason: UnmatchedTransferReason;
+  amount: number;
+  content: string | null;
+  referenceCode: string | null;
+  orderId: string | null;
+  paidAt: string;
+}
+
+export type TransferDecision =
+  | { decision: "ASSIGN"; orderId: string }
+  | { decision: "CLOSE" };

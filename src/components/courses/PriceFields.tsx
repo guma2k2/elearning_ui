@@ -1,5 +1,6 @@
 import { useFormContext, useWatch } from "react-hook-form";
-import { FormBase, FormRadioGroup } from "@/components/Form";
+import { FormBase } from "@/components/Form";
+import { FormRadioGroup } from "@/components/FormRadioGroup";
 import { Input } from "@/components/ui/Input";
 import type { PriceFormValues } from "@/utils/courseSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
