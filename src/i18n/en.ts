@@ -1522,10 +1522,12 @@ export const en = {
     settings: {
       groups: {
         security: "Security policy",
+        share: "Revenue share",
         notifications: "Notifications",
       },
       groupTexts: {
         security: "Password and sign-in rules for everyone.",
+        share: "How the money of each sale is divided.",
         notifications: "Messages that the website sends by itself.",
       },
       loadFailed: "Unable to load these settings",
@@ -1565,6 +1567,16 @@ export const en = {
           `After ${tries} wrong passwords, nobody can sign in with this email and a password for ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Students can end the lock with "Forgot password?", and you can unlock one person in Students or Staff.`,
         offEffect:
           "There is no lock, but people can still try only 10 times in 15 minutes.",
+      },
+      share: {
+        title: "Revenue share",
+        text: "What an instructor earns from each sale of their courses. Courses of admins earn nothing.",
+        instructorGets: "Instructor gets",
+        unit: "% of the sale",
+        example: (price: string) => `From a sale of ${price}:`,
+        instructor: (amount: string) => `The instructor gets ${amount}`,
+        website: (amount: string) => `The website keeps ${amount}`,
+        hint: "A change counts only for orders paid after you save it.",
       },
       notifications: {
         title: "Notifications",
