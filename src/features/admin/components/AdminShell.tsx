@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Percent,
   ReceiptText,
+  SlidersHorizontal,
   Star,
   Tag,
   User,
@@ -57,6 +58,11 @@ export function AdminShell({ user, children }: AdminShellProps) {
           icon: GraduationCap,
         },
         { label: menu.staff, href: ADMIN_ROUTES.USERS, icon: Users },
+        {
+          label: menu.settings,
+          href: ADMIN_ROUTES.SETTINGS,
+          icon: SlidersHorizontal,
+        },
         { label: menu.profile, href: ADMIN_ROUTES.PROFILE, icon: User },
       ]}
     >

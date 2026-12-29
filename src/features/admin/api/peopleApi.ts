@@ -86,6 +86,36 @@ export function useActivateMutation(area: AccountArea) {
   });
 }
 
+/** It also succeeds if the sign-in was not locked. */
+export function useUnlockSignInMutation(area: AccountArea) {
+  const queryClient = useQueryClient();
+  const { admin } = useMessages();
+  const getErrorMessage = useAccountErrorMessage();
+  return useMutation({
+    mutationFn: ({ id }: Person) =>
+      axiosClient.delete(`/admin/${area}/${id}/login-lock`),
+    onSuccess: (_response, { firstName, lastName }) => {
+      toast.success(admin.people.unlocked(`${firstName} ${lastName}`));
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+      // Someone else may have deleted the account.
+      void queryClient.invalidateQueries({ queryKey: peopleKey(area) });
+    },
+  });
+}
+
+export function useRemoveTwoStepMutation(area: AccountArea, id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => axiosClient.delete(`/admin/${area}/${id}/mfa`),
+    // Also after an error, because someone else may have removed it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: peopleKey(area) });
+    },
+  });
+}
+
 /** Without an id, a new account is created. */
 export function useSaveStaffMutation(userId?: number) {
   const queryClient = useQueryClient();

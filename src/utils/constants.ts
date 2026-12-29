@@ -65,6 +65,8 @@ export const STAFF_COURSES_QUERY_KEY = ["admin", "courses"] as const;
 
 export const MY_LEARNING_QUERY_KEY = ["student", "my-learning"] as const;
 
+export const PASSWORD_POLICY_QUERY_KEY = ["password-policy"] as const;
+
 export const TWO_STEP_QUERY_KEY = ["two-step"] as const;
 
 export const SESSIONS_QUERY_KEY = ["sessions"] as const;
@@ -92,6 +94,7 @@ export const ADMIN_ROUTES = {
   PROMOTIONS: "/admin/promotions",
   ORDERS: "/admin/orders",
   REVIEWS: "/admin/reviews",
+  SETTINGS: "/admin/settings",
 } as const;
 
 const COURSE_CHECK_PREFIX = `${ADMIN_ROUTES.COURSES}/review`;
@@ -105,6 +108,7 @@ export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.PROMOTIONS,
   ADMIN_ROUTES.ORDERS,
   ADMIN_ROUTES.REVIEWS,
+  ADMIN_ROUTES.SETTINGS,
   COURSE_CHECK_PREFIX,
 ] as const;
 
