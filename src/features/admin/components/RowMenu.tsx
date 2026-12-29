@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/Button";
 import { DropdownMenu } from "@/components/ui/DropdownMenu";
 import { useMessages } from "@/i18n/LanguageProvider";
 
-interface SaleMenuProps {
-  /** Of the coupon or promotion. */
+interface RowMenuProps {
+  /** Of the coupon, category, person and so on. */
   name: string;
   children: ReactNode;
 }
 
-export function SaleMenu({ name, children }: SaleMenuProps) {
-  const label = useMessages().admin.sales.actionsFor(name);
+export function RowMenu({ name, children }: RowMenuProps) {
+  const label = useMessages().admin.rows.actionsFor(name);
 
   return (
     <div className="col-start-2 row-start-1 self-start md:col-start-auto md:row-start-auto md:self-center">

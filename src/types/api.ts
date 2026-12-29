@@ -1,5 +1,4 @@
 import axios from "axios";
-import { en } from "@/i18n/en";
 
 export interface ApiError {
   code: string;
@@ -44,6 +43,9 @@ export const API_ERROR_CODES = {
   COURSE_CONTENT_CHANGED: "course_content_changed",
   INVALID_ORDER_STATUS: "invalid_order_status",
   VIDEO_NOT_FOUND: "video_not_found",
+  CATEGORY_NOT_FOUND: "category_not_found",
+  CATEGORY_NAME_DUPLICATED: "category_name_duplicated",
+  PARENT_CATEGORY_NOT_FOUND: "parent_category_not_found",
   COUPON_CODE_DUPLICATED: "coupon_code_duplicated",
   PROMOTION_NOT_FOUND: "promotion_not_found",
   PROMOTION_CONFLICT: "promotion_conflict",
@@ -66,7 +68,7 @@ export function getApiErrorCode(error: unknown): string | undefined {
 export function getApiErrorMessage(
   error: unknown,
   fallback = "Something went wrong. Please try again.",
-  errorMessages: Partial<Record<string, string>> = en.apiErrors
+  errorMessages: Partial<Record<string, string>>
 ): string {
   if (axios.isAxiosError<Partial<ApiError>>(error)) {
     const { code, message } = error.response?.data ?? {};

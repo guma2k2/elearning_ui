@@ -2,7 +2,7 @@ import { Ban, Pencil, Trash2 } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/DropdownMenu";
 import type { CouponAction } from "@/features/admin/api/couponsApi";
 import { SaleCells } from "@/features/admin/components/sales/SaleCells";
-import { SaleMenu } from "@/features/admin/components/sales/SaleMenu";
+import { RowMenu } from "@/features/admin/components/RowMenu";
 import { canEndCoupon, getCouponStatus } from "@/features/admin/saleStatus";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { AdminCoupon } from "@/types/admin";
@@ -27,7 +27,7 @@ export function CouponList({ coupons, onEdit, onAction }: CouponListProps) {
         className={`hidden border-b pb-3 text-xs text-muted-foreground md:grid ${COLUMNS}`}
       >
         <span>{texts.code}</span>
-        <span>{admin.sales.status}</span>
+        <span>{admin.rows.status}</span>
         <span>{admin.sales.discount}</span>
         <span>{admin.sales.period}</span>
         <span>{texts.used}</span>
@@ -58,10 +58,10 @@ export function CouponList({ coupons, onEdit, onAction }: CouponListProps) {
                     : texts.usedOf(usedCount, maxUses)}
                 </span>
               </div>
-              <SaleMenu name={code}>
+              <RowMenu name={code}>
                 <DropdownMenuItem onClick={() => onEdit(coupon)}>
                   <Pencil className="h-4 w-4" />
-                  {admin.sales.edit}
+                  {admin.rows.edit}
                 </DropdownMenuItem>
                 {canEndCoupon(coupon) && (
                   <DropdownMenuItem
@@ -78,9 +78,9 @@ export function CouponList({ coupons, onEdit, onAction }: CouponListProps) {
                   onClick={() => onAction(coupon, "delete")}
                 >
                   <Trash2 className="h-4 w-4" />
-                  {usedCount > 0 ? texts.usedCannotDelete : admin.sales.delete}
+                  {usedCount > 0 ? texts.usedCannotDelete : admin.rows.delete}
                 </DropdownMenuItem>
-              </SaleMenu>
+              </RowMenu>
             </li>
           );
         })}

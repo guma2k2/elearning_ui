@@ -1,10 +1,18 @@
-import { UsersView } from "@/features/admin/components/UsersView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { StaffView } from "@/features/admin/components/people/StaffView";
+import { getPageParam, getParam, type SearchParams } from "@/utils/listParams";
 
-export default function AdminUsersPage() {
+interface AdminUsersPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
+  const params = await searchParams;
   return (
-    <EnglishContent>
-      <UsersView />
-    </EnglishContent>
+    <StaffView
+      filters={{
+        keyword: getParam(params, "keyword") ?? "",
+        pageNum: getPageParam(params),
+      }}
+    />
   );
 }

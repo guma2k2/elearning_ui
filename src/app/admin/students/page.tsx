@@ -1,10 +1,18 @@
-import { StudentsView } from "@/features/admin/components/StudentsView";
-import { EnglishContent } from "@/i18n/EnglishContent";
+import { StudentsView } from "@/features/admin/components/people/StudentsView";
+import { getPageParam, getParam, type SearchParams } from "@/utils/listParams";
 
-export default function AdminStudentsPage() {
+interface AdminStudentsPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function AdminStudentsPage({ searchParams }: AdminStudentsPageProps) {
+  const params = await searchParams;
   return (
-    <EnglishContent>
-      <StudentsView />
-    </EnglishContent>
+    <StudentsView
+      filters={{
+        keyword: getParam(params, "keyword") ?? "",
+        pageNum: getPageParam(params),
+      }}
+    />
   );
 }

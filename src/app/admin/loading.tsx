@@ -1,4 +1,4 @@
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
+import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function AdminLoading() {
@@ -12,7 +12,7 @@ export default function AdminLoading() {
         <Skeleton className="h-10 w-72 rounded-md" />
         <Skeleton className="h-10 w-24 rounded-md" />
       </div>
-      <TableSkeleton columns={6} rows={6} />
+      <ListCardsSkeleton count={4} />
     </div>
   );
 }

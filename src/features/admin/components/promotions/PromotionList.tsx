@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BookOpen, Pencil, Trash2 } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/DropdownMenu";
 import { SaleCells } from "@/features/admin/components/sales/SaleCells";
-import { SaleMenu } from "@/features/admin/components/sales/SaleMenu";
+import { RowMenu } from "@/features/admin/components/RowMenu";
 import { getPromotionStatus } from "@/features/admin/saleStatus";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { Promotion } from "@/types/admin";
@@ -32,7 +32,7 @@ export function PromotionList({
         className={`hidden border-b pb-3 text-xs text-muted-foreground md:grid ${COLUMNS}`}
       >
         <span>{texts.name}</span>
-        <span>{admin.sales.status}</span>
+        <span>{admin.rows.status}</span>
         <span>{admin.sales.discount}</span>
         <span>{admin.sales.period}</span>
       </div>
@@ -56,7 +56,7 @@ export function PromotionList({
                 status={getPromotionStatus(promotion)}
               />
             </div>
-            <SaleMenu name={promotion.name}>
+            <RowMenu name={promotion.name}>
               <DropdownMenuItem asChild>
                 <Link href={adminPromotionAssignRoute(promotion.id)}>
                   <BookOpen className="h-4 w-4" />
@@ -65,16 +65,16 @@ export function PromotionList({
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onEdit(promotion)}>
                 <Pencil className="h-4 w-4" />
-                {admin.sales.edit}
+                {admin.rows.edit}
               </DropdownMenuItem>
               <DropdownMenuItem
                 destructive
                 onClick={() => onDelete(promotion)}
               >
                 <Trash2 className="h-4 w-4" />
-                {admin.sales.delete}
+                {admin.rows.delete}
               </DropdownMenuItem>
-            </SaleMenu>
+            </RowMenu>
           </li>
         ))}
       </ul>
