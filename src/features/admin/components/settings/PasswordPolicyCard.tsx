@@ -12,6 +12,7 @@ import {
   SettingsCard,
   SettingsCardWithoutData,
   SettingsEffect,
+  hasChanges,
 } from "@/features/admin/components/settings/SettingsCard";
 import {
   PASSWORD_LENGTH,
@@ -19,6 +20,7 @@ import {
   type PasswordPolicyFormValues,
 } from "@/features/admin/schemas/systemSettingsSchemas";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import type { PasswordPolicySettings } from "@/types/admin";
 import { getApiErrorMessage } from "@/types/api";
@@ -73,6 +75,8 @@ function PasswordPolicyForm({ saved }: { saved: PasswordPolicySettings }) {
     defaultValues: toFormValues(saved),
   });
   const values = useWatch({ control }) as PasswordPolicyFormValues;
+
+  useUnsavedChanges(hasChanges(values, saved) ? texts.title : null);
 
   const handleEdit = () => {
     clearErrors();

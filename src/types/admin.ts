@@ -194,6 +194,21 @@ export interface PasswordPolicySettings extends PasswordPolicy {
   enabled: boolean;
 }
 
+interface NotificationChannels {
+  /** On the website: in the bell. */
+  realtime: boolean;
+  email: boolean;
+}
+
+export type NotificationSettings = Record<
+  | "purchaseCompleted"
+  | "newQuestion"
+  | "newAnswer"
+  | "courseReviewed"
+  | "paymentActionRequired",
+  NotificationChannels
+>;
+
 export interface SignInLockSettings {
   enabled: boolean;
   /** Wrong passwords until the lock. */

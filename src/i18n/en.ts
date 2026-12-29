@@ -1396,7 +1396,14 @@ export const en = {
       },
     },
     settings: {
-      text: "Password and sign-in rules for everyone.",
+      groups: {
+        security: "Security policy",
+        notifications: "Notifications",
+      },
+      groupTexts: {
+        security: "Password and sign-in rules for everyone.",
+        notifications: "Messages that the website sends by itself.",
+      },
       loadFailed: "Unable to load these settings",
       wholeNumber: (min: number, max: number) =>
         `Enter a whole number from ${min} to ${max}.`,
@@ -1434,6 +1441,36 @@ export const en = {
           `After ${tries} wrong passwords, nobody can sign in with this email and a password for ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Students can end the lock with "Forgot password?", and you can unlock one person in Students or Staff.`,
         offEffect:
           "There is no lock, but people can still try only 10 times in 15 minutes.",
+      },
+      notifications: {
+        title: "Notifications",
+        text: "Choose what the website sends, and how. This applies to everyone.",
+        when: "When",
+        channels: { realtime: "Website", email: "Email" },
+        hint: "Without \"Website\", a notification doesn't appear in the bell, not even later.",
+        types: {
+          purchaseCompleted: {
+            name: "A student buys a course",
+            receiver: "To the student",
+          },
+          newQuestion: {
+            name: "A student asks a question",
+            receiver: "To the instructor",
+          },
+          newAnswer: {
+            name: "Someone answers a question",
+            receiver:
+              "To the student who asked, or to the instructor when that student writes again",
+          },
+          courseReviewed: {
+            name: "A course is approved, refused or taken off sale",
+            receiver: "To the instructor",
+          },
+          paymentActionRequired: {
+            name: "A payment, refund or transfer needs an admin",
+            receiver: "To all admins",
+          },
+        },
       },
     },
     students: {
