@@ -11,22 +11,8 @@ import { catalogKeys } from "@/features/catalog/api/catalogKeys";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type { CartItem, LearningCourseItem } from "@/types/cart";
-import type { CategoryWithChildren } from "@/types/category";
 import type { Course, CourseListItem } from "@/types/course";
 import type { PageReviewResponse } from "@/types/review";
-
-export function useCategoryByNameQuery(catName?: string) {
-  return useQuery({
-    queryKey: catalogKeys.categoryByName(catName ?? ""),
-    queryFn: async () => {
-      const response = await axiosClient.get<CategoryWithChildren>(
-        `/category/name/${encodeURIComponent(catName ?? "")}`
-      );
-      return response.data;
-    },
-    enabled: Boolean(catName),
-  });
-}
 
 export function useCoursesByCategoryQuery(categoryName?: string) {
   return useQuery({
@@ -57,11 +43,8 @@ export function useCourseSearchQuery(queryString: string) {
   return useQuery({
     queryKey: catalogKeys.search(queryString),
     queryFn: async () => {
-      const url = queryString
-        ? `/courses/search?${queryString}`
-        : "/courses/search";
       const response = await axiosClient.get<PageResponse<CourseListItem>>(
-        url
+        `/courses/search?${queryString}`
       );
       return response.data;
     },

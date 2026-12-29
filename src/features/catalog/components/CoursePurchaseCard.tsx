@@ -15,6 +15,7 @@ import {
   useMyLearningPreviewQuery,
 } from "@/features/catalog/api/catalogApi";
 import { useCartQuery } from "@/hooks/useCartQuery";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore, useIsStudent } from "@/store/authStore";
 import type { Coupon } from "@/types/cart";
 import type { Course } from "@/types/course";
@@ -33,6 +34,7 @@ interface CoursePurchaseCardProps {
 
 export function CoursePurchaseCard({ course }: CoursePurchaseCardProps) {
   const router = useRouter();
+  const { durationUnits } = useMessages().course;
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isStudent = useIsStudent();
   const cartQuery = useCartQuery({ enabled: isStudent });
@@ -166,8 +168,8 @@ export function CoursePurchaseCard({ course }: CoursePurchaseCardProps) {
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             <span>
-              {formatTotalDuration(course.totalDurationCourse)} on-demand
-              video
+              {formatTotalDuration(course.totalDurationCourse, durationUnits)}{" "}
+              on-demand video
             </span>
           </div>
           <div className="flex items-center gap-2">

@@ -117,6 +117,15 @@ export const USER_ROLE_OPTIONS = [
   { value: ROLES.INSTRUCTOR, label: "Instructor" },
 ] as const;
 
+export const COURSE_LEVEL_VALUES = [
+  "Beginner",
+  "Intermediate",
+  "Expert",
+  "AllLevel",
+] as const;
+
+export type CourseLevel = (typeof COURSE_LEVEL_VALUES)[number];
+
 /** The API returns an empty level until one is saved. */
 export const DEFAULT_COURSE_LEVEL = "AllLevel";
 
@@ -127,17 +136,7 @@ export const COURSE_LEVELS = [
   { value: "Expert", label: "Expert" },
 ] as const;
 
-export const RATING_FILTER_OPTIONS = [
-  { value: "4.5", label: "4.5 & up" },
-  { value: "4.0", label: "4.0 & up" },
-  { value: "3.5", label: "3.5 & up" },
-  { value: "3.0", label: "3.0 & up" },
-] as const;
-
-export const PRICE_FILTER_OPTIONS = [
-  { value: "false", label: "Paid" },
-  { value: "true", label: "Free" },
-] as const;
+export const RATING_FILTER_VALUES = ["4.5", "4.0", "3.5", "3.0"] as const;
 
 export function categorySearchRoute(category: string, child?: string): string {
   const params = new URLSearchParams({

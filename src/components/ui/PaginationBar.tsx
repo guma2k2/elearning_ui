@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useMessages } from "@/i18n/LanguageProvider";
 
 const MAX_PAGES_WITHOUT_GAPS = 7;
 
@@ -40,6 +41,8 @@ export function PaginationBar({
   totalElements,
   onPageChange,
 }: PaginationBarProps) {
+  const { pagination } = useMessages();
+
   if (totalPages <= 1 && totalElements === 0) {
     return null;
   }
@@ -49,10 +52,10 @@ export function PaginationBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm">
       <p className="text-muted-foreground">
-        Page {pageNum + 1} of {pageCount} ({totalElements} total)
+        {pagination.summary(pageNum + 1, pageCount, totalElements)}
       </p>
       <nav
-        aria-label="Pagination"
+        aria-label={pagination.label}
         className="flex flex-wrap items-center gap-1"
       >
         <Button
@@ -63,7 +66,7 @@ export function PaginationBar({
           onClick={() => onPageChange(pageNum - 1)}
         >
           <ChevronLeft className="h-4 w-4" />
-          Previous
+          {pagination.previous}
         </Button>
         {getVisiblePages(pageNum, pageCount).map((page, index) =>
           page === null ? (
@@ -81,7 +84,7 @@ export function PaginationBar({
               variant={page === pageNum ? "default" : "outline"}
               size="icon"
               className="h-9 w-9"
-              aria-label={`Page ${page + 1}`}
+              aria-label={pagination.page(page + 1)}
               aria-current={page === pageNum ? "page" : undefined}
               onClick={() => page !== pageNum && onPageChange(page)}
             >
@@ -96,7 +99,7 @@ export function PaginationBar({
           disabled={pageNum + 1 >= totalPages}
           onClick={() => onPageChange(pageNum + 1)}
         >
-          Next
+          {pagination.next}
           <ChevronRight className="h-4 w-4" />
         </Button>
       </nav>

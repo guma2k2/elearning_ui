@@ -16,12 +16,16 @@ const searchSchema = z.object({
 
 type SearchFormValues = z.infer<typeof searchSchema>;
 
-export function HeaderSearch() {
+interface HeaderSearchProps {
+  defaultKeyword?: string;
+}
+
+export function HeaderSearch({ defaultKeyword = "" }: HeaderSearchProps) {
   const router = useRouter();
   const { header } = useMessages();
   const { control, handleSubmit } = useForm<SearchFormValues>({
     resolver: zodResolver(searchSchema),
-    defaultValues: { keyword: "" },
+    defaultValues: { keyword: defaultKeyword },
   });
 
   const onSubmit = ({ keyword }: SearchFormValues) => {

@@ -1,236 +1,136 @@
 "use client";
 
+import { startTransition, useOptimistic, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcw, Search } from "lucide-react";
-import { LoadErrorAlert } from "@/components/LoadErrorAlert";
+import { SlidersHorizontal } from "lucide-react";
+import { HeaderSearch } from "@/components/layout/HeaderSearch";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { RadioGroup } from "@/components/ui/RadioGroup";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { PaginationBar } from "@/components/ui/PaginationBar";
+import { useCourseSearchQuery } from "@/features/catalog/api/catalogApi";
+import { CourseSearchResults } from "@/features/catalog/components/CourseSearchResults";
 import {
-  useCategoryByNameQuery,
-  useCourseSearchQuery,
-} from "@/features/catalog/api/catalogApi";
-import { CourseSearchResult } from "@/features/catalog/components/CourseSearchResult";
+  SearchFilterChips,
+  useFilterChips,
+} from "@/features/catalog/components/SearchFilterChips";
+import { SearchFilterPanel } from "@/features/catalog/components/SearchFilterPanel";
 import {
-  PRICE_FILTER_OPTIONS,
-  RATING_FILTER_OPTIONS,
-  ROUTES,
-} from "@/utils/constants";
+  searchApiQuery,
+  searchRoute,
+  type SearchFilters,
+} from "@/features/catalog/searchFilters";
+import { useMessages } from "@/i18n/LanguageProvider";
+import { cn } from "@/utils/cn";
 
-export interface SearchFilterState {
-  keyword?: string;
-  catName?: string;
-  categoryName?: string;
-  ratingStar?: string;
-  free: string[];
-  pageNum: number;
-}
+const FILTERS_ID = "search-filters";
 
 interface CourseSearchViewProps {
-  filters: SearchFilterState;
+  filters: SearchFilters;
 }
 
-function buildSearchQueryString(filters: SearchFilterState): string {
-  const params = new URLSearchParams();
-  if (filters.keyword) params.set("keyword", filters.keyword);
-  if (filters.categoryName) {
-    params.set("categoryName", filters.categoryName);
-  } else if (filters.catName) {
-    params.set("categoryName", filters.catName);
-  }
-  if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
-  for (const freeValue of filters.free) {
-    params.append("free", freeValue);
-  }
-  params.set("pageNum", String(filters.pageNum));
-  return params.toString();
-}
-
-function buildBrowserQueryString(filters: SearchFilterState): string {
-  const params = new URLSearchParams();
-  if (filters.keyword) params.set("keyword", filters.keyword);
-  if (filters.catName) params.set("catName", filters.catName);
-  if (filters.categoryName) params.set("categoryName", filters.categoryName);
-  if (filters.ratingStar) params.set("ratingStar", filters.ratingStar);
-  for (const freeValue of filters.free) {
-    params.append("free", freeValue);
-  }
-  if (filters.pageNum > 0) params.set("pageNum", String(filters.pageNum));
-  return params.toString();
-}
-
-export function CourseSearchView({ filters }: CourseSearchViewProps) {
+export function CourseSearchView({
+  filters: addressFilters,
+}: CourseSearchViewProps) {
   const router = useRouter();
-  const apiQueryString = buildSearchQueryString(filters);
-  const coursesQuery = useCourseSearchQuery(apiQueryString);
-  const categoryQuery = useCategoryByNameQuery(filters.catName);
+  const { course, search } = useMessages();
+  // A second click must not lose the first one while the address still changes.
+  const [filters, setFilters] = useOptimistic(addressFilters);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const coursesQuery = useCourseSearchQuery(searchApiQuery(filters));
+  const chips = useFilterChips(filters);
 
-  const navigateWithFilters = (next: SearchFilterState) => {
-    const qs = buildBrowserQueryString(next);
-    router.push(qs ? `${ROUTES.COURSES_SEARCH}?${qs}` : ROUTES.COURSES_SEARCH);
-  };
+  const { keyword, catName } = filters;
+  const courseCount =
+    coursesQuery.data && course.courses(coursesQuery.data.totalElements);
 
-  const toggleFree = (value: string) => {
-    const free = filters.free.includes(value)
-      ? filters.free.filter((item) => item !== value)
-      : [...filters.free, value];
-    navigateWithFilters({ ...filters, free, pageNum: 0 });
-  };
+  const openSearch = (next: SearchFilters, scroll: boolean) =>
+    startTransition(() => {
+      setFilters(next);
+      router.push(searchRoute(next), { scroll });
+    });
 
-  const pageData = coursesQuery.data;
-  const childCategories = categoryQuery.data?.childrens ?? [];
+  // The page stays where it is, so that several filters can be chosen in a row.
+  const changeFilters = (change: Partial<SearchFilters>) =>
+    openSearch({ ...filters, ...change, pageNum: 0 }, false);
+
+  const clearFilters = () =>
+    openSearch({ keyword, catName, levels: [], pageNum: 0 }, false);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {filters.keyword
-              ? `Results for "${filters.keyword}"`
-              : filters.categoryName || filters.catName || "All courses"}
-          </h1>
-          {coursesQuery.isPending && <Skeleton className="mt-1 h-4 w-32" />}
-          {pageData && (
-            <p className="text-sm text-muted-foreground">
-              {pageData.totalElements} course
-              {pageData.totalElements === 1 ? "" : "s"} found
-            </p>
-          )}
-        </div>
+    <div className="mx-auto flex min-h-80 max-w-7xl flex-col gap-6 px-4 pb-[72px] pt-8 sm:px-6 lg:px-8 lg:pt-10">
+      <div className="flex h-11 rounded-lg border border-input md:hidden">
+        <HeaderSearch key={keyword} defaultKeyword={keyword} />
+      </div>
 
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-balance break-words text-2xl font-bold tracking-tight sm:text-3xl">
+            {keyword
+              ? search.resultsFor(keyword)
+              : (catName ?? search.allCourses)}
+          </h1>
+          <div role="status" className="text-sm text-muted-foreground">
+            {coursesQuery.isPending ? (
+              <Skeleton className="h-5 w-24" />
+            ) : (
+              courseCount
+            )}
+          </div>
+        </div>
         <Button
           type="button"
           variant="outline"
-          size="sm"
-          onClick={() =>
-            navigateWithFilters({
-              free: [],
-              pageNum: 0,
-            })
-          }
+          className="h-11 shrink-0 lg:hidden"
+          aria-expanded={isPanelOpen}
+          aria-controls={FILTERS_ID}
+          onClick={() => setIsPanelOpen(!isPanelOpen)}
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset filters
+          <SlidersHorizontal className="h-[18px] w-[18px]" />
+          {search.filters}
+          {chips.length > 0 && (
+            <Badge className="h-5 min-w-5 justify-center rounded-full px-1">
+              {chips.length}
+            </Badge>
+          )}
         </Button>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-4">
-        <aside className="space-y-6 lg:col-span-1">
-          {categoryQuery.isLoading && filters.catName && (
-            <div className="space-y-2.5 border-b pb-5">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-4 w-28" />
-            </div>
+      <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+        <aside
+          id={FILTERS_ID}
+          aria-label={search.filters}
+          className={cn(
+            "space-y-6 rounded-xl border px-4 py-5 lg:block lg:border-0 lg:p-0",
+            !isPanelOpen && "hidden"
           )}
-
-          {childCategories.length > 0 && (
-            <div className="space-y-2.5 border-b pb-5">
-              <h2 id="subcategories" className="text-sm font-semibold">
-                Subcategories
-              </h2>
-              <RadioGroup
-                name="categoryName"
-                aria-labelledby="subcategories"
-                className="gap-1.5"
-                options={childCategories.map(({ name }) => ({
-                  label: name,
-                  value: name,
-                }))}
-                value={filters.categoryName ?? ""}
-                onChange={(categoryName) =>
-                  navigateWithFilters({ ...filters, categoryName, pageNum: 0 })
-                }
-              />
-            </div>
-          )}
-
-          <div className="space-y-2.5 border-b pb-5">
-            <h2 id="ratings" className="text-sm font-semibold">
-              Ratings
-            </h2>
-            <RadioGroup
-              name="ratingStar"
-              aria-labelledby="ratings"
-              className="gap-1.5"
-              options={RATING_FILTER_OPTIONS}
-              value={filters.ratingStar ?? ""}
-              onChange={(ratingStar) =>
-                navigateWithFilters({ ...filters, ratingStar, pageNum: 0 })
-              }
-            />
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Price</h2>
-            <div className="space-y-1.5">
-              {PRICE_FILTER_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  className="flex cursor-pointer items-center gap-2 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={filters.free.includes(option.value)}
-                    onChange={() => toggleFree(option.value)}
-                    className="accent-primary"
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+        >
+          <SearchFilterPanel filters={filters} onChange={changeFilters} />
+          <Button
+            type="button"
+            size="lg"
+            className="w-full lg:hidden"
+            onClick={() => setIsPanelOpen(false)}
+          >
+            {courseCount ? search.show(courseCount) : search.showCourses}
+          </Button>
         </aside>
 
-        <section className="space-y-4 lg:col-span-3">
-          {coursesQuery.isPending ? (
-            <div className="divide-y rounded-xl border bg-card" aria-busy="true">
-              {[1, 2, 3, 4].map((item) => (
-                <div key={item} className="flex flex-col gap-4 p-4 sm:flex-row">
-                  <Skeleton className="aspect-video w-full shrink-0 rounded-lg sm:w-56" />
-                  <div className="flex flex-1 flex-col gap-2">
-                    <Skeleton className="h-5 w-3/4" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-3 w-1/3" />
-                    <Skeleton className="h-4 w-44" />
-                  </div>
-                  <Skeleton className="h-6 w-20 shrink-0" />
-                </div>
-              ))}
-            </div>
-          ) : coursesQuery.isLoadingError ? (
-            <LoadErrorAlert
-              title="Unable to load the courses."
-              onRetry={coursesQuery.refetch}
-            />
-          ) : coursesQuery.data.content.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-muted/30 p-12 text-center">
-              <Search className="h-8 w-8 text-muted-foreground" />
-              <p className="font-medium">No matching courses found</p>
-              <p className="text-sm text-muted-foreground">
-                Try adjusting your search keywords or clearing filters.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y rounded-xl border bg-card">
-              {coursesQuery.data.content.map((course) => (
-                <CourseSearchResult key={course.id} course={course} />
-              ))}
-            </div>
-          )}
-
-          {pageData && (
-            <PaginationBar
-              pageNum={pageData.pageNumber}
-              totalPages={pageData.totalPages}
-              totalElements={pageData.totalElements}
-              onPageChange={(pageNum) =>
-                navigateWithFilters({ ...filters, pageNum })
-              }
+        <section aria-label={search.results} className="min-w-0">
+          {chips.length > 0 && (
+            <SearchFilterChips
+              chips={chips}
+              onChange={changeFilters}
+              onClear={clearFilters}
             />
           )}
+          <CourseSearchResults
+            query={coursesQuery}
+            hasFilters={chips.length > 0}
+            onClear={clearFilters}
+            onPageChange={(pageNum) =>
+              openSearch({ ...filters, pageNum }, true)
+            }
+          />
         </section>
       </div>
     </div>

@@ -1,5 +1,9 @@
+"use client";
+
 import { Star } from "lucide-react";
+import { useLanguage, useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
+import { formatRating } from "@/utils/format";
 
 interface StarRatingProps {
   rating: number;
@@ -21,6 +25,9 @@ export function StarRating({
   onInverse = false,
   className,
 }: StarRatingProps) {
+  const language = useLanguage();
+  const { course } = useMessages();
+  const value = formatRating(rating, language);
   const iconClass = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
   const rounded = Math.round(rating * 2) / 2;
 
@@ -34,13 +41,13 @@ export function StarRating({
             size === "sm" ? "text-xs" : "text-sm"
           )}
         >
-          {rating.toFixed(1)}
+          {value}
         </span>
       )}
       <div
         role="img"
         className="inline-flex items-center gap-0.5"
-        aria-label={`${rating.toFixed(1)} out of 5 stars`}
+        aria-label={course.ratingLabel(value)}
       >
         {STAR_INDEXES.map((star) => {
           const filled = star <= Math.floor(rounded);
