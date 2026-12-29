@@ -11,10 +11,10 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import {
   useAddToCartMutation,
-  useCartItemsQuery,
   useEnrollFreeCourseMutation,
   useMyLearningPreviewQuery,
 } from "@/features/catalog/api/catalogApi";
+import { useCartQuery } from "@/hooks/useCartQuery";
 import { useAuthStore, useIsStudent } from "@/store/authStore";
 import type { Coupon } from "@/types/cart";
 import type { Course } from "@/types/course";
@@ -35,7 +35,7 @@ export function CoursePurchaseCard({ course }: CoursePurchaseCardProps) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isStudent = useIsStudent();
-  const cartQuery = useCartItemsQuery(isStudent);
+  const cartQuery = useCartQuery({ enabled: isStudent });
   const myLearningQuery = useMyLearningPreviewQuery(isStudent);
   const addToCartMutation = useAddToCartMutation();
   const enrollFreeMutation = useEnrollFreeCourseMutation();

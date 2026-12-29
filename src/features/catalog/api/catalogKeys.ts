@@ -2,7 +2,6 @@ import { CART_QUERY_KEY, MY_LEARNING_QUERY_KEY } from "@/utils/constants";
 
 export const catalogKeys = {
   all: ["catalog"] as const,
-  parentCategories: () => [...catalogKeys.all, "parent-categories"] as const,
   categoryByName: (name: string) =>
     [...catalogKeys.all, "category-by-name", name] as const,
   coursesByCategory: (categoryName: string) =>

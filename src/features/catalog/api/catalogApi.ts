@@ -15,18 +15,6 @@ import type { CategoryWithChildren } from "@/types/category";
 import type { Course, CourseListItem } from "@/types/course";
 import type { PageReviewResponse } from "@/types/review";
 
-export function useParentCategoriesQuery() {
-  return useQuery({
-    queryKey: catalogKeys.parentCategories(),
-    queryFn: async () => {
-      const response = await axiosClient.get<CategoryWithChildren[]>(
-        "/category/parents"
-      );
-      return response.data;
-    },
-  });
-}
-
 export function useCategoryByNameQuery(catName?: string) {
   return useQuery({
     queryKey: catalogKeys.categoryByName(catName ?? ""),
@@ -123,17 +111,6 @@ export function useMyLearningPreviewQuery(enabled: boolean) {
       const response = await axiosClient.get<LearningCourseItem[]>(
         "/learning-course/student"
       );
-      return response.data;
-    },
-    enabled,
-  });
-}
-
-export function useCartItemsQuery(enabled: boolean) {
-  return useQuery({
-    queryKey: catalogKeys.carts(),
-    queryFn: async () => {
-      const response = await axiosClient.get<CartItem[]>("/carts");
       return response.data;
     },
     enabled,

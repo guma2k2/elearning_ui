@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EnglishContent } from "@/i18n/EnglishContent";
 import { ROUTES } from "@/utils/constants";
 
 interface AuthLayoutProps {
@@ -17,7 +18,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-12">
-        {children}
+        <EnglishContent>{children}</EnglishContent>
       </main>
     </div>
   );

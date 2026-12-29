@@ -1,3 +1,4 @@
+import type { Language } from "@/i18n/language";
 import type { Role, SocialProvider } from "@/utils/constants";
 
 export type UserRole = Role | (string & {});
@@ -14,7 +15,7 @@ export interface AuthUser {
   dateOfBirth: string;
   /** An IANA name, or null until it is saved for the account. */
   timezone: string | null;
-  language: "en" | "vi";
+  language: Language;
 }
 
 export interface UserSummary {

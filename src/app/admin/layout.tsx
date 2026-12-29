@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminShell } from "@/features/admin/components/AdminShell";
+import { EnglishContent } from "@/i18n/EnglishContent";
 import { getServerSession } from "@/lib/authCookies";
 import { ROUTES, isAdminRole } from "@/utils/constants";
 
@@ -17,5 +18,9 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
     redirect(ROUTES.FORBIDDEN);
   }
 
-  return <AdminShell user={session.user}>{children}</AdminShell>;
+  return (
+    <EnglishContent>
+      <AdminShell user={session.user}>{children}</AdminShell>
+    </EnglishContent>
+  );
 }

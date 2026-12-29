@@ -1,64 +1,91 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { authBffClient, axiosClient } from "@/services/axiosClient";
+import Link from "next/link";
+import { BookOpen, Search } from "lucide-react";
+import { AccountMenu } from "@/components/layout/AccountMenu";
+import { CartMenu } from "@/components/layout/CartMenu";
+import { CategoryMenu } from "@/components/layout/CategoryMenu";
+import { HeaderSearch } from "@/components/layout/HeaderSearch";
+import { LanguageMenu } from "@/components/layout/LanguageMenu";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore, useIsStudent } from "@/store/authStore";
-import type { CartItem } from "@/types/cart";
-import { CART_QUERY_KEY, ROUTES, isAdminRole } from "@/utils/constants";
+import { ROUTES } from "@/utils/constants";
 
-/** Loads what the header shows: the account and the cart. */
 export function AppHeader() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const { common, header } = useMessages();
   const user = useAuthStore((state) => state.user);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const isStudent = useIsStudent();
-  const clearAuth = useAuthStore((state) => state.clearAuth);
-
-  const { data: cartItems } = useQuery({
-    queryKey: CART_QUERY_KEY,
-    queryFn: async () => {
-      const response = await axiosClient.get<CartItem[]>("/carts");
-      return response.data;
-    },
-    enabled: isStudent,
-  });
-
-  const logoutMutation = useMutation({
-    mutationFn: () => authBffClient.post("/logout"),
-    onSuccess: () => {
-      clearAuth();
-      queryClient.clear();
-      toast.success("Signed out.");
-      router.push(ROUTES.LOGIN);
-      router.refresh();
-    },
-  });
-
-  const handleSearch = (keyword: string) => {
-    router.push(
-      keyword
-        ? `${ROUTES.COURSES_SEARCH}?keyword=${encodeURIComponent(keyword)}`
-        : ROUTES.COURSES_SEARCH
-    );
-  };
 
   return (
-    <SiteHeader
-      user={
-        user && {
-          name: `${user.firstName} ${user.lastName}`,
-          isStaff: isAdminRole(user.role),
-        }
-      }
-      isLoading={!isHydrated}
-      cartCount={cartItems?.filter((item) => !item.buyLater).length}
-      onSearch={handleSearch}
-      onSignOut={() => logoutMutation.mutate()}
-      isSigningOut={logoutMutation.isPending}
-    />
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:px-6 md:gap-5 lg:px-8">
+        <MobileMenu />
+
+        <Link
+          href={ROUTES.HOME}
+          className="shrink-0 rounded-md text-lg font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          E-Learning
+        </Link>
+
+        <div className="hidden h-11 min-w-0 max-w-[600px] flex-1 rounded-lg border border-input bg-background has-[input:focus]:border-ring has-[input:focus]:ring-1 has-[input:focus]:ring-ring md:flex">
+          <CategoryMenu />
+          <HeaderSearch />
+        </div>
+
+        <nav
+          aria-label={header.account}
+          className="ml-auto flex shrink-0 items-center gap-0.5"
+        >
+          <Button variant="ghost" size="icon" className="md:hidden" asChild>
+            <Link href={ROUTES.COURSES_SEARCH} aria-label={header.searchLabel}>
+              <Search className="h-[18px] w-[18px]" />
+            </Link>
+          </Button>
+
+          {isStudent && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden lg:inline-flex"
+              asChild
+            >
+              <Link href={ROUTES.MY_LEARNING}>
+                <BookOpen className="h-[18px] w-[18px]" />
+                {header.myLearning}
+              </Link>
+            </Button>
+          )}
+
+          <div className="hidden md:block">
+            <LanguageMenu />
+          </div>
+
+          {isStudent && <CartMenu />}
+
+          {!isHydrated ? (
+            <div className="flex items-center gap-2" aria-busy="true">
+              <Skeleton className="h-8 w-8" />
+              <Skeleton className="h-8 w-20" />
+            </div>
+          ) : user ? (
+            <AccountMenu user={user} />
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href={ROUTES.LOGIN}>{common.signIn}</Link>
+              </Button>
+              <Button size="sm" className="hidden md:inline-flex" asChild>
+                <Link href={ROUTES.REGISTER}>{header.getStarted}</Link>
+              </Button>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
   );
 }

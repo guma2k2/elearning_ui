@@ -10,8 +10,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useCartsQuery } from "@/features/commerce/api/commerceApi";
 import { CartItemRow } from "@/features/commerce/components/CartItemRow";
+import { useCartQuery } from "@/hooks/useCartQuery";
 import type { Coupon } from "@/types/cart";
 import { ROUTES, cartCheckoutRoute } from "@/utils/constants";
 import { formatCurrency } from "@/utils/format";
@@ -19,7 +19,10 @@ import { applyCoupon } from "@/utils/price";
 
 export function CartView() {
   const router = useRouter();
-  const cartsQuery = useCartsQuery();
+  const cartsQuery = useCartQuery({
+    enabled: true,
+    refetchOnMount: "always",
+  });
   const [coupon, setCoupon] = useState<Coupon | null>(null);
 
   if (cartsQuery.isPending) {

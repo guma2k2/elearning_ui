@@ -5,23 +5,11 @@ import { toast } from "sonner";
 import { commerceKeys } from "@/features/commerce/api/commerceKeys";
 import { axiosClient } from "@/services/axiosClient";
 import { getApiErrorMessage } from "@/types/api";
-import type { CartItem, Coupon, LearningCourseItem } from "@/types/cart";
+import type { Coupon, LearningCourseItem } from "@/types/cart";
 import type { Course } from "@/types/course";
 import type { Order, OrderPost, OrderStatusResponse } from "@/types/order";
 import type { PaymentRequest, VNPayResponse } from "@/types/payment";
 import { MY_LEARNING_QUERY_KEY, ORDER_STATUS } from "@/utils/constants";
-
-export function useCartsQuery(enabled = true) {
-  return useQuery({
-    queryKey: commerceKeys.carts(),
-    queryFn: async () => {
-      const response = await axiosClient.get<CartItem[]>("/carts");
-      return response.data;
-    },
-    enabled,
-    refetchOnMount: "always",
-  });
-}
 
 export function useDeleteCartMutation() {
   const queryClient = useQueryClient();

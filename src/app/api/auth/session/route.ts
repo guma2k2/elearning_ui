@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { LANGUAGES } from "@/i18n/language";
 import {
   getAuthToken,
   getServerSession,
@@ -18,7 +19,7 @@ const authUserSchema = z.object({
   role: z.string(),
   dateOfBirth: z.string(),
   timezone: z.string().nullable(),
-  language: z.enum(["en", "vi"]),
+  language: z.enum(LANGUAGES),
 });
 
 export async function GET() {

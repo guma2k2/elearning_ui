@@ -17,9 +17,9 @@ import {
   useBestSellerCoursesQuery,
   useCoursesByCategoryQuery,
   useMyLearningPreviewQuery,
-  useParentCategoriesQuery,
 } from "@/features/catalog/api/catalogApi";
-import { CategoryBar } from "@/features/catalog/components/CategoryBar";
+import { useHasMounted } from "@/hooks/useHasMounted";
+import { useParentCategoriesQuery } from "@/hooks/useParentCategoriesQuery";
 import { useAuthStore, useIsStudent } from "@/store/authStore";
 import type { CourseListItem } from "@/types/course";
 import { ROUTES } from "@/utils/constants";
@@ -104,83 +104,79 @@ export function CatalogHome() {
   const isStudent = useIsStudent();
   const myLearningQuery = useMyLearningPreviewQuery(isStudent);
   const { data: categories } = useParentCategoriesQuery();
-  const featuredCategory = categories?.[0]?.name;
+  const hasMounted = useHasMounted();
+  const featuredCategory = hasMounted ? categories?.[0]?.name : undefined;
   const featuredQuery = useCoursesByCategoryQuery(featuredCategory);
   const bestSellersQuery = useBestSellerCoursesQuery();
 
-
   return (
-    <div>
-      <CategoryBar />
-
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-        <section className="rounded-2xl border bg-card p-6 shadow-sm md:p-10">
-          <div className="max-w-2xl space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
-              <TrendingUp className="h-3.5 w-3.5" />
-              Learn in-demand skills
-            </span>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Build skills for your future with{" "}
-              <span className="whitespace-nowrap">E-Learning</span>
-            </h1>
-            <p className="text-base text-muted-foreground">
-              Explore practical courses taught by experienced instructors across
-              web development, data, design, and more.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button size="lg" asChild>
-                <Link href={ROUTES.COURSES_SEARCH}>
-                  Explore courses
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="rounded-2xl border bg-card p-6 shadow-sm md:p-10">
+        <div className="max-w-2xl space-y-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
+            <TrendingUp className="h-3.5 w-3.5" />
+            Learn in-demand skills
+          </span>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Build skills for your future with{" "}
+            <span className="whitespace-nowrap">E-Learning</span>
+          </h1>
+          <p className="text-base text-muted-foreground">
+            Explore practical courses taught by experienced instructors across
+            web development, data, design, and more.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" asChild>
+              <Link href={ROUTES.COURSES_SEARCH}>
+                Explore courses
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            {!isAuthenticated && (
+              <Button variant="outline" size="lg" asChild>
+                <Link href={ROUTES.REGISTER}>Get started free</Link>
               </Button>
-              {!isAuthenticated && (
-                <Button variant="outline" size="lg" asChild>
-                  <Link href={ROUTES.REGISTER}>Get started free</Link>
-                </Button>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {isStudent && myLearningQuery.data?.length !== 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-bold tracking-tight">My learning</h2>
-              <Button variant="link" className="px-0" asChild>
-                <Link href={ROUTES.MY_LEARNING}>View all</Link>
-              </Button>
-            </div>
-            {myLearningQuery.isPending ? (
-              <CardGridSkeleton count={4} />
-            ) : myLearningQuery.isLoadingError ? (
-              <LoadErrorAlert
-                title="Unable to load your courses."
-                onRetry={myLearningQuery.refetch}
-              />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
-                {myLearningQuery.data.slice(0, 5).map((item) => (
-                  <CourseCard key={item.id} course={item.course} />
-                ))}
-              </div>
             )}
-          </section>
-        )}
+          </div>
+        </div>
+      </section>
 
-        {featuredCategory && (
-          <CourseCarouselSection
-            title={`${featuredCategory} courses`}
-            query={featuredQuery}
-          />
-        )}
+      {isStudent && myLearningQuery.data?.length !== 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-2xl font-bold tracking-tight">My learning</h2>
+            <Button variant="link" className="px-0" asChild>
+              <Link href={ROUTES.MY_LEARNING}>View all</Link>
+            </Button>
+          </div>
+          {myLearningQuery.isPending ? (
+            <CardGridSkeleton count={4} />
+          ) : myLearningQuery.isLoadingError ? (
+            <LoadErrorAlert
+              title="Unable to load your courses."
+              onRetry={myLearningQuery.refetch}
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+              {myLearningQuery.data.slice(0, 5).map((item) => (
+                <CourseCard key={item.id} course={item.course} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
+      {featuredCategory && (
         <CourseCarouselSection
-          title="Best seller courses"
-          query={bestSellersQuery}
+          title={`${featuredCategory} courses`}
+          query={featuredQuery}
         />
-      </div>
+      )}
+
+      <CourseCarouselSection
+        title="Best seller courses"
+        query={bestSellersQuery}
+      />
     </div>
   );
 }

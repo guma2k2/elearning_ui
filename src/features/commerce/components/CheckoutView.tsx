@@ -12,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
-  useCartsQuery,
   useCheckoutCourseQuery,
   useCouponQuery,
 } from "@/features/commerce/api/commerceApi";
@@ -23,6 +22,7 @@ import {
   checkoutSchema,
   type CheckoutFormValues,
 } from "@/features/commerce/schemas/commerceSchemas";
+import { useCartQuery } from "@/hooks/useCartQuery";
 import {
   API_ERROR_CODES,
   getApiErrorCode,
@@ -40,7 +40,10 @@ interface CheckoutViewProps {
 export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
   const isSingleCourse = courseId !== undefined;
   const courseQuery = useCheckoutCourseQuery(courseId);
-  const cartsQuery = useCartsQuery(!isSingleCourse);
+  const cartsQuery = useCartQuery({
+    enabled: !isSingleCourse,
+    refetchOnMount: "always",
+  });
   const couponQuery = useCouponQuery(couponCode);
   const checkout = useCheckout();
 
