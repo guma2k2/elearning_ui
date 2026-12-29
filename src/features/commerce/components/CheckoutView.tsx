@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CourseImage } from "@/components/CourseImage";
 import { FormSelect } from "@/components/Form";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Price } from "@/components/Price";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -22,7 +23,11 @@ import {
   checkoutSchema,
   type CheckoutFormValues,
 } from "@/features/commerce/schemas/commerceSchemas";
-import { getApiErrorMessage } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
 import { BANK_OPTIONS } from "@/utils/bankData";
 import { ROUTES } from "@/utils/constants";
 import { applyCoupon } from "@/utils/price";
@@ -44,11 +49,11 @@ export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
     defaultValues: { bankCode: "NCB" },
   });
 
-  const isLoading =
-    couponQuery.isLoading ||
-    (isSingleCourse ? courseQuery.isLoading : cartsQuery.isLoading);
+  const itemsQuery = isSingleCourse ? courseQuery : cartsQuery;
+  const isCourseMissing =
+    getApiErrorCode(courseQuery.error) === API_ERROR_CODES.COURSE_NOT_FOUND;
 
-  if (isLoading) {
+  if (itemsQuery.isPending || couponQuery.isLoading) {
     return (
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         <Skeleton className="h-9 w-40" />
@@ -85,8 +90,24 @@ export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
     );
   }
 
+  if (itemsQuery.isLoadingError && !isCourseMissing) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <h1 className="mb-8 text-3xl font-bold tracking-tight">Checkout</h1>
+        <LoadErrorAlert
+          title={
+            isSingleCourse
+              ? "Unable to load this course."
+              : "Unable to load your cart."
+          }
+          onRetry={itemsQuery.refetch}
+        />
+      </div>
+    );
+  }
+
   const lineItems = isSingleCourse
-    ? courseQuery.data && !courseQuery.isError
+    ? courseQuery.data && !isCourseMissing
       ? [courseQuery.data]
       : []
     : (cartsQuery.data ?? [])
@@ -98,7 +119,7 @@ export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-20 text-center">
         <h1 className="text-2xl font-semibold">Nothing to check out</h1>
         <p className="text-sm text-muted-foreground">
-          {courseQuery.isError
+          {isCourseMissing
             ? getApiErrorMessage(courseQuery.error)
             : "Add a course to your cart or select a course before checking out."}
         </p>
@@ -143,7 +164,7 @@ export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Payment Method (VNPay)</CardTitle>
+              <CardTitle className="text-lg">Payment method (VNPay)</CardTitle>
             </CardHeader>
             <CardContent>
               <FieldGroup className="gap-4">
@@ -159,18 +180,15 @@ export function CheckoutView({ courseId, couponCode }: CheckoutViewProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Order Details</CardTitle>
+              <CardTitle className="text-lg">Order details</CardTitle>
             </CardHeader>
             <CardContent className="divide-y">
               {lineItems.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 py-3">
                   <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md border bg-muted">
-                    <Image
-                      src={item.image || "/images/banner-udemy.jpg"}
-                      alt={item.title}
-                      fill
+                    <CourseImage
+                      course={item}
                       sizes="96px"
-                      className="object-cover"
                     />
                   </div>
                   <div className="min-w-0 flex-1">

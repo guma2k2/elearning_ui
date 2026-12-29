@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
 import type { CourseListItem } from "@/types/course";
@@ -17,12 +17,9 @@ export function CourseSearchResult({ course }: CourseSearchResultProps) {
       className="group flex flex-col gap-4 p-4 transition-colors hover:bg-muted/40 sm:flex-row"
     >
       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-56">
-        <Image
-          src={course.image || "/images/banner-udemy.jpg"}
-          alt={course.title}
-          fill
+        <CourseImage
+          course={course}
           sizes="(max-width: 640px) 100vw, 224px"
-          className="object-cover"
         />
       </div>
 

@@ -13,8 +13,8 @@ export default function PublicLoading() {
       </div>
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 rounded-2xl border bg-card p-6 md:grid-cols-2 md:p-10">
-          <div className="space-y-4">
+        <div className="rounded-2xl border bg-card p-6 md:p-10">
+          <div className="max-w-2xl space-y-4">
             <Skeleton className="h-6 w-36 rounded-full" />
             <Skeleton className="h-10 w-5/6" />
             <Skeleton className="h-4 w-full" />
@@ -24,7 +24,6 @@ export default function PublicLoading() {
               <Skeleton className="h-11 w-32 rounded-md" />
             </div>
           </div>
-          <Skeleton className="aspect-[16/9] w-full rounded-xl" />
         </div>
 
         <div className="space-y-4">

@@ -24,7 +24,7 @@ export function CheckoutSummary({
   return (
     <Card className="sticky top-20">
       <CardHeader>
-        <CardTitle className="text-lg">Order Summary</CardTitle>
+        <CardTitle className="text-lg">Order summary</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2 text-sm">

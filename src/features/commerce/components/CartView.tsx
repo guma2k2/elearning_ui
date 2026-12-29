@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 import { CouponForm } from "@/components/CouponForm";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -21,7 +22,7 @@ export function CartView() {
   const cartsQuery = useCartsQuery();
   const [coupon, setCoupon] = useState<Coupon | null>(null);
 
-  if (cartsQuery.isLoading) {
+  if (cartsQuery.isPending) {
     return (
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         <Skeleton className="h-9 w-48" />
@@ -62,7 +63,19 @@ export function CartView() {
     );
   }
 
-  const allItems = cartsQuery.data ?? [];
+  if (cartsQuery.isLoadingError) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <h1 className="mb-8 text-3xl font-bold tracking-tight">Shopping cart</h1>
+        <LoadErrorAlert
+          title="Unable to load your cart."
+          onRetry={cartsQuery.refetch}
+        />
+      </div>
+    );
+  }
+
+  const allItems = cartsQuery.data;
   const activeItems = allItems.filter((item) => !item.buyLater);
   const savedItems = allItems.filter((item) => item.buyLater);
 
@@ -82,7 +95,7 @@ export function CartView() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight">Shopping Cart</h1>
+      <h1 className="mb-8 text-3xl font-bold tracking-tight">Shopping cart</h1>
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">

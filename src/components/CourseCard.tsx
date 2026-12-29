@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
 import type { CourseListItem } from "@/types/course";
@@ -10,20 +10,16 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course }: CourseCardProps) {
-  const imageSrc = course.image || "/images/banner-udemy.jpg";
-
   return (
     <Link
       href={courseDetailRoute(course.id)}
       className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-muted">
-        <Image
-          src={imageSrc}
-          alt={course.title}
-          fill
+        <CourseImage
+          course={course}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="transition-transform duration-300 group-hover:scale-105"
         />
         {course.level && (
           <Badge

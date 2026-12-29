@@ -1,10 +1,6 @@
 import type { CourseBrief } from "@/types/course";
 
-export type OrderStatus =
-  | "SUCCESS"
-  | "PENDING"
-  | "FAILURE"
-  | (string & {});
+export type OrderStatus = "SUCCESS" | "PENDING" | "FAILURE";
 
 export type OrderFailureCode =
   | "PAYMENT_FAILED"

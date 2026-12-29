@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Trash2 } from "lucide-react";
+import { CourseImage } from "@/components/CourseImage";
 import { Price } from "@/components/Price";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -35,12 +35,9 @@ export function CartItemRow({ item }: CartItemRowProps) {
         href={courseDetailRoute(item.course.id)}
         className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-40"
       >
-        <Image
-          src={item.course.image || "/images/banner-udemy.jpg"}
-          alt={item.course.title}
-          fill
+        <CourseImage
+          course={item.course}
           sizes="(max-width: 640px) 100vw, 160px"
-          className="object-cover"
         />
       </Link>
 

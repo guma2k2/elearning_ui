@@ -98,7 +98,7 @@ export function ProfileView() {
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          Profile & Settings
+          Profile & settings
         </h1>
         <p className="text-sm text-muted-foreground">
           Update your personal details and profile photo.
@@ -107,7 +107,7 @@ export function ProfileView() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Personal Information</CardTitle>
+          <CardTitle className="text-lg">Personal information</CardTitle>
           <CardDescription>
             Changes are saved to your account and synced with your session.
           </CardDescription>
@@ -131,7 +131,7 @@ export function ProfileView() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2">
                 <Upload className="h-4 w-4" />
                 Change photo
                 <input
