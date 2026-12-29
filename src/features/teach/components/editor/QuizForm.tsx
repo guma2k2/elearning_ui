@@ -1,13 +1,10 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, TriangleAlert } from "lucide-react";
 import { FormInput, FormTextarea } from "@/components/Form";
 import { SettingsFooter } from "@/components/settings/SettingsSection";
-import { Button } from "@/components/ui/Button";
 import { FieldGroup } from "@/components/ui/Field";
 import { useSaveQuizMutation } from "@/features/teach/api/curriculumApi";
-import { QuestionDialog } from "@/features/teach/components/editor/QuestionDialog";
+import { QuizQuestions } from "@/features/teach/components/editor/QuizQuestions";
 import { KEEP_TYPED, REPLACE_TYPED } from "@/features/teach/formReset";
 import { OPEN_ITEM_ID } from "@/features/teach/openItem";
 import {
@@ -18,7 +15,6 @@ import {
 } from "@/features/teach/schemas/curriculumSchemas";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { EnglishContent } from "@/i18n/EnglishContent";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { getApiErrorMessage } from "@/types/api";
 import type { QuizItem } from "@/types/course";
@@ -118,63 +114,11 @@ export function QuizForm({
         <QuizQuestions
           courseId={courseId}
           quizId={quiz.id}
-          count={quiz.questions?.length ?? 0}
-          canAdd={!isLocked && !isBusy}
+          questions={quiz.questions ?? []}
+          isLocked={isLocked}
+          isBusy={isBusy}
         />
       )}
     </>
-  );
-}
-
-interface QuizQuestionsProps {
-  courseId: number;
-  quizId: number;
-  count: number;
-  canAdd: boolean;
-}
-
-function QuizQuestions({
-  courseId,
-  quizId,
-  count,
-  canAdd,
-}: QuizQuestionsProps) {
-  const { editor } = useMessages();
-  const [isAdding, setIsAdding] = useState(false);
-
-  return (
-    <section className="mt-9 space-y-4 border-t pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-base font-semibold">
-          {editor.questionCount(count)}
-        </h3>
-        {canAdd && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsAdding(true)}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            {editor.addQuestion}
-          </Button>
-        )}
-      </div>
-      {count === 0 && (
-        <p className="flex items-start gap-2 text-warning-subtle-foreground">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          {editor.noQuizQuestions}
-        </p>
-      )}
-      {isAdding && (
-        <EnglishContent>
-          <QuestionDialog
-            courseId={courseId}
-            quizId={quizId}
-            onClose={() => setIsAdding(false)}
-          />
-        </EnglishContent>
-      )}
-    </section>
   );
 }

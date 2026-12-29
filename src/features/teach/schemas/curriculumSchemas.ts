@@ -6,6 +6,9 @@ export const MAX_CONTENT_TITLE_LENGTH = 255;
 export const MAX_LESSON_TITLE_LENGTH = 80;
 export const MAX_LESSON_TEXT_LENGTH = 20_000;
 export const MAX_QUIZ_DESCRIPTION_LENGTH = 2_000;
+/** For questions, answers and explanations. */
+export const MAX_QUESTION_TEXT_LENGTH = 2_000;
+export const MIN_ANSWERS = 2;
 
 export function createSectionSchema({ editor }: Messages) {
   return z.object({
@@ -50,50 +53,42 @@ export function createQuizSchema({ editor }: Messages) {
 
 export type QuizFormValues = z.infer<ReturnType<typeof createQuizSchema>>;
 
-const REQUIRED_ANSWERS = 2;
+export function createQuestionSchema({ editor }: Messages) {
+  return z
+    .object({
+      title: z
+        .string()
+        .trim()
+        .min(1, editor.questionRequired)
+        .max(MAX_QUESTION_TEXT_LENGTH),
+      type: z.enum(["SINGLE_CHOICE", "MULTIPLE_CHOICE"]),
+      answers: z.array(
+        z.object({
+          id: z.number().optional(),
+          answerText: z.string().trim().max(MAX_QUESTION_TEXT_LENGTH),
+          reason: z.string().trim().max(MAX_QUESTION_TEXT_LENGTH),
+          correct: z.boolean(),
+        })
+      ),
+    })
+    .superRefine(({ type, answers }, ctx) => {
+      const rightCount = answers.filter(({ correct }) => correct).length;
+      const report = (message: string) =>
+        ctx.addIssue({ code: "custom", message, path: ["answers"] });
 
-const answerTextSchema = z
-  .string()
-  .trim()
-  .max(2_000, "An answer cannot exceed 2,000 characters.");
-
-export const questionSchema = z
-  .object({
-    title: z
-      .string()
-      .trim()
-      .min(1, "Question text is required.")
-      .max(2_000, "A question cannot exceed 2,000 characters."),
-    type: z.enum(["SINGLE_CHOICE", "MULTIPLE_CHOICE"]),
-    answers: z.array(
-      z.object({ answerText: answerTextSchema, correct: z.boolean() })
-    ),
-  })
-  .superRefine(({ type, answers }, ctx) => {
-    answers.forEach(({ answerText, correct }, index) => {
-      if (answerText === "" && (correct || index < REQUIRED_ANSWERS)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Write this answer.",
-          path: ["answers", index, "answerText"],
-        });
+      if (
+        answers.length < MIN_ANSWERS ||
+        answers.some(({ answerText }) => answerText === "")
+      ) {
+        report(editor.answersRequired);
+      } else if (type === "SINGLE_CHOICE" && rightCount !== 1) {
+        report(editor.markOne);
+      } else if (type === "MULTIPLE_CHOICE" && rightCount < 2) {
+        report(editor.markSeveral);
       }
     });
-    const correctCount = answers.filter(({ correct }) => correct).length;
-    if (type === "SINGLE_CHOICE" && correctCount !== 1) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Mark exactly 1 correct answer.",
-        path: ["type"],
-      });
-    }
-    if (type === "MULTIPLE_CHOICE" && correctCount < 2) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Mark at least 2 correct answers.",
-        path: ["type"],
-      });
-    }
-  });
+}
 
-export type QuestionFormValues = z.infer<typeof questionSchema>;
+export type QuestionFormValues = z.infer<
+  ReturnType<typeof createQuestionSchema>
+>;

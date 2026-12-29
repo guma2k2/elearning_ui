@@ -15,6 +15,7 @@ import { getItemKey, getSectionKey } from "@/features/teach/contentOrder";
 import { useContentOrder } from "@/features/teach/hooks/useContentOrder";
 import {
   OPEN_ITEM_ID,
+  QUESTION_FORM_ID,
   SECTION_FORM_ID,
   type OpenItem,
 } from "@/features/teach/openItem";
@@ -23,6 +24,8 @@ import { useMessages } from "@/i18n/LanguageProvider";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AdminCourse } from "@/types/course";
 import { cn } from "@/utils/cn";
+
+const OPEN_ITEM_FORMS = [OPEN_ITEM_ID, QUESTION_FORM_ID];
 
 interface ContentPartProps {
   course: AdminCourse;
@@ -33,7 +36,9 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
   const { editor } = useMessages();
   const requestLeave = useUnsavedStore((state) => state.requestLeave);
   const isBusy = useIsContentBusy(course.id);
-  const { sections, order, isNewOrder, ...ordering } = useContentOrder(course.sections);
+  const { sections, order, isNewOrder, ...ordering } = useContentOrder(
+    course.sections
+  );
   useUnsavedChanges(isNewOrder ? editor.newOrder : null);
 
   const [openItem, setOpenItem] = useState<OpenItem | null>(null);
@@ -50,7 +55,7 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
     requestLeave(() => {
       setOpenItem({ ...next, formKey: nextFormKey });
       setNextFormKey(nextFormKey + 1);
-    }, OPEN_ITEM_ID);
+    }, OPEN_ITEM_FORMS);
 
   const closeItem = () =>
     requestLeave(() => {
@@ -60,10 +65,10 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
       if (row) {
         requestAnimationFrame(() => document.getElementById(row)?.focus());
       }
-    }, OPEN_ITEM_ID);
+    }, OPEN_ITEM_FORMS);
 
   const editSection = (section: number | "new") =>
-    requestLeave(() => setEditedSection(section), SECTION_FORM_ID);
+    requestLeave(() => setEditedSection(section), [SECTION_FORM_ID]);
 
   const toggle = (id: number) =>
     setClosedIds(

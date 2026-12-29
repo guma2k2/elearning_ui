@@ -12,6 +12,8 @@ export interface OpenItem {
 
 /** Names the form of the open item for `requestLeave`. */
 export const OPEN_ITEM_ID = "open-item";
+/** Names the form of a quiz question for `requestLeave`. */
+export const QUESTION_FORM_ID = "question-form";
 /** Names the form of a section for `requestLeave`. */
 export const SECTION_FORM_ID = "section-form";
 

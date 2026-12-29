@@ -1,9 +1,9 @@
 import type { CourseLevel } from "@/utils/constants";
 
 export interface Answer {
-  id?: number;
+  id: number;
   answerText: string;
-  reason?: string;
+  reason?: string | null;
   correct: boolean;
 }
 
@@ -13,7 +13,7 @@ export type PublicationStatus = "PUBLISHED" | "UNDER_REVIEW" | "UNPUBLISHED";
 export type QuestionType = "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
 
 export interface Question {
-  id?: number;
+  id: number;
   title: string;
   type: QuestionType;
   answers: Answer[];

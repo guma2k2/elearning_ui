@@ -6,8 +6,8 @@ interface UnsavedState {
   /** Waits until the user decides whether to lose `name`. */
   pendingLeave: { name: string; leave: () => void } | null;
   setUnsaved: (id: string, name: string | null) => void;
-  /** Runs at once when nothing is unsaved. With an id, only that form counts. */
-  requestLeave: (leave: () => void, id?: string) => void;
+  /** Runs at once when nothing is unsaved. With ids, only those forms count. */
+  requestLeave: (leave: () => void, ids?: string[]) => void;
   clearPendingLeave: () => void;
 }
 
@@ -21,9 +21,11 @@ export const useUnsavedStore = create<UnsavedState>((set, get) => ({
       if (name !== null) names[id] = name;
       return { names };
     }),
-  requestLeave: (leave, id) => {
+  requestLeave: (leave, ids) => {
     const { names } = get();
-    const name = id === undefined ? Object.values(names).at(0) : names[id];
+    const name = (ids ?? Object.keys(names))
+      .map((id) => names[id])
+      .find((unsaved) => unsaved !== undefined);
     if (name === undefined) {
       leave();
     } else {

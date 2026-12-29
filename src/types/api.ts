@@ -34,6 +34,7 @@ export const API_ERROR_CODES = {
   UNAUTHORIZED: "unauthorized",
   QUESTION_NOT_FOUND: "question_not_found",
   ANSWER_NOT_FOUND: "answer_not_found",
+  INVALID_CORRECT_ANSWERS: "invalid_correct_answers",
   QUIZ_NOT_FOUND: "quiz_not_found",
   SECTION_NOT_FOUND: "section_not_found",
   LECTURE_NOT_FOUND: "lecture_not_found",
