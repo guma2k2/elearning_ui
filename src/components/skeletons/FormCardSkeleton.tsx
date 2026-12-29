@@ -1,5 +1,8 @@
+"use client";
+
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
 interface FormCardSkeletonProps {
@@ -13,10 +16,11 @@ export function FormCardSkeleton({
   showAvatar = false,
   className,
 }: FormCardSkeletonProps) {
+  const { common } = useMessages();
   const fieldIndexes = Array.from({ length: fields }, (_, i) => i);
 
   return (
-    <Card aria-busy="true" aria-label="Loading form" className={cn(className)}>
+    <Card aria-busy="true" aria-label={common.loading} className={cn(className)}>
       <CardHeader className="space-y-2">
         <Skeleton className="h-6 w-44" />
         <Skeleton className="h-4 w-64" />

@@ -16,7 +16,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 001 | Connect to the new API | Done | |
 | 002 | Apply the design system | Done | |
 | 003 | [Shop pages](003-shop-pages.md) | Header, home, search with the level filter, ratings on cards, course page, cart, checkout, purchase history | |
-| 004 | Student account and learning | Sign-in pages, My learning, account settings, lessons, quiz | 003 |
+| 004 | [Student account and learning](004-student-account-and-learning.md) | Sign-in pages, My learning, account settings, lessons, quiz | 003 |
 | 005 | Instructor area | Own menu, my courses, course editor, deleting content, editing questions, dashboard, profile | 003 (its first pull request) |
 | 006 | Admin pages | Course check, lists, dashboard, categories, coupons, promotions, students, staff, profile | 005 |
 | 007 | Account security | Two-step sign-in, signed-in devices, password and lock settings, unlocking an account | 004, 006 |

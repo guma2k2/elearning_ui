@@ -55,10 +55,6 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
-export interface ForgotPasswordRequest {
-  email: string;
-}
-
 export interface UpdatePasswordRequest {
   email: string;
   password: string;

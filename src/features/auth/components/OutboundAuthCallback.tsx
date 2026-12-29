@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOutboundAuthMutation } from "@/features/auth/api/authApi";
+import { useMessages } from "@/i18n/LanguageProvider";
 import { ROUTES, type SocialProvider } from "@/utils/constants";
 
 interface OutboundAuthCallbackProps {
@@ -19,6 +20,7 @@ export function OutboundAuthCallback({
   state,
 }: OutboundAuthCallbackProps) {
   const router = useRouter();
+  const { auth } = useMessages();
   const outboundMutation = useOutboundAuthMutation();
   const triggeredRef = useRef(false);
 
@@ -35,7 +37,7 @@ export function OutboundAuthCallback({
   }, [code, outboundMutation, registrationId, router, state]);
 
   return (
-    <Card className="w-full max-w-md" aria-busy="true" aria-label="Completing sign in">
+    <Card aria-busy="true" aria-label={auth.completingSignIn}>
       <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
         <Skeleton className="h-12 w-12 rounded-full" />
         <Skeleton className="h-6 w-48" />

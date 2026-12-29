@@ -6,19 +6,16 @@ import { toast } from "sonner";
 import { saveAccountSettings } from "@/services/accountSettings";
 import { authBffClient, axiosClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
-import {
-  API_ERROR_CODES,
-  getApiErrorCode,
-  getApiErrorMessage,
-} from "@/types/api";
+import { useCodeSentStore } from "@/store/codeSentStore";
+import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import type {
   AuthUser,
-  ForgotPasswordRequest,
   LoginRequest,
   OutboundAuthRequest,
   RegisterRequest,
   UpdatePasswordRequest,
   VerifyRequest,
+  VerifyType,
 } from "@/types/auth";
 import {
   ROUTES,
@@ -53,23 +50,9 @@ export function useLoginMutation(redirectTo?: string) {
     onSuccess: (user) => {
       setUser(user);
       void saveMissingTimeZone(user);
-      toast.success("Signed in successfully.");
       const safeRedirect = getSafeRedirectPath(redirectTo);
       router.push(safeRedirect ?? getHomeRouteForRole(user.role));
       router.refresh();
-    },
-    onError: (error, { email }) => {
-      const isUnverified =
-        getApiErrorCode(error) === API_ERROR_CODES.ACCOUNT_NOT_VERIFIED;
-      toast.error(getApiErrorMessage(error, "Unable to sign in."), {
-        ...(isUnverified && {
-          action: {
-            label: "Verify email",
-            onClick: () =>
-              router.push(`/verify/${encodeURIComponent(email)}/register`),
-          },
-        }),
-      });
     },
   });
 }
@@ -84,9 +67,6 @@ export function useSocialLoginMutation() {
     },
     onSuccess: (providerUrl) => {
       window.location.assign(providerUrl);
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to start social sign in."));
     },
   });
 }
@@ -106,13 +86,13 @@ export function useOutboundAuthMutation() {
     onSuccess: (user) => {
       setUser(user);
       void saveMissingTimeZone(user);
-      toast.success("Signed in successfully.");
-      router.push(getHomeRouteForRole(user.role));
+      router.replace(getHomeRouteForRole(user.role));
       router.refresh();
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Unable to sign in."));
-      router.push(ROUTES.LOGIN);
+      // The sign-in page explains the code.
+      const code = getApiErrorCode(error) ?? API_ERROR_CODES.INTERNAL_ERROR;
+      router.replace(`${ROUTES.LOGIN}?error=${encodeURIComponent(code)}`);
     },
   });
 }
@@ -141,16 +121,39 @@ export function useRegisterMutation() {
   });
 }
 
-export function useForgotPasswordMutation() {
+const HIDDEN_ACCOUNT_CODES: readonly (string | undefined)[] = [
+  API_ERROR_CODES.STUDENT_NOT_FOUND,
+  API_ERROR_CODES.ACCOUNT_DISABLED,
+];
+
+/** "Forgot password" must not tell who has an account. */
+export function isHiddenAccountError(error: unknown): boolean {
+  return HIDDEN_ACCOUNT_CODES.includes(getApiErrorCode(error));
+}
+
+export function useSendCodeMutation(type: VerifyType) {
+  const setCodeSent = useCodeSentStore((state) => state.setCodeSent);
+
   return useMutation({
-    mutationFn: (data: ForgotPasswordRequest) =>
-      axiosClient.post("/auth/forgotpassword", null, {
-        params: { email: data.email },
-      }),
+    mutationFn: async (email: string) => {
+      if (type === "register") {
+        await axiosClient.post("/auth/resend", null, { params: { email } });
+        return;
+      }
+      try {
+        await axiosClient.post("/auth/forgotpassword", null, {
+          params: { email },
+        });
+      } catch (error) {
+        if (!isHiddenAccountError(error)) throw error;
+      }
+    },
+    onSuccess: (_, email) => setCodeSent(email),
   });
 }
 
-export function useVerifyEmailMutation() {
+/** For "forgot", the result is the token that allows a new password. */
+export function useVerifyCodeMutation() {
   return useMutation({
     mutationFn: async (data: VerifyRequest) => {
       const response = await axiosClient.post<string>("/auth/verify", data);
@@ -159,14 +162,7 @@ export function useVerifyEmailMutation() {
   });
 }
 
-export function useResendCodeMutation() {
-  return useMutation({
-    mutationFn: (email: string) =>
-      axiosClient.post("/auth/resend", null, { params: { email } }),
-  });
-}
-
-export function useUpdatePasswordMutation() {
+export function useResetPasswordMutation() {
   return useMutation({
     mutationFn: (data: UpdatePasswordRequest) =>
       axiosClient.put("/auth/password", data),

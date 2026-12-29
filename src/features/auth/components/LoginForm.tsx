@@ -1,139 +1,98 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
 import { FormInput } from "@/components/Form";
-import { Button } from "@/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/Card";
+import { FormPasswordInput } from "@/components/FormPasswordInput";
 import { FieldGroup } from "@/components/ui/Field";
+import { useLoginMutation } from "@/features/auth/api/authApi";
+import { AuthCard, AuthLink } from "@/features/auth/components/AuthCard";
+import { SignInError } from "@/features/auth/components/SignInError";
+import { SocialSignIn } from "@/features/auth/components/SocialSignIn";
+import { SubmitButton } from "@/features/auth/components/SubmitButton";
 import {
-  useLoginMutation,
-  useSocialLoginMutation,
-} from "@/features/auth/api/authApi";
-import {
-  loginSchema,
+  createLoginSchema,
   type LoginFormValues,
 } from "@/features/auth/schemas/authSchemas";
-import { ROUTES } from "@/utils/constants";
+import { useMessages } from "@/i18n/LanguageProvider";
+import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
+import { ROUTES, withRedirect } from "@/utils/constants";
 
 interface LoginFormProps {
   redirectTo?: string;
+  /** Why Google or GitHub could not sign the person in. */
+  socialErrorCode?: string;
 }
 
-export function LoginForm({ redirectTo }: LoginFormProps) {
+export function LoginForm({ redirectTo, socialErrorCode }: LoginFormProps) {
+  const messages = useMessages();
+  const { auth, common } = messages;
   const loginMutation = useLoginMutation(redirectTo);
-  const socialLoginMutation = useSocialLoginMutation();
 
-  const { control, handleSubmit } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+  const { control, handleSubmit, resetField } = useForm<LoginFormValues>({
+    resolver: zodResolver(createLoginSchema(messages)),
     defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = (values: LoginFormValues) => {
-    loginMutation.mutate(values);
+    loginMutation.mutate(values, { onError: () => resetField("password") });
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="space-y-2 text-center">
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>
-          Enter your email and password to continue learning.
-        </CardDescription>
-      </CardHeader>
+    <AuthCard
+      title={common.signIn}
+      text={auth.signInText}
+      footer={
+        <>
+          {auth.newHere}{" "}
+          <AuthLink href={withRedirect(ROUTES.REGISTER, redirectTo)}>
+            {auth.createAccount}
+          </AuthLink>
+        </>
+      }
+    >
+      {loginMutation.isError ? (
+        <SignInError
+          code={
+            getApiErrorCode(loginMutation.error) ??
+            API_ERROR_CODES.INTERNAL_ERROR
+          }
+          email={loginMutation.variables.email}
+          redirectTo={redirectTo}
+        />
+      ) : (
+        loginMutation.isIdle &&
+        socialErrorCode && <SignInError code={socialErrorCode} />
+      )}
 
-      <CardContent className="space-y-5">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <FieldGroup className="gap-4">
-            <FormInput
-              control={control}
-              name="email"
-              label="Email"
-              type="email"
-              placeholder="name@example.com"
-              autoComplete="email"
-            />
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <FieldGroup className="gap-5">
+          <FormInput
+            control={control}
+            name="email"
+            label={auth.email}
+            type="email"
+            placeholder={auth.emailPlaceholder}
+            autoComplete="email"
+          />
+          <FormPasswordInput
+            control={control}
+            name="password"
+            label={auth.password}
+            autoComplete="current-password"
+            labelAction={
+              <AuthLink href={ROUTES.FORGOT_PASSWORD}>
+                {auth.forgotLink}
+              </AuthLink>
+            }
+          />
+          <SubmitButton isPending={loginMutation.isPending}>
+            {common.signIn}
+          </SubmitButton>
+        </FieldGroup>
+      </form>
 
-            <FormInput
-              control={control}
-              name="password"
-              label="Password"
-              type="password"
-              autoComplete="current-password"
-              labelAction={
-                <Link
-                  href={ROUTES.FORGOT_PASSWORD}
-                  className="text-xs font-medium text-primary hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              }
-            />
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={loginMutation.isPending}
-            >
-              {loginMutation.isPending && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Sign in
-            </Button>
-          </FieldGroup>
-        </form>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">
-              Or continue with
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => socialLoginMutation.mutate("google")}
-            disabled={socialLoginMutation.isPending}
-          >
-            <Image src="/images/search.png" alt="" width={16} height={16} />
-            Google
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => socialLoginMutation.mutate("github")}
-            disabled={socialLoginMutation.isPending}
-          >
-            GitHub
-          </Button>
-        </div>
-      </CardContent>
-
-      <CardFooter className="justify-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link
-          href={ROUTES.REGISTER}
-          className="ml-1 font-medium text-primary hover:underline"
-        >
-          Sign up
-        </Link>
-      </CardFooter>
-    </Card>
+      <SocialSignIn />
+    </AuthCard>
   );
 }
