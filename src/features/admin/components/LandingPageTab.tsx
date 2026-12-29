@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { FieldGroup } from "@/components/ui/Field";
+import { FileUpload } from "@/components/ui/FileUpload";
 import { useUpdateCourseMutation } from "@/features/admin/api/adminApi";
 import { useCategoryOptions } from "@/features/admin/hooks/useCategoryOptions";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/features/admin/schemas/adminSchemas";
 import type { AdminCourse } from "@/types/course";
 import { COURSE_LEVELS, DEFAULT_COURSE_LEVEL } from "@/utils/constants";
+import { IMAGE_HINT, IMAGE_TYPES, MAX_IMAGE_MB } from "@/utils/media";
 
 export function LandingPageTab({
   course,
@@ -31,7 +33,8 @@ export function LandingPageTab({
 }) {
   const updateMutation = useUpdateCourseMutation(course.id);
   const categoryOptions = useCategoryOptions(course);
-  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageError, setImageError] = useState<string>();
 
   const form = useForm<CourseLandingFormValues>({
     resolver: zodResolver(courseLandingSchema),
@@ -50,7 +53,7 @@ export function LandingPageTab({
   const onSave = (values: CourseLandingFormValues) => {
     updateMutation.mutate(
       {
-        imageFile: imageInputRef.current?.files?.[0],
+        imageFile,
         payload: {
           ...values,
           categoryId: Number(values.categoryId),
@@ -63,7 +66,7 @@ export function LandingPageTab({
       {
         onSuccess: () => {
           form.reset(values);
-          if (imageInputRef.current) imageInputRef.current.value = "";
+          setImageFile(null);
         },
       }
     );
@@ -72,7 +75,7 @@ export function LandingPageTab({
   return (
     <Card className="max-w-3xl">
       <CardHeader>
-        <CardTitle className="text-lg">Course Landing Page</CardTitle>
+        <CardTitle className="text-lg">Course landing page</CardTitle>
       </CardHeader>
       <CardContent>
         <form
@@ -118,18 +121,19 @@ export function LandingPageTab({
                 name="free"
                 label="Free course"
               />
-              <div className="space-y-1.5">
-                <label htmlFor="course-image" className="text-sm font-medium">
-                  Cover image (optional)
-                </label>
-                <input
-                  id="course-image"
-                  ref={imageInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-xs file:font-medium"
-                />
-              </div>
+              <FileUpload
+                label="Cover image (optional)"
+                hint={IMAGE_HINT}
+                accept={IMAGE_TYPES}
+                maxSizeMb={MAX_IMAGE_MB}
+                file={imageFile}
+                onFileChange={(file) => {
+                  setImageFile(file);
+                  setImageError(undefined);
+                }}
+                onReject={setImageError}
+                error={imageError}
+              />
               <div>
                 <Button type="submit" disabled={updateMutation.isPending}>
                   {updateMutation.isPending && (

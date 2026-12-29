@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
 import { useUpdateCourseMutation } from "@/features/admin/api/adminApi";
 import type { AdminCourse } from "@/types/course";
 import { DEFAULT_COURSE_LEVEL } from "@/utils/constants";
@@ -35,8 +36,8 @@ function ListEditor({ title, items, placeholder, onChange }: ListEditorProps) {
       <CardContent className="space-y-2.5">
         {items.map((item, idx) => (
           <div key={idx} className="flex gap-2">
-            <input
-              type="text"
+            <Input
+              aria-label={`${title}, line ${idx + 1}`}
               value={item}
               placeholder={placeholder}
               maxLength={MAX_LINE_LENGTH}
@@ -45,7 +46,6 @@ function ListEditor({ title, items, placeholder, onChange }: ListEditorProps) {
                   items.map((old, i) => (i === idx ? event.target.value : old))
                 )
               }
-              className="flex h-10 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
             />
             <Button
               type="button"

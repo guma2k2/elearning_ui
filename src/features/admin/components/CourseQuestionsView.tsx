@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import { FormTextarea } from "@/components/Form";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { ListCardsSkeleton } from "@/components/skeletons/ListCardsSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FieldGroup } from "@/components/ui/Field";
 import {
   useAdminCourseQuestionsQuery,
@@ -19,6 +22,7 @@ import {
   type InstructorReplyFormValues,
 } from "@/features/admin/schemas/adminSchemas";
 import { useAuthStore } from "@/store/authStore";
+import type { AnswerLecture } from "@/types/learning";
 import { ADMIN_ROUTES, ROLES } from "@/utils/constants";
 import { formatDate } from "@/utils/format";
 import { joinPages } from "@/utils/pages";
@@ -75,14 +79,9 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
   const isAdmin = user?.role === ROLES.ADMIN;
   const questionsQuery = useAdminCourseQuestionsQuery(courseId);
   const deleteAnswerMutation = useDeleteInstructorAnswerMutation(courseId);
-
-  if (questionsQuery.isLoading) {
-    return (
-      <div className="max-w-4xl space-y-6">
-        <ListCardsSkeleton count={3} />
-      </div>
-    );
-  }
+  const [answerToDelete, setAnswerToDelete] = useState<AnswerLecture | null>(
+    null
+  );
 
   const questions = joinPages(questionsQuery.data?.pages);
 
@@ -99,7 +98,14 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
         <h1 className="text-2xl font-bold tracking-tight">Course Q&amp;A</h1>
       </div>
 
-      {questions.length === 0 ? (
+      {questionsQuery.isPending ? (
+        <ListCardsSkeleton count={3} />
+      ) : questionsQuery.isLoadingError ? (
+        <LoadErrorAlert
+          title="Unable to load the questions."
+          onRetry={questionsQuery.refetch}
+        />
+      ) : questions.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
           No student questions for this course yet.
         </p>
@@ -144,7 +150,7 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7 text-destructive"
-                          onClick={() => deleteAnswerMutation.mutate(answer)}
+                          onClick={() => setAnswerToDelete(answer)}
                           aria-label="Delete reply"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -174,6 +180,23 @@ export function CourseQuestionsView({ courseId }: { courseId: number }) {
             </Button>
           )}
         </div>
+      )}
+
+      {answerToDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setAnswerToDelete(null)}
+          title="Delete this reply?"
+          description="The reply will be deleted."
+          confirmLabel="Delete reply"
+          destructive
+          isPending={deleteAnswerMutation.isPending}
+          onConfirm={() =>
+            deleteAnswerMutation.mutate(answerToDelete, {
+              onSuccess: () => setAnswerToDelete(null),
+            })
+          }
+        />
       )}
     </div>
   );

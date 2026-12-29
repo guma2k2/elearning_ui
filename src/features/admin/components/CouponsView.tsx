@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { FormInput } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
+import { FormDateTimeInput, FormInput } from "@/components/Form";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
   Dialog,
   DialogFooter,
@@ -14,12 +15,12 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminCouponsQuery,
   useDeleteCouponMutation,
   useSaveCouponMutation,
 } from "@/features/admin/api/adminApi";
+import { PagedTable } from "@/features/admin/components/PagedTable";
 import {
   couponSchema,
   type CouponFormValues,
@@ -37,6 +38,7 @@ export function CouponsView() {
   const [pageNum, setPageNum] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminCoupon | null>(null);
+  const [toDelete, setToDelete] = useState<AdminCoupon | null>(null);
 
   const couponsQuery = useAdminCouponsQuery(pageNum, PAGE_SIZE);
   const saveMutation = useSaveCouponMutation();
@@ -80,14 +82,75 @@ export function CouponsView() {
     );
   };
 
-  const pageData = couponsQuery.data;
-  const coupons = pageData?.content ?? [];
+  const columns: DataTableColumn<AdminCoupon>[] = [
+    { key: "id", header: "ID", cell: (row) => row.id },
+    {
+      key: "code",
+      header: "Code",
+      cell: (row) => row.code,
+      className: "font-mono font-semibold",
+    },
+    {
+      key: "discount",
+      header: "Discount",
+      cell: (row) => `${row.discountPercent}%`,
+    },
+    {
+      key: "used",
+      header: "Used",
+      cell: (row) => `${row.usedCount} / ${row.maxUses ?? "no limit"}`,
+    },
+    {
+      key: "start",
+      header: "Start",
+      cell: (row) => formatDateTime(row.startTime),
+      className: "text-muted-foreground",
+    },
+    {
+      key: "end",
+      header: "End",
+      cell: (row) => formatDateTime(row.endTime),
+      className: "text-muted-foreground",
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      cell: (row) => (
+        <div className="inline-flex gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => {
+              setEditing(row);
+              setDialogOpen(true);
+            }}
+            aria-label="Edit coupon"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-destructive hover:text-destructive"
+            onClick={() => setToDelete(row)}
+            aria-label="Delete coupon"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight">
-          Coupons Management
+          Coupons management
         </h1>
         <Button
           type="button"
@@ -101,92 +164,14 @@ export function CouponsView() {
         </Button>
       </div>
 
-      {couponsQuery.isLoading ? (
-        <TableSkeleton columns={7} rows={6} />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Discount</th>
-                <th className="px-4 py-3">Used</th>
-                <th className="px-4 py-3">Start</th>
-                <th className="px-4 py-3">End</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {coupons.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No coupons found.
-                  </td>
-                </tr>
-              ) : (
-                coupons.map((coupon) => (
-                  <tr key={coupon.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{coupon.id}</td>
-                    <td className="px-4 py-3 font-mono font-semibold">
-                      {coupon.code}
-                    </td>
-                    <td className="px-4 py-3">{coupon.discountPercent}%</td>
-                    <td className="px-4 py-3">
-                      {coupon.usedCount} / {coupon.maxUses ?? "no limit"}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {formatDateTime(coupon.startTime)}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {formatDateTime(coupon.endTime)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => {
-                            setEditing(coupon);
-                            setDialogOpen(true);
-                          }}
-                          aria-label="Edit coupon"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive"
-                          onClick={() => deleteMutation.mutate(coupon.id)}
-                          aria-label="Delete coupon"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={couponsQuery}
+        label="Coupons"
+        columns={columns}
+        emptyMessage="No coupons found."
+        errorTitle="Unable to load the coupons."
+        onPageChange={setPageNum}
+      />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogHeader>
@@ -208,18 +193,18 @@ export function CouponsView() {
               description="Leave it empty for no limit."
               inputMode="numeric"
             />
-            <FormInput
+            <FormDateTimeInput
               control={form.control}
               name="startTime"
               label="Start time"
-              type="datetime-local"
+              withTime
               step={1}
             />
-            <FormInput
+            <FormDateTimeInput
               control={form.control}
               name="endTime"
               label="End time"
-              type="datetime-local"
+              withTime
               step={1}
             />
           </FieldGroup>
@@ -240,6 +225,23 @@ export function CouponsView() {
           </DialogFooter>
         </form>
       </Dialog>
+
+      {toDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setToDelete(null)}
+          title={`Delete coupon "${toDelete.code}"?`}
+          description="The coupon will be deleted."
+          confirmLabel="Delete coupon"
+          destructive
+          isPending={deleteMutation.isPending}
+          onConfirm={() =>
+            deleteMutation.mutate(toDelete.id, {
+              onSuccess: () => setToDelete(null),
+            })
+          }
+        />
+      )}
     </div>
   );
 }

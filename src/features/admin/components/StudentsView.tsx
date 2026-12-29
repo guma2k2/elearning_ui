@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Search } from "lucide-react";
+import { Ban, CircleCheck, Search } from "lucide-react";
 import { FormInput } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { PaginationBar } from "@/components/ui/PaginationBar";
+import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
   useAdminStudentsQuery,
   useToggleStudentStatusMutation,
 } from "@/features/admin/api/adminApi";
+import { PagedTable } from "@/features/admin/components/PagedTable";
+import { AccountBadge } from "@/features/admin/components/StatusBadges";
 import {
   keywordFilterSchema,
   type KeywordFilterValues,
 } from "@/features/admin/schemas/adminSchemas";
+import type { AdminStudent } from "@/types/admin";
 
 const PAGE_SIZE = 10;
 
@@ -37,12 +38,54 @@ export function StudentsView() {
     setKeyword(values.keyword.trim());
   };
 
-  const pageData = studentsQuery.data;
-  const students = pageData?.content ?? [];
+  const columns: DataTableColumn<AdminStudent>[] = [
+    { key: "id", header: "ID", cell: (row) => row.id },
+    {
+      key: "name",
+      header: "Name",
+      cell: (row) => `${row.firstName} ${row.lastName}`,
+      className: "font-medium",
+    },
+    {
+      key: "email",
+      header: "Email",
+      cell: (row) => row.email,
+      className: "text-muted-foreground",
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => <AccountBadge active={row.active} />,
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      cell: (row) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          disabled={toggleMutation.isPending}
+          onClick={() =>
+            toggleMutation.mutate({ id: row.id, status: !row.active })
+          }
+          aria-label={row.active ? "Disable student" : "Activate student"}
+        >
+          {row.active ? (
+            <Ban className="h-4 w-4" />
+          ) : (
+            <CircleCheck className="h-4 w-4" />
+          )}
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Students Management</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Students management</h1>
 
       <form
         onSubmit={handleSubmit(onSearch)}
@@ -62,78 +105,14 @@ export function StudentsView() {
         </Button>
       </form>
 
-      {studentsQuery.isLoading ? (
-        <TableSkeleton columns={5} rows={6} />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {students.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No students found.
-                  </td>
-                </tr>
-              ) : (
-                students.map((student) => (
-                  <tr key={student.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{student.id}</td>
-                    <td className="px-4 py-3 font-medium">
-                      {student.firstName} {student.lastName}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {student.email}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant={student.active ? "default" : "destructive"}
-                      >
-                        {student.active ? "Active" : "Blocked"}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          toggleMutation.mutate({
-                            id: student.id,
-                            status: !student.active,
-                          })
-                        }
-                      >
-                        {student.active ? "Block" : "Activate"}
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={studentsQuery}
+        label="Students"
+        columns={columns}
+        emptyMessage="No students found."
+        errorTitle="Unable to load the students."
+        onPageChange={setPageNum}
+      />
     </div>
   );
 }

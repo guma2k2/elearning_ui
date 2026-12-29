@@ -5,9 +5,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Search, ShieldCheck } from "lucide-react";
 import { FormInput, FormSelect, FormTextarea } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
   Dialog,
   DialogFooter,
@@ -15,12 +14,13 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { PaginationBar } from "@/components/ui/PaginationBar";
 import { StarRating } from "@/components/ui/StarRating";
 import {
   useAdminReviewsQuery,
   useUpdateAdminReviewStatusMutation,
 } from "@/features/admin/api/adminApi";
+import { PagedTable } from "@/features/admin/components/PagedTable";
+import { PublicationBadge } from "@/features/admin/components/StatusBadges";
 import {
   reviewStatusSchema,
   statusSearchFilterSchema,
@@ -71,12 +71,59 @@ export function ReviewsView() {
     );
   };
 
-  const pageData = reviewsQuery.data;
-  const reviews = pageData?.content ?? [];
+  const columns: DataTableColumn<AdminReview>[] = [
+    { key: "id", header: "ID", cell: (row) => row.id },
+    {
+      key: "student",
+      header: "Student",
+      cell: (row) => `${row.student.firstName} ${row.student.lastName}`,
+    },
+    {
+      key: "course",
+      header: "Course",
+      cell: (row) => row.course.title,
+      className: "max-w-[180px] truncate text-muted-foreground",
+    },
+    {
+      key: "rating",
+      header: "Rating",
+      cell: (row) => (
+        <StarRating rating={row.ratingStar} showValue={false} size="sm" />
+      ),
+    },
+    {
+      key: "content",
+      header: "Content",
+      cell: (row) => row.content,
+      className: "max-w-xs truncate text-muted-foreground",
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => <PublicationBadge status={row.status} />,
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      cell: (row) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          onClick={() => setTargetReview(row)}
+          aria-label="Moderate review"
+        >
+          <ShieldCheck className="h-4 w-4" />
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Reviews Management</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Reviews management</h1>
 
       <form
         onSubmit={filterForm.handleSubmit((values) => {
@@ -108,87 +155,14 @@ export function ReviewsView() {
         </Button>
       </form>
 
-      {reviewsQuery.isLoading ? (
-        <TableSkeleton columns={7} rows={6} />
-      ) : reviewsQuery.isError ? (
-        <p className="rounded-xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
-          The review list is unavailable because the backend could not load it.
-        </p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Student</th>
-                <th className="px-4 py-3">Course</th>
-                <th className="px-4 py-3">Rating</th>
-                <th className="px-4 py-3">Content</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {reviews.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No reviews found.
-                  </td>
-                </tr>
-              ) : (
-                reviews.map((review) => (
-                  <tr key={review.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{review.id}</td>
-                    <td className="px-4 py-3">
-                      {review.student.firstName} {review.student.lastName}
-                    </td>
-                    <td className="max-w-[180px] truncate px-4 py-3 text-muted-foreground">
-                      {review.course.title}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StarRating
-                        rating={review.ratingStar}
-                        showValue={false}
-                        size="sm"
-                      />
-                    </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
-                      {review.content}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline">{review.status}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => setTargetReview(review)}
-                        aria-label="Moderate review"
-                      >
-                        <ShieldCheck className="h-4 w-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={reviewsQuery}
+        label="Reviews"
+        columns={columns}
+        emptyMessage="No reviews found."
+        errorTitle="Unable to load the reviews."
+        onPageChange={setPageNum}
+      />
 
       <Dialog
         open={targetReview !== null}

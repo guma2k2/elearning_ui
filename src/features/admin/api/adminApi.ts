@@ -194,11 +194,12 @@ export function useDeleteAdminUserMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => axiosClient.delete(`/admin/users/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "users"] });
-      toast.success("User deleted.");
-    },
+    onSuccess: () => toast.success("User deleted."),
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete user.")),
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "users"] });
+    },
   });
 }
 
@@ -352,12 +353,13 @@ export function useDeleteCategoryMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => axiosClient.delete(`/admin/category/${id}`),
-    onSuccess: () => {
+    onSuccess: () => toast.success("Category deleted."),
+    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete category.")),
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "categories"] });
       void queryClient.invalidateQueries({ queryKey: adminKeys.parentCategories() });
-      toast.success("Category deleted.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete category.")),
   });
 }
 
@@ -498,11 +500,12 @@ export function useDeleteCourseMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => axiosClient.delete(`/admin/courses/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
-      toast.success("Course deleted.");
-    },
+    onSuccess: () => toast.success("Course deleted."),
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete course.")),
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "courses"] });
+    },
   });
 }
 
@@ -593,13 +596,14 @@ export function useDeleteInstructorAnswerMutation(courseId: number) {
   return useMutation({
     mutationFn: (answer: AnswerLecture) =>
       axiosClient.delete(`${answerEndpoint(answer.user.role)}/${answer.id}`),
-    onSuccess: () => {
+    onSuccess: () => toast.success("Reply deleted."),
+    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete reply.")),
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: adminKeys.courseQuestions(courseId),
       });
-      toast.success("Reply deleted.");
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete reply.")),
   });
 }
 
@@ -636,11 +640,12 @@ export function useDeleteCouponMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => axiosClient.delete(`/admin/coupons/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "coupons"] });
-      toast.success("Coupon deleted.");
-    },
+    onSuccess: () => toast.success("Coupon deleted."),
     onError: (err) => toast.error(getApiErrorMessage(err, "Unable to delete coupon.")),
+    // Also after an error, because someone else may have deleted it first.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [...adminKeys.all, "coupons"] });
+    },
   });
 }
 

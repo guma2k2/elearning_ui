@@ -10,9 +10,10 @@ import {
   FormSelect,
   FormTextarea,
 } from "@/components/Form";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import type { DataTableColumn } from "@/components/ui/DataTable";
 import {
   Dialog,
   DialogFooter,
@@ -20,7 +21,6 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog";
 import { FieldGroup } from "@/components/ui/Field";
-import { PaginationBar } from "@/components/ui/PaginationBar";
 import {
   useAdminCategoriesQuery,
   useAdminCategoryQuery,
@@ -28,6 +28,7 @@ import {
   useDeleteCategoryMutation,
   useSaveCategoryMutation,
 } from "@/features/admin/api/adminApi";
+import { PagedTable } from "@/features/admin/components/PagedTable";
 import {
   categorySchema,
   keywordFilterSchema,
@@ -43,6 +44,7 @@ export function CategoriesView() {
   const [keyword, setKeyword] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
+  const [toDelete, setToDelete] = useState<Category | null>(null);
 
   const categoriesQuery = useAdminCategoriesQuery(pageNum, PAGE_SIZE, keyword);
   const parentsQuery = useAdminParentCategoriesQuery();
@@ -113,14 +115,68 @@ export function CategoriesView() {
     );
   };
 
-  const pageData = categoriesQuery.data;
-  const categories = pageData?.content ?? [];
+  const columns: DataTableColumn<Category>[] = [
+    { key: "id", header: "ID", cell: (row) => row.id },
+    {
+      key: "name",
+      header: "Name",
+      cell: (row) => row.name,
+      className: "font-medium",
+    },
+    {
+      key: "description",
+      header: "Description",
+      cell: (row) => row.description || "—",
+      className: "max-w-xs truncate text-muted-foreground",
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (row) => (
+        <Badge variant={row.isPublish ? "success" : "secondary"}>
+          {row.isPublish ? "Published" : "Hidden"}
+        </Badge>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      align: "right",
+      cell: (row) => (
+        <div className="inline-flex gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => {
+              setEditing(row);
+              setDialogOpen(true);
+            }}
+            aria-label="Edit category"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-destructive hover:text-destructive"
+            onClick={() => setToDelete(row)}
+            aria-label="Delete category"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight">
-          Categories Management
+          Categories management
         </h1>
         <Button
           type="button"
@@ -155,86 +211,14 @@ export function CategoriesView() {
         </Button>
       </form>
 
-      {categoriesQuery.isLoading ? (
-        <TableSkeleton columns={5} rows={6} />
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Description</th>
-                <th className="px-4 py-3">Published</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {categories.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-4 py-8 text-center text-muted-foreground"
-                  >
-                    No categories found.
-                  </td>
-                </tr>
-              ) : (
-                categories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-muted/30">
-                    <td className="px-4 py-3">{cat.id}</td>
-                    <td className="px-4 py-3 font-medium">{cat.name}</td>
-                    <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
-                      {cat.description || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={cat.isPublish ? "default" : "secondary"}>
-                        {cat.isPublish ? "Yes" : "No"}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => {
-                            setEditing(cat);
-                            setDialogOpen(true);
-                          }}
-                          aria-label="Edit category"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => deleteMutation.mutate(cat.id)}
-                          aria-label="Delete category"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {pageData && (
-        <PaginationBar
-          pageNum={pageData.pageNumber}
-          totalPages={pageData.totalPages}
-          totalElements={pageData.totalElements}
-          onPageChange={setPageNum}
-        />
-      )}
+      <PagedTable
+        query={categoriesQuery}
+        label="Categories"
+        columns={columns}
+        emptyMessage="No categories found."
+        errorTitle="Unable to load the categories."
+        onPageChange={setPageNum}
+      />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogHeader>
@@ -280,6 +264,23 @@ export function CategoriesView() {
           </DialogFooter>
         </form>
       </Dialog>
+
+      {toDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => setToDelete(null)}
+          title={`Delete category "${toDelete.name}"?`}
+          description="The category will be deleted."
+          confirmLabel="Delete category"
+          destructive
+          isPending={deleteMutation.isPending}
+          onConfirm={() =>
+            deleteMutation.mutate(toDelete.id, {
+              onSuccess: () => setToDelete(null),
+            })
+          }
+        />
+      )}
     </div>
   );
 }

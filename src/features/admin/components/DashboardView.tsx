@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BookOpen,
-  Download,
-  GraduationCap,
-  Loader2,
-  ReceiptText,
-  Star,
-} from "lucide-react";
-import { TableSkeleton } from "@/components/skeletons/TableSkeleton";
+import { Download, Loader2 } from "lucide-react";
+import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   useCourseStatisticsQuery,
-  useDashboardStatsQuery,
   useExportCourseStatsMutation,
   useExportTimeStatsMutation,
   useTimeStatisticsQuery,
 } from "@/features/admin/api/adminApi";
+import { DashboardStatCards } from "@/features/admin/components/DashboardStatCards";
+import type { CourseStatistic } from "@/types/admin";
 import { formatCurrency } from "@/utils/format";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -29,16 +24,44 @@ const YEAR_OPTIONS = Array.from({ length: 5 }, (_, idx) => {
   return { value: year, label: year };
 });
 
+const COURSE_COLUMNS: readonly DataTableColumn<
+  CourseStatistic & { position: number }
+>[] = [
+  {
+    key: "position",
+    header: "#",
+    cell: (row) => row.position,
+    className: "text-muted-foreground",
+  },
+  {
+    key: "course",
+    header: "Course",
+    cell: (row) => row.course,
+    className: "font-medium",
+  },
+  {
+    key: "quantity",
+    header: "Quantity",
+    align: "right",
+    cell: (row) => row.quantity,
+  },
+  {
+    key: "revenue",
+    header: "Revenue",
+    align: "right",
+    cell: (row) => formatCurrency(row.price),
+    className: "font-semibold",
+  },
+];
+
 export function DashboardView() {
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR);
 
-  const dashboardQuery = useDashboardStatsQuery();
   const timeStatsQuery = useTimeStatisticsQuery(selectedYear);
   const courseStatsQuery = useCourseStatisticsQuery(selectedYear);
   const exportTimeMutation = useExportTimeStatsMutation();
   const exportCourseMutation = useExportCourseStatsMutation();
 
-  const stats = dashboardQuery.data;
   const timeStats = timeStatsQuery.data ?? [];
   const courseStats = courseStatsQuery.data ?? [];
   const maxRevenue = Math.max(1, ...timeStats.map((item) => item.total));
@@ -65,84 +88,12 @@ export function DashboardView() {
         </div>
       </div>
 
-      {dashboardQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((idx) => (
-            <Card key={idx}>
-              <CardContent className="flex items-center justify-between p-5">
-                <div className="space-y-2">
-                  <Skeleton className="h-3.5 w-24" />
-                  <Skeleton className="h-7 w-16" />
-                </div>
-                <Skeleton className="h-8 w-8 rounded-md" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">
-                  Total Orders
-                </p>
-                <p className="mt-1 text-2xl font-bold">
-                  {stats?.totalOrders ?? 0}
-                </p>
-              </div>
-              <ReceiptText className="h-8 w-8 text-primary/70" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">
-                  Total Students
-                </p>
-                <p className="mt-1 text-2xl font-bold">
-                  {stats?.totalStudents ?? 0}
-                </p>
-              </div>
-              <GraduationCap className="h-8 w-8 text-primary/70" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">
-                  Total Courses
-                </p>
-                <p className="mt-1 text-2xl font-bold">
-                  {stats?.totalCourses ?? 0}
-                </p>
-              </div>
-              <BookOpen className="h-8 w-8 text-primary/70" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">
-                  Total Reviews
-                </p>
-                <p className="mt-1 text-2xl font-bold">
-                  {stats?.totalReviews ?? 0}
-                </p>
-              </div>
-              <Star className="h-8 w-8 text-amber-500/80" />
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <DashboardStatCards />
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-lg">
-            Revenue by Month ({selectedYear})
+            Revenue by month ({selectedYear})
           </CardTitle>
           <Button
             type="button"
@@ -160,13 +111,13 @@ export function DashboardView() {
           </Button>
         </CardHeader>
         <CardContent>
-          {timeStatsQuery.isLoading ? (
+          {timeStatsQuery.isPending ? (
             <div className="flex h-64 items-end gap-2 pt-6 sm:gap-3" aria-busy="true">
               {[35, 60, 45, 80, 55, 90, 70, 40, 65, 85, 50, 75].map(
                 (heightPct, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-1 flex-col items-center gap-2"
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-2"
                   >
                     <Skeleton
                       className="w-full rounded-t"
@@ -177,6 +128,11 @@ export function DashboardView() {
                 )
               )}
             </div>
+          ) : timeStatsQuery.isLoadingError ? (
+            <LoadErrorAlert
+              title="Unable to load the revenue by month."
+              onRetry={timeStatsQuery.refetch}
+            />
           ) : timeStats.length === 0 ? (
             <p className="py-12 text-center text-sm text-muted-foreground">
               No revenue data available for {selectedYear}.
@@ -219,7 +175,7 @@ export function DashboardView() {
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-lg">
-            Course Revenue ({selectedYear})
+            Course revenue ({selectedYear})
           </CardTitle>
           <Button
             type="button"
@@ -239,39 +195,23 @@ export function DashboardView() {
           </Button>
         </CardHeader>
         <CardContent>
-          {courseStatsQuery.isLoading ? (
-            <TableSkeleton columns={4} rows={5} />
-          ) : courseStats.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              No course sales recorded for {selectedYear}.
-            </p>
+          {courseStatsQuery.isLoadingError ? (
+            <LoadErrorAlert
+              title="Unable to load the course revenue."
+              onRetry={courseStatsQuery.refetch}
+            />
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5">#</th>
-                    <th className="px-4 py-2.5">Course</th>
-                    <th className="px-4 py-2.5 text-right">Quantity</th>
-                    <th className="px-4 py-2.5 text-right">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {courseStats.map((row, idx) => (
-                    <tr key={`${row.course}-${idx}`}>
-                      <td className="px-4 py-2.5 text-muted-foreground">
-                        {idx + 1}
-                      </td>
-                      <td className="px-4 py-2.5 font-medium">{row.course}</td>
-                      <td className="px-4 py-2.5 text-right">{row.quantity}</td>
-                      <td className="px-4 py-2.5 text-right font-semibold">
-                        {formatCurrency(row.price)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              label="Course revenue"
+              columns={COURSE_COLUMNS}
+              rows={courseStats.map((row, index) => ({
+                ...row,
+                position: index + 1,
+              }))}
+              getRowKey={(row) => row.position}
+              emptyMessage={`No course sales recorded for ${selectedYear}.`}
+              isLoading={courseStatsQuery.isPending}
+            />
           )}
         </CardContent>
       </Card>
