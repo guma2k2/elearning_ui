@@ -47,7 +47,7 @@ export function AdminSidebar({
       </div>
       <nav
         aria-label={roleLabel}
-        className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
+        className="flex flex-1 flex-col gap-1 overflow-y-auto p-3 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:color-mix(in_oklab,var(--inverse-muted)_40%,transparent)_transparent] focus-within:[scrollbar-color:color-mix(in_oklab,var(--inverse-muted)_40%,transparent)_transparent]"
       >
         {items.map((item) => {
           const active = item.href === activeHref;

@@ -1,3 +1,5 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { CurriculumItemButton } from "@/components/courses/CurriculumItemButton";
 import { DragHandle } from "@/features/teach/components/editor/DragHandle";
 import type { CurriculumItem } from "@/types/course";
@@ -9,7 +11,6 @@ interface ItemRowProps {
   /** Such as "2.3". */
   place: string;
   isOpen: boolean;
-  isHeld: boolean;
   canMove: boolean;
   onOpen: () => void;
 }
@@ -18,28 +19,44 @@ export function ItemRow({
   item,
   place,
   isOpen,
-  isHeld,
   canMove,
   onOpen,
 }: ItemRowProps) {
   const key = getItemKey(item);
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: key });
 
   return (
     <li
-      data-drag-key={key}
-      className={cn("relative", isHeld && "z-2 shadow-lg")}
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "relative",
+        isDragging && "z-2 cursor-grabbing shadow-lg **:cursor-grabbing"
+      )}
     >
-      {canMove && <DragHandle />}
+      {canMove && (
+        <DragHandle
+          activatorRef={setActivatorNodeRef}
+          listeners={listeners}
+        />
+      )}
       <CurriculumItemButton
         item={item}
         place={place}
         isOpen={isOpen}
         id={key}
-        data-drag-area
         onClick={onOpen}
+        {...listeners}
         className={cn(
           "select-none pl-9",
-          isHeld && "bg-accent ring-1 ring-inset ring-primary"
+          isDragging && "bg-accent ring-1 ring-inset ring-primary"
         )}
       />
     </li>
