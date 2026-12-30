@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { useCopyText } from "@/hooks/useCopyText";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { cn } from "@/utils/cn";
 
@@ -15,15 +15,7 @@ export interface Fact {
 
 export function CopyableFacts({ facts }: { facts: readonly Fact[] }) {
   const { copying } = useMessages();
-
-  const copyText = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(copying.done);
-    } catch {
-      toast.error(copying.failed);
-    }
-  };
+  const copyText = useCopyText();
 
   return (
     <dl className="divide-y border-y tabular-nums">

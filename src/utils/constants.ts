@@ -39,6 +39,7 @@ export const ROUTES = {
   PURCHASE_HISTORY: "/purchase-history",
   PAYMENT: "/payment",
   COURSES_SEARCH: "/courses/search",
+  CERTIFICATES: "/certificates",
 } as const;
 
 export const PROTECTED_PREFIXES = [
@@ -193,6 +194,13 @@ function withCouponCode(route: string, couponCode?: string): string {
   return couponCode
     ? `${route}?couponCode=${encodeURIComponent(couponCode)}`
     : route;
+}
+
+/** The guide of the API promises 16 capital letters and digits. */
+export const CERTIFICATE_CODE_PATTERN = /^[A-Z0-9]{16}$/;
+
+export function certificateRoute(code: string): string {
+  return `${ROUTES.CERTIFICATES}/${code}`;
 }
 
 export function courseLearningRoute(slug: string): string {

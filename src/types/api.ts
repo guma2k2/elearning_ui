@@ -44,6 +44,7 @@ export const API_ERROR_CODES = {
   COURSE_TITLE_DUPLICATED: "course_title_duplicated",
   QUESTION_LECTURE_NOT_FOUND: "question_lecture_not_found",
   COURSE_NOT_ENROLLED: "course_not_enrolled",
+  CERTIFICATE_NOT_FOUND: "certificate_not_found",
   UNAUTHORIZED: "unauthorized",
   QUESTION_NOT_FOUND: "question_not_found",
   ANSWER_NOT_FOUND: "answer_not_found",

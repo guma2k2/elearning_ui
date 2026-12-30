@@ -23,7 +23,7 @@ This plan comes from reading the main version of every screen, the code and the 
 | 008 | [Bank transfer and payment admin](008-bank-transfer-and-payment-admin.md) | SePay, payments to check, transfers without an order, refunds | 003, 006 |
 | 009 | [Notifications](009-notifications.md) | Bell, realtime messages, notification settings | 003, 005, 006 |
 | 010 | [Payouts](010-payouts.md) | Earnings, bank account, paying instructors, revenue share | 005, 006 |
-| 011 | Certificates | Getting, showing, checking and revoking a certificate | 004, 006 |
+| 011 | [Certificates](011-certificates.md) | Getting, showing, checking and revoking a certificate | 004, 006 |
 
 005 needs only the language support of 003, not its pages.
 
