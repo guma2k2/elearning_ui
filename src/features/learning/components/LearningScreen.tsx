@@ -6,7 +6,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/Tabs";
-import { useCourseProgressQuery } from "@/features/learning/api/learningApi";
+import { useEnrolledCourseQuery } from "@/features/learning/api/learningApi";
+import { CertificateBanner } from "@/features/learning/components/CertificateBanner";
 import { LearningHeader } from "@/features/learning/components/LearningHeader";
 import { LessonContent } from "@/features/learning/components/LessonContent";
 import { LessonList } from "@/features/learning/components/LessonList";
@@ -56,7 +57,7 @@ export function LearningScreen({
   const { learning } = useMessages();
   const isStudent = useIsStudent();
   const isWide = useIsWideScreen();
-  const { data: progressPercent } = useCourseProgressQuery(slug, isStudent);
+  const { data: enrolledCourse } = useEnrolledCourseQuery(slug, isStudent);
 
   const mainRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -165,7 +166,7 @@ export function LearningScreen({
               )
             : undefined
         }
-        progressPercent={progressPercent}
+        progressPercent={enrolledCourse?.percentFinished}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
       />
@@ -180,6 +181,8 @@ export function LearningScreen({
               <Alert title={learning.previewTitle}>{learning.previewText}</Alert>
             </div>
           )}
+
+          {enrolledCourse && <CertificateBanner item={enrolledCourse} />}
 
           {activeLesson ? (
             <>

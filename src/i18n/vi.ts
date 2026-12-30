@@ -161,6 +161,7 @@ export const vi: Messages = {
       `Giá khuyến mãi ${price}, giảm ${discount} nhờ coupon`,
     lessonsWithQuizzes: (lessons, quizzes) =>
       `${lessons}, gồm ${quizzes} bài kiểm tra`,
+    certificate: "Có chứng chỉ khi hoàn thành toàn bộ khóa học",
     statusFailed: "Không thể kiểm tra bạn đã sở hữu khóa học này chưa.",
     added: "Đã thêm vào giỏ hàng.",
     addFailed: "Không thể thêm khóa học này vào giỏ hàng.",
@@ -660,6 +661,26 @@ export const vi: Messages = {
     qrCode: "Mã QR chứa liên kết đến chứng chỉ này",
     print: "In hoặc lưu PDF",
     copyLink: "Sao chép liên kết",
+  },
+  getCertificate: {
+    get: "Nhận chứng chỉ",
+    getOf: (title) => `Nhận chứng chỉ của khóa học ${title}`,
+    view: "Xem chứng chỉ",
+    viewOf: (title) => `Xem chứng chỉ của khóa học ${title}`,
+    revoked: "Chứng chỉ đã bị thu hồi",
+    readyTitle: "Bạn có thể nhận chứng chỉ của khóa học này.",
+    issuedTitle: "Bạn đã có chứng chỉ của khóa học này.",
+    checkName:
+      "Tên của bạn sẽ hiển thị như sau trên chứng chỉ. Sau khi cấp, tên không thể thay đổi.",
+    nameMissing:
+      "Chứng chỉ cần có họ và tên của bạn. Hãy thêm vào hồ sơ trước.",
+    name: "Tên trên chứng chỉ",
+    course: "Khóa học",
+    changeName: "Đổi tên trong hồ sơ",
+    addName: "Đến hồ sơ",
+    confirm: "Xác nhận và nhận chứng chỉ",
+    noAnswer:
+      "Không nhận được câu trả lời nên chứng chỉ có thể đã được cấp. Bạn có thể thử lại mà không lo. Bạn sẽ nhận được cùng một chứng chỉ.",
   },
   review: {
     newTitle: "Đánh giá khóa học này",
@@ -1882,6 +1903,12 @@ export const vi: Messages = {
     course_in_promotion: "Khóa học này đang có trong một khuyến mãi. Quản trị viên phải bỏ khóa học ra khỏi đó trước.",
     course_already_enrolled: "Bạn đã sở hữu khóa học này.",
     course_not_enrolled: "Bạn chưa tham gia khóa học này.",
+    certificate_not_available: "Khóa học này không cấp chứng chỉ.",
+    certificate_not_ready:
+      "Bạn còn bài học hoặc bài kiểm tra chưa hoàn thành. Hãy tải lại trang để xem các mục mới.",
+    certificate_revoked:
+      "Chứng chỉ của bạn cho khóa học này đã bị thu hồi nên bạn không thể nhận chứng chỉ khác.",
+    student_name_required: "Hãy thêm họ và tên vào hồ sơ trước.",
     lecture_not_found: "Bài học này không còn nữa.",
     lecture_has_no_video: "Bài học này không có video.",
     quiz_not_found: "Bài kiểm tra này không còn nữa.",

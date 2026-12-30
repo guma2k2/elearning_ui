@@ -47,7 +47,8 @@ export function useCourseLearnQuery(slug: string) {
   });
 }
 
-export function useCourseProgressQuery(slug: string, enabled: boolean) {
+/** The course as it is in the list of the student's courses, with progress and certificate. */
+export function useEnrolledCourseQuery(slug: string, enabled: boolean) {
   return useQuery({
     queryKey: learningKeys.myLearning(),
     queryFn: async () => {
@@ -56,8 +57,7 @@ export function useCourseProgressQuery(slug: string, enabled: boolean) {
       );
       return response.data;
     },
-    select: (items) =>
-      items.find((item) => item.course.slug === slug)?.percentFinished ?? 0,
+    select: (items) => items.find((item) => item.course.slug === slug),
     enabled,
   });
 }

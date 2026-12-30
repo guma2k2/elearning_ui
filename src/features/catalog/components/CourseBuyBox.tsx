@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, List, Video } from "lucide-react";
+import { Award, CircleCheck, List, Video } from "lucide-react";
 import { CouponForm } from "@/components/CouponForm";
 import { CourseImage } from "@/components/CourseImage";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
@@ -90,6 +90,12 @@ function CourseIncludes({ course }: { course: Course }) {
           ? messages.buying.lessonsWithQuizzes(lessons, quizCount)
           : lessons}
       </li>
+      {quizCount > 0 && (
+        <li className="flex items-center gap-2.5">
+          <Award className="h-[18px] w-[18px] shrink-0" />
+          {messages.buying.certificate}
+        </li>
+      )}
     </ul>
   );
 }
