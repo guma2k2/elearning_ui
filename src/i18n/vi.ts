@@ -983,6 +983,7 @@ export const vi: Messages = {
       promotions: "Khuyến mãi",
       categories: "Danh mục",
       students: "Học viên",
+      certificates: "Chứng chỉ",
       staff: "Nhân viên",
       settings: "Cài đặt hệ thống",
       profile: "Hồ sơ",
@@ -1608,6 +1609,25 @@ export const vi: Messages = {
         },
       },
     },
+    certificates: {
+      intro: "Tra cứu chứng chỉ và thu hồi nếu chứng chỉ không nên có hiệu lực.",
+      codeOrLink: "Mã hoặc liên kết của chứng chỉ",
+      codeInvalid: "Nhập mã gồm 16 chữ cái và chữ số, hoặc toàn bộ liên kết.",
+      loadFailed: "Không thể tải chứng chỉ này.",
+      notFoundText: "Hãy kiểm tra xem mã hoặc liên kết có bị sai không.",
+      valid: "Còn hiệu lực",
+      revoked: "Đã thu hồi",
+      openPage: "Mở trang chứng chỉ",
+      revoke: {
+        title: "Thu hồi chứng chỉ này?",
+        text: (student, course) =>
+          `Đây là chứng chỉ của ${student} cho khóa học "${course}". Bạn không thể hoàn tác, và học viên không thể nhận chứng chỉ khác cho khóa học này. Không ai thấy lý do của bạn trên trang web. Học viên không nhận được thông báo, nên hãy tự báo cho họ nếu cần.`,
+        confirm: "Thu hồi",
+        done: "Đã thu hồi chứng chỉ.",
+        noAnswer:
+          "Không nhận được câu trả lời nên chứng chỉ có thể đã bị thu hồi. Bạn có thể thử lại mà không lo.",
+      },
+    },
     students: {
       loadFailed: "Không thể tải danh sách học viên.",
       none: "Chưa có học viên nào",
@@ -1904,6 +1924,7 @@ export const vi: Messages = {
     course_already_enrolled: "Bạn đã sở hữu khóa học này.",
     course_not_enrolled: "Bạn chưa tham gia khóa học này.",
     certificate_not_available: "Khóa học này không cấp chứng chỉ.",
+    certificate_not_found: "Không có chứng chỉ nào có mã này.",
     certificate_not_ready:
       "Bạn còn bài học hoặc bài kiểm tra chưa hoàn thành. Hãy tải lại trang để xem các mục mới.",
     certificate_revoked:

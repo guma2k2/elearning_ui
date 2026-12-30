@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Link2, Printer } from "lucide-react";
-import { CopyableFacts } from "@/components/CopyableFacts";
+import { CertificateFacts } from "@/components/certificates/CertificateFacts";
 import { LoadErrorAlert } from "@/components/LoadErrorAlert";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +14,6 @@ import { useMessages } from "@/i18n/LanguageProvider";
 import type { CertificateResult } from "@/lib/certificate";
 import type { Certificate } from "@/utils/certificateSchema";
 import { certificateRoute } from "@/utils/constants";
-import { formatCertificateDate } from "@/utils/format";
 
 export function CertificateView({ result }: { result: CertificateResult }) {
   return (
@@ -82,18 +81,7 @@ function RevokedCertificate({ certificate }: { certificate: Certificate }) {
         {texts.revokedText}
       </Alert>
       <PageTitle />
-      <CopyableFacts
-        facts={[
-          { name: texts.student, value: certificate.studentName },
-          { name: texts.course, value: certificate.courseTitle },
-          { name: texts.instructor, value: certificate.instructorName },
-          {
-            name: texts.issuedOn,
-            value: formatCertificateDate(certificate.issuedAt),
-          },
-          { name: texts.code, value: certificate.code },
-        ]}
-      />
+      <CertificateFacts certificate={certificate} />
       <div>
         <CopyLinkButton code={certificate.code} />
       </div>
