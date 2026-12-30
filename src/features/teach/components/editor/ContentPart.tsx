@@ -11,6 +11,7 @@ import { OrderBar } from "@/features/teach/components/editor/OrderBar";
 import { SectionBlock } from "@/features/teach/components/editor/SectionBlock";
 import { SectionForm } from "@/features/teach/components/editor/SectionForm";
 import { SectionMenu } from "@/features/teach/components/editor/SectionMenu";
+import { SortableList } from "@/features/teach/components/editor/SortableList";
 import { getSectionKey } from "@/features/teach/contentOrder";
 import { useContentOrder } from "@/features/teach/hooks/useContentOrder";
 import {
@@ -86,17 +87,12 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
       <div className={cn("lg:border-r", openItem && "max-lg:hidden")}>
         <fieldset
           disabled={isBusy}
-          onPointerDown={canEdit && !isBusy ? ordering.startDrag : undefined}
-          onDragStart={(event) => event.preventDefault()}
-          className={cn(
-            "min-w-0 pb-8 lg:sticky lg:top-16 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]",
-            ordering.heldKey && "cursor-grabbing **:cursor-grabbing"
-          )}
+          className="min-w-0 pb-8 lg:sticky lg:top-16 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]"
         >
           <p className="sr-only" role="status">
             {ordering.movedPlace && editor.movedTo(ordering.movedPlace)}
           </p>
-          {ordering.isBarShown && (
+          {isNewOrder && (
             <OrderBar
               courseId={course.id}
               order={order}
@@ -104,54 +100,61 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
               onDone={ordering.clearOrder}
             />
           )}
-          <div>
-            {sections.map((section, index) => (
-              <SectionBlock
-                key={section.id}
-                section={section}
-                place={index + 1}
-                openItem={openItem}
-                heldKey={ordering.heldKey}
-                canEdit={canEdit}
-                isExpanded={!closedIds.includes(section.id)}
-                form={
-                  canEdit && editedSection === section.id ? (
-                    <SectionForm
-                      courseId={course.id}
-                      section={section}
-                      onClose={() => setEditedSection(null)}
+          <SortableList
+            keys={order.map(({ key }) => key)}
+            onReorder={ordering.move}
+            disabled={!canEdit || isBusy}
+          >
+            <div>
+              {sections.map((section, index) => (
+                <SectionBlock
+                  key={section.id}
+                  section={section}
+                  place={index + 1}
+                  openItem={openItem}
+                  canEdit={canEdit}
+                  isBusy={isBusy}
+                  isExpanded={!closedIds.includes(section.id)}
+                  form={
+                    canEdit && editedSection === section.id ? (
+                      <SectionForm
+                        courseId={course.id}
+                        section={section}
+                        onClose={() => setEditedSection(null)}
+                      />
+                    ) : null
+                  }
+                  menu={
+                    <SectionMenu
+                      place={index + 1}
+                      isLast={index === sections.length - 1}
+                      hasContent={
+                        section.curriculums.length > 0 ||
+                        openItem?.sectionId === section.id
+                      }
+                      onEdit={() => editSection(section.id)}
+                      onMove={(by) =>
+                        ordering.move(getSectionKey(section.id), by)
+                      }
+                      onDelete={() =>
+                        setDeleted({
+                          type: "section",
+                          id: section.id,
+                          title: section.title,
+                        })
+                      }
                     />
-                  ) : null
-                }
-                menu={
-                  <SectionMenu
-                    place={index + 1}
-                    isLast={index === sections.length - 1}
-                    hasContent={
-                      section.curriculums.length > 0 ||
-                      openItem?.sectionId === section.id
-                    }
-                    onEdit={() => editSection(section.id)}
-                    onMove={(by) =>
-                      ordering.moveWithButton(getSectionKey(section.id), by)
-                    }
-                    onDelete={() =>
-                      setDeleted({
-                        type: "section",
-                        id: section.id,
-                        title: section.title,
-                      })
-                    }
-                  />
-                }
-                onToggle={() => toggle(section.id)}
-                onOpenItem={(item) =>
-                  open({ sectionId: section.id, type: item.type, item })
-                }
-                onAddItem={(type) => open({ sectionId: section.id, type })}
-              />
-            ))}
-          </div>
+                  }
+                  onReorder={ordering.move}
+                  onToggle={() => toggle(section.id)}
+                  onOpenItem={(item) =>
+                    open({ sectionId: section.id, type: item.type, item })
+                  }
+                  onAddItem={(type) => open({ sectionId: section.id, type })}
+                />
+              ))}
+            </div>
+          </SortableList>
           {canEdit &&
             (editedSection === "new" ? (
               <SectionForm
@@ -181,7 +184,7 @@ export function ContentPart({ course, isLocked }: ContentPartProps) {
           openItem={openItem}
           isLocked={isLocked}
           isBusy={isBusy}
-          onMove={ordering.moveWithButton}
+          onMove={ordering.move}
           onCreated={(item) => setOpenItem({ ...openItem, item })}
           onDelete={setDeleted}
           onClose={closeItem}
