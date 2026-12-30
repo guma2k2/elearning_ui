@@ -9,7 +9,10 @@ import { ROUTES } from "@/utils/constants";
 
 let ending: Promise<void> | null = null;
 
-/** Clears a session that the API has ended and opens the login page. */
+/**
+ * Clears a session that the API has ended and opens the login page.
+ * A certificate stays open, because everyone can see it without signing in.
+ */
 export function useEndSession() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -25,9 +28,11 @@ export function useEndSession() {
       // cookie stays, and the next request that the API refuses tries again.
       await authBffClient.post("/logout").catch(() => undefined);
       ending = null;
-      router.push(
-        `${ROUTES.LOGIN}?redirect=${encodeURIComponent(`${pathname}${search}`)}`
-      );
+      if (!pathname.startsWith(`${ROUTES.CERTIFICATES}/`)) {
+        router.push(
+          `${ROUTES.LOGIN}?redirect=${encodeURIComponent(`${pathname}${search}`)}`
+        );
+      }
       router.refresh();
     })();
     return ending;

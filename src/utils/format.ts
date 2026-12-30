@@ -72,6 +72,11 @@ export function formatDate(utcTimestamp: string, timeZone?: string): string {
   });
 }
 
+/** The same date for everyone, wherever they look at the certificate. */
+export function formatCertificateDate(issuedAt: string): string {
+  return formatDate(issuedAt, "Asia/Ho_Chi_Minh");
+}
+
 /** Without a time zone, the browser's is used. */
 export function formatDateTime(
   utcTimestamp: string,
