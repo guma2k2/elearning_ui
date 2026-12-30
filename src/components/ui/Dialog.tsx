@@ -149,7 +149,10 @@ export function DialogDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-muted-foreground [overflow-wrap:anywhere]",
+        className
+      )}
       {...props}
     />
   );

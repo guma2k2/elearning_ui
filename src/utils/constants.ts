@@ -96,6 +96,7 @@ export const ADMIN_ROUTES = {
   DASHBOARD: "/admin",
   USERS: "/admin/users",
   STUDENTS: "/admin/students",
+  CERTIFICATES: "/admin/certificates",
   PROFILE: "/admin/profile",
   CATEGORIES: "/admin/categories",
   COURSES: "/admin/courses",
@@ -120,6 +121,7 @@ const COURSE_CHECK_PREFIX = `${ADMIN_ROUTES.COURSES}/review`;
 export const ADMIN_ONLY_PREFIXES = [
   ADMIN_ROUTES.USERS,
   ADMIN_ROUTES.STUDENTS,
+  ADMIN_ROUTES.CERTIFICATES,
   ADMIN_ROUTES.CATEGORIES,
   ADMIN_ROUTES.COUPONS,
   ADMIN_ROUTES.PROMOTIONS,

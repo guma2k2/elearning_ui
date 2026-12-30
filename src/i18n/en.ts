@@ -1000,6 +1000,7 @@ export const en = {
       promotions: "Promotions",
       categories: "Categories",
       students: "Students",
+      certificates: "Certificates",
       staff: "Staff",
       settings: "System settings",
       profile: "Profile",
@@ -1652,6 +1653,26 @@ export const en = {
         },
       },
     },
+    certificates: {
+      intro: "Look up a certificate, and revoke it if it should not count.",
+      codeOrLink: "Certificate code or link",
+      codeInvalid:
+        "Enter the 16 letters and digits of the code, or the whole link.",
+      loadFailed: "Unable to load this certificate.",
+      notFoundText: "Check the code or the link for mistakes.",
+      valid: "Valid",
+      revoked: "Revoked",
+      openPage: "Open certificate page",
+      revoke: {
+        title: "Revoke this certificate?",
+        text: (student: string, course: string) =>
+          `This is the certificate of ${student} for "${course}". You can't undo this, and the student can't get another certificate for this course. Nobody sees your reason on the website. The student gets no message, so tell them yourself if they should know.`,
+        confirm: "Revoke",
+        done: "The certificate was revoked.",
+        noAnswer:
+          "There was no answer, so the certificate may have been revoked. You can safely try again.",
+      },
+    },
     students: {
       loadFailed: "Unable to load the students.",
       none: "No students yet",
@@ -1936,6 +1957,7 @@ export const en = {
     course_already_enrolled: "You already own this course.",
     course_not_enrolled: "You are not enrolled in this course.",
     certificate_not_available: "This course gives no certificate.",
+    certificate_not_found: "No certificate has this code.",
     certificate_not_ready:
       "There are lessons or quizzes that you have not finished yet. Reload the page to see new ones.",
     certificate_revoked:
