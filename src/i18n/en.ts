@@ -179,6 +179,7 @@ export const en = {
       `Promotion price ${price}, minus ${discount} with the coupon`,
     lessonsWithQuizzes: (lessons: string, quizzes: number) =>
       `${lessons} with ${quizzes} ${quizzes === 1 ? "quiz" : "quizzes"}`,
+    certificate: "Certificate when you finish everything",
     statusFailed: "Unable to check whether you own this course.",
     added: "Added to cart.",
     addFailed: "Unable to add this course to the cart.",
@@ -676,6 +677,26 @@ export const en = {
     qrCode: "QR code with the link to this certificate",
     print: "Print or save as PDF",
     copyLink: "Copy link",
+  },
+  getCertificate: {
+    get: "Get certificate",
+    getOf: (title: string) => `Get certificate for ${title}`,
+    view: "View certificate",
+    viewOf: (title: string) => `View certificate for ${title}`,
+    revoked: "Certificate revoked",
+    readyTitle: "Your certificate for this course is ready.",
+    issuedTitle: "You have the certificate for this course.",
+    checkName:
+      "This is how your name will be on the certificate. It can't be changed afterwards.",
+    nameMissing:
+      "The certificate needs your first and last name. Add them to your profile first.",
+    name: "Name on the certificate",
+    course: "Course",
+    changeName: "Change the name in your profile",
+    addName: "Go to profile",
+    confirm: "Confirm and get certificate",
+    noAnswer:
+      "There was no answer, so the certificate may have been issued. You can safely try again. You will get the same one.",
   },
   review: {
     newTitle: "Rate this course",
@@ -1914,6 +1935,13 @@ export const en = {
     course_in_promotion: "This course is in a promotion. An admin has to remove it from there first.",
     course_already_enrolled: "You already own this course.",
     course_not_enrolled: "You are not enrolled in this course.",
+    certificate_not_available: "This course gives no certificate.",
+    certificate_not_ready:
+      "There are lessons or quizzes that you have not finished yet. Reload the page to see new ones.",
+    certificate_revoked:
+      "Your certificate for this course was revoked, so you can't get another one.",
+    student_name_required:
+      "Add your first and last name to your profile first.",
     lecture_not_found: "This lesson does not exist anymore.",
     lecture_has_no_video: "This lecture has no video.",
     quiz_not_found: "This quiz does not exist anymore.",

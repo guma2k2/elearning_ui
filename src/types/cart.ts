@@ -18,9 +18,16 @@ export interface Coupon {
   endTime: string;
 }
 
+export type CertificateStatus =
+  /** The course has no quiz to grade, so it gives no certificate. */
+  "NOT_AVAILABLE" | "IN_PROGRESS" | "READY" | "ISSUED" | "REVOKED";
+
 export interface LearningCourseItem {
   id: number;
   course: CourseListItem;
   percentFinished: number;
   review: OwnReview | null;
+  certificateStatus: CertificateStatus;
+  /** Only set for an issued certificate. */
+  certificateCode: string | null;
 }

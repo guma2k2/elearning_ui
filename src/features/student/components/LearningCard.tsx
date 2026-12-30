@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CertificateButton } from "@/components/certificates/CertificateButton";
 import { CourseImage } from "@/components/CourseImage";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,8 +15,8 @@ interface LearningCardProps {
 }
 
 export function LearningCard({ item, onReview }: LearningCardProps) {
-  const { home, myLearning } = useMessages();
-  const { course, percentFinished, review } = item;
+  const { getCertificate, home, myLearning } = useMessages();
+  const { course, percentFinished, review, certificateStatus } = item;
   const isFinished = percentFinished === 100;
 
   return (
@@ -59,6 +60,17 @@ export function LearningCard({ item, onReview }: LearningCardProps) {
           </p>
         </div>
       </Link>
+
+      {(certificateStatus === "READY" || certificateStatus === "ISSUED") && (
+        <div className="px-4 pb-3.5">
+          <CertificateButton item={item} />
+        </div>
+      )}
+      {certificateStatus === "REVOKED" && (
+        <p className="px-4 pb-3.5 text-muted-foreground">
+          {getCertificate.revoked}
+        </p>
+      )}
 
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-t py-1 pl-4 pr-3">
         {review && (
