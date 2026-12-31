@@ -7,6 +7,7 @@ import { useCourseLearnQuery } from "@/features/learning/api/learningApi";
 import { learningKeys } from "@/features/learning/api/learningKeys";
 import { LearningScreen } from "@/features/learning/components/LearningScreen";
 import { LearningSkeleton } from "@/features/learning/components/LearningSkeleton";
+import { useLearningExit } from "@/features/learning/hooks/useLearningExit";
 import { useLinkedQuestion } from "@/hooks/useLinkedQuestion";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
@@ -15,7 +16,6 @@ import {
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
-import { ROUTES } from "@/utils/constants";
 
 // Loading the course again would not change these answers.
 const REFUSED_CODES: readonly (string | undefined)[] = [
@@ -30,6 +30,7 @@ interface CourseLearningViewProps {
 
 export function CourseLearningView({ slug }: CourseLearningViewProps) {
   const { apiErrors, learning } = useMessages();
+  const exit = useLearningExit();
   const courseQuery = useCourseLearnQuery(slug);
   // The role decides between learning and a preview.
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -52,7 +53,7 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
             onRetry={courseQuery.refetch}
           />
           <Button variant="outline" asChild>
-            <Link href={ROUTES.MY_LEARNING}>{learning.back}</Link>
+            <Link href={exit.href}>{exit.label}</Link>
           </Button>
         </div>
       );
@@ -64,7 +65,7 @@ export function CourseLearningView({ slug }: CourseLearningViewProps) {
           {getApiErrorMessage(courseQuery.error, undefined, apiErrors)}
         </p>
         <Button asChild>
-          <Link href={ROUTES.MY_LEARNING}>{learning.back}</Link>
+          <Link href={exit.href}>{exit.label}</Link>
         </Button>
       </div>
     );

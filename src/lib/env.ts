@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SITES, type SiteAddresses } from "@/utils/constants";
 
 const serverEnvSchema = z.object({
   BACKEND_URL: z.url(),
@@ -28,16 +29,21 @@ const siteEnvSchema = z
     UI_INSTRUCTOR_URL: siteAddressSchema,
     UI_ADMIN_URL: siteAddressSchema,
   })
-  .transform((env) => Object.values(env))
   .refine(
-    (addresses) =>
-      new Set(addresses.map((address) => new URL(address).host)).size ===
-      addresses.length,
+    (env) => {
+      const hosts = Object.values(env).map((address) => new URL(address).host);
+      return new Set(hosts).size === hosts.length;
+    },
     { message: "UI_URL, UI_INSTRUCTOR_URL and UI_ADMIN_URL must be different" }
-  );
+  )
+  .transform((env) => ({
+    [SITES.STUDENT]: env.UI_URL,
+    [SITES.INSTRUCTOR]: env.UI_INSTRUCTOR_URL,
+    [SITES.ADMIN]: env.UI_ADMIN_URL,
+  }));
 
 /** The addresses of the student, instructor and admin sites, as the API knows them. */
-export function getSiteAddresses(): string[] {
+export function getSiteAddresses(): SiteAddresses {
   return siteEnvSchema.parse({
     UI_URL: process.env.UI_URL,
     UI_INSTRUCTOR_URL: process.env.UI_INSTRUCTOR_URL,

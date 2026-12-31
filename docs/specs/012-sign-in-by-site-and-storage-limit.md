@@ -74,7 +74,7 @@ All three are the same website, running once.
 ### A. Everyone: Sending the site
 
 1. Login, registration, and starting and finishing a social login send `X-Site-Origin` with the address of the site that the browser opened.
-2. The three addresses are settings of the website's server. If one is missing, isn't a plain address without a path, or appears twice, these requests fail with a clear message in the server log.
+2. The three addresses are settings of the website's server. If one is missing, isn't a plain address without a path, or appears twice, these requests fail with a clear message in the server log. From PR 2 on, no page opens without them, because every page needs the addresses.
 3. If the browser opened an address that is none of the three, no header is sent. The sign-in page then says: "Sign-in doesn't work at this address. Open the website at its usual address."
 4. A header `X-Site-Origin` sent by a browser is never passed on.
 

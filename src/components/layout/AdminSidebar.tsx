@@ -4,7 +4,7 @@ import { Home, type LucideIcon } from "lucide-react";
 import { GuardedLink } from "@/components/layout/GuardedLink";
 import { Badge } from "@/components/ui/Badge";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { ROUTES } from "@/utils/constants";
+import { useSite } from "@/providers/SiteProvider";
 import { cn } from "@/utils/cn";
 
 const LINK_CLASS =
@@ -33,6 +33,7 @@ export function AdminSidebar({
   onNavigate,
 }: AdminSidebarProps) {
   const { staff } = useMessages();
+  const { addresses } = useSite();
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col bg-inverse text-inverse-foreground">
@@ -70,7 +71,7 @@ export function AdminSidebar({
       </nav>
       <div className="border-t border-inverse-raised p-3">
         <GuardedLink
-          href={ROUTES.HOME}
+          href={addresses.student}
           onClick={onNavigate}
           className={cn(LINK_CLASS, IDLE_LINK_CLASS)}
         >

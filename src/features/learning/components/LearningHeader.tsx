@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, PanelRight } from "lucide-react";
 import { Progress } from "@/components/ui/Progress";
+import { useLearningExit } from "@/features/learning/hooks/useLearningExit";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { ROUTES } from "@/utils/constants";
 
 const HEADER_BUTTON_STYLES =
   "h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-md px-2.5 font-medium hover:bg-inverse-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverse-foreground";
@@ -25,12 +25,13 @@ export function LearningHeader({
   onToggleSidebar,
 }: LearningHeaderProps) {
   const { learning } = useMessages();
+  const exit = useLearningExit();
 
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 bg-inverse px-3 text-sm text-inverse-foreground lg:px-4">
       <Link
-        href={ROUTES.MY_LEARNING}
-        aria-label={learning.back}
+        href={exit.href}
+        aria-label={exit.label}
         className={`flex ${HEADER_BUTTON_STYLES}`}
       >
         <ArrowLeft className="h-[18px] w-[18px]" />

@@ -8,7 +8,7 @@ Web interface for an online learning platform: students find, buy and take cours
 
 Requires Node.js 22 or later and a running backend. Copy the variables of [.env.example](.env.example) into `.env`.
 
-Students, instructors and admins each sign in on their own address: `http://localhost:3000`, `http://instructor.localhost:3000` and `http://admin.localhost:3000`. `UI_URL`, `UI_INSTRUCTOR_URL` and `UI_ADMIN_URL` must have the same values as in the API.
+Students, instructors and admins each sign in on their own address: `http://localhost:3000`, `http://instructor.localhost:3000` and `http://admin.localhost:3000`. `UI_URL`, `UI_INSTRUCTOR_URL` and `UI_ADMIN_URL` must have the same values as in the API. Without them, no page opens.
 
 ```bash
 npm install

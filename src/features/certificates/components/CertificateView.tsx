@@ -12,6 +12,7 @@ import { CertificateSheet } from "@/features/certificates/components/Certificate
 import { useCopyText } from "@/hooks/useCopyText";
 import { useMessages } from "@/i18n/LanguageProvider";
 import type { CertificateResult } from "@/lib/certificate";
+import { useSite } from "@/providers/SiteProvider";
 import type { Certificate } from "@/utils/certificateSchema";
 import { certificateRoute } from "@/utils/constants";
 
@@ -114,13 +115,14 @@ function ValidCertificate({ certificate }: { certificate: Certificate }) {
 function CopyLinkButton({ code }: { code: string }) {
   const { certificate: texts } = useMessages();
   const copyText = useCopyText();
+  const { addresses } = useSite();
 
   return (
     <Button
       type="button"
       variant="outline"
       onClick={() =>
-        copyText(`${window.location.origin}${certificateRoute(code)}`)
+        copyText(`${addresses.student}${certificateRoute(code)}`)
       }
     >
       <Link2 className="h-4 w-4" aria-hidden />

@@ -14,7 +14,10 @@ type GuardedLinkProps = Omit<
   onLeave?: () => void;
 };
 
-/** Asks before it leaves a page with unsaved changes. */
+/**
+ * Asks before it leaves a page with unsaved changes. Next.js leaves links to another
+ * site to the browser, which then asks in its own dialog (see LeaveGuard).
+ */
 export function GuardedLink({ href, onLeave, ...props }: GuardedLinkProps) {
   const router = useRouter();
   const requestLeave = useUnsavedStore((state) => state.requestLeave);

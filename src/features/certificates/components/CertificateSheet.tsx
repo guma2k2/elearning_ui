@@ -1,6 +1,6 @@
 import { QRCodeSVG } from "qrcode.react";
-import { useHasMounted } from "@/hooks/useHasMounted";
 import { useMessages } from "@/i18n/LanguageProvider";
+import { useSite } from "@/providers/SiteProvider";
 import type { Certificate } from "@/utils/certificateSchema";
 import { cn } from "@/utils/cn";
 import { certificateRoute } from "@/utils/constants";
@@ -24,11 +24,9 @@ export function CertificateSheet({
   const { certificate: texts } = useMessages();
   const { code, studentName, courseTitle, instructorName, issuedAt } =
     certificate;
-  // Only the browser knows the address under which people reach the website.
-  const address = useHasMounted()
-    ? `${window.location.origin}${certificateRoute(code)}`
-    : null;
-  const addressStart = address?.slice(0, -code.length);
+  // Also on the staff sites, which are not meant for people who check a certificate.
+  const address = `${useSite().addresses.student}${certificateRoute(code)}`;
+  const addressStart = address.slice(0, -code.length);
 
   return (
     <>
@@ -71,27 +69,25 @@ export function CertificateSheet({
               />
               <SheetFact name={texts.code} value={code} />
             </dl>
-            {address && (
-              <div className="flex flex-col items-center gap-3 sm:flex-row-reverse sm:text-right">
-                <QRCodeSVG
-                  value={address}
-                  title={texts.qrCode}
-                  size={104}
-                  marginSize={2}
-                  bgColor="#ffffff"
-                  fgColor="#000000"
-                  className="shrink-0"
-                />
-                <p className="max-w-64 text-xs [overflow-wrap:anywhere]">
-                  <span className="block text-muted-foreground">
-                    {texts.checkAt}
-                  </span>
-                  {addressStart}
-                  <wbr />
-                  <span className="inline-block">{code}</span>
-                </p>
-              </div>
-            )}
+            <div className="flex flex-col items-center gap-3 sm:flex-row-reverse sm:text-right">
+              <QRCodeSVG
+                value={address}
+                title={texts.qrCode}
+                size={104}
+                marginSize={2}
+                bgColor="#ffffff"
+                fgColor="#000000"
+                className="shrink-0"
+              />
+              <p className="max-w-64 text-xs [overflow-wrap:anywhere]">
+                <span className="block text-muted-foreground">
+                  {texts.checkAt}
+                </span>
+                {addressStart}
+                <wbr />
+                <span className="inline-block">{code}</span>
+              </p>
+            </div>
           </div>
         </div>
       </article>
