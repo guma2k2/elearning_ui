@@ -444,6 +444,10 @@ export const vi: Messages = {
         title: "Google hoặc GitHub chưa xác minh email của bạn",
         text: "Hãy xác minh email ở đó trước, hoặc đăng nhập bằng email và mật khẩu.",
       },
+      invalid_site: {
+        title: "Không thể đăng nhập tại địa chỉ này",
+        text: "Hãy mở trang web bằng địa chỉ thường dùng.",
+      },
       invalid_oauth_state: {
         title: "Lần đăng nhập này mất quá nhiều thời gian",
         text: "Vui lòng bắt đầu lại.",
@@ -1907,6 +1911,8 @@ export const vi: Messages = {
     invalid_token: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     unauthorized: "Bạn không có quyền thực hiện thao tác này.",
     auth_error: "Email hoặc mật khẩu không đúng.",
+    invalid_site:
+      "Không thể thực hiện tại địa chỉ này. Hãy mở trang web bằng địa chỉ thường dùng.",
     user_email_duplicated: "Email này đã được sử dụng.",
     account_not_verified: "Tài khoản này chưa được xác minh.",
     account_already_verified: "Tài khoản này đã được xác minh.",

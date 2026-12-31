@@ -4,6 +4,7 @@ import { readBackendResponse } from "@/lib/backendResponse";
 import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
 import { toLoginClientResponse } from "@/lib/loginResult";
+import { getSiteHeaders } from "@/lib/siteOrigin";
 import { API_ERROR_CODES } from "@/types/api";
 
 const loginBodySchema = z.object({
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest) {
     method: "POST",
     headers: {
       ...getClientHeaders(request),
+      ...getSiteHeaders(request),
       "Content-Type": "application/json",
     },
     body: JSON.stringify(parsed.data),

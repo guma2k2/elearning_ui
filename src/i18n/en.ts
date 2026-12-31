@@ -461,6 +461,10 @@ export const en = {
         title: "Google or GitHub has not verified your email",
         text: "Verify it there first, or sign in with your email and password.",
       },
+      invalid_site: {
+        title: "Sign-in doesn't work at this address",
+        text: "Open the website at its usual address.",
+      },
       invalid_oauth_state: {
         title: "This sign-in took too long",
         text: "Please start again.",
@@ -1940,6 +1944,8 @@ export const en = {
     invalid_token: "Your session has expired. Please sign in again.",
     unauthorized: "You do not have permission to do this.",
     auth_error: "Incorrect email or password.",
+    invalid_site:
+      "This doesn't work at this address. Open the website at its usual address.",
     user_email_duplicated: "This email is already in use.",
     account_not_verified: "This account is not verified yet.",
     account_already_verified: "This account is already verified.",

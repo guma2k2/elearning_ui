@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { readBackendResponse, toClientResponse } from "@/lib/backendResponse";
 import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
+import { getSiteHeaders } from "@/lib/siteOrigin";
 
 interface RouteContext {
   params: Promise<{ provider: string }>;
@@ -12,7 +13,10 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   const { BACKEND_URL } = getServerEnv();
   const upstream = await fetch(
     `${BACKEND_URL}/auth/social-login/${encodeURIComponent(provider)}`,
-    { headers: getClientHeaders(request), cache: "no-store" }
+    {
+      headers: { ...getClientHeaders(request), ...getSiteHeaders(request) },
+      cache: "no-store",
+    }
   );
 
   const response = toClientResponse(await readBackendResponse(upstream));
