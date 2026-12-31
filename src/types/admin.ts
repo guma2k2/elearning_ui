@@ -183,6 +183,10 @@ export interface AdminOrder extends Order {
   reasonFailed: string | null;
 }
 
+export interface MediaStorage {
+  maxVideoMb: number;
+}
+
 export interface VideoUpload {
   id: string;
   uploadUrl: string;

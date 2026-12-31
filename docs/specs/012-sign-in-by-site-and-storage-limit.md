@@ -32,7 +32,7 @@ All three are the same website, running once.
 - On the wrong site, a correct password gets the same `auth_error` as a wrong one. It counts as a failed try, and the lock is shared by all sites.
 - Existing sessions stay valid. No other request needs the header, also not the code of the two-step sign-in.
 - All videos, images and files share one limit, 50 GB by default. When it is reached, every upload returns `media_storage_full`, also a profile photo.
-- A video can have 250 MB by default, instead of 2 GB. Admins can change both limits. Only admins can read them.
+- A video can have 250 MB by default, instead of 2 GB. Admins can change both limits. Instructors can read them.
 - Unused images and files are deleted after 1 day. The website saves an image right after uploading it, so nothing has to change for this.
 
 ### What is wrong today
@@ -50,7 +50,7 @@ All three are the same website, running once.
 | Which pages do the staff sites have? | Only the staff area, sign-in, the lesson preview and certificate pages. Student pages lead to the student site |
 | What happens to `/admin/...` on the student site? | Signed-in staff are sent to the same page on their own site and sign in there once more |
 | Does the student sign-in page mention the other sites? | Only the instructor site, always, for everyone |
-| How do instructors learn the video limit? | Not at all for now. The hint has no number, and the API refuses a video that is too big before the upload starts |
+| How do instructors learn the video limit? | The upload field shows it. Changed on 2027-01-01, because instructors can now read the setting (elearning_api pull request 162) |
 
 ## Do
 
@@ -65,7 +65,7 @@ All three are the same website, running once.
 - Don't take the site from the request body, the address's parameters or a header that the browser can set for this purpose.
 - Don't share the sign-in cookies between the sites.
 - Don't rename `/admin/...` pages, and don't build separate apps.
-- Don't check the storage limit in the browser before an upload.
+- Don't check the total storage limit in the browser before an upload. The largest video is checked (rule 17).
 - Don't show the storage in use per person, course or type. The API has only the total.
 - Don't add npm packages.
 
@@ -107,10 +107,10 @@ All three are the same website, running once.
 
 ### D. Uploads
 
-17. The hint of the video field says "MP4 or WebM", without a size. The browser checks only the type.
-18. If the video is too big, the field says "This video is too big. Compress it or split the lesson." Nothing has been uploaded at that point.
+17. The hint of the video field names the current limit, such as "MP4 or WebM, up to 250 MB". The browser checks the type and this limit. Before it refuses a video for its size, it loads the limit again, so a raised limit counts without a reload. If the limit can't be loaded, the hint has no size and only the type is checked.
+18. If the video is too big, the field says "This video is larger than 250 MB. Compress it or split the lesson.", with the current limit. If only the API refuses it, the field says "This video is too big. Compress it or split the lesson.", and the hint gets the new limit. Nothing has been uploaded at that point.
 19. If the storage is full, each upload says "The storage of the website is full, so nothing can be uploaded right now. Please tell an admin." This applies to videos, course covers and profile photos.
-20. After such a refusal, everything typed is still there, and the old video, cover or photo stays. The person can save the rest without the new file.
+20. After such a refusal, everything typed is still there, and the old video, cover or photo stays. The person can save the rest without the new file: a chosen cover or photo is dropped, so the next save leaves it out.
 21. Images keep their limit of 5 MB and the check in the browser.
 
 ### E. Admins: Storage settings
@@ -156,7 +156,7 @@ All three are the same website, running once.
 - **Development:** browsers open `*.localhost` without a change to the hosts file, and this Next.js version allows it in `next dev`.
 - **Rule 15:** `CertificateSheet` and `CertificateView` use `window.location.origin` today.
 - **Rule 14:** the links are in `AdminSidebar` and `AccountMenu`. `forbidden` and `not-found` lead to `/`, which rule 11 covers.
-- **Rule 17:** `FileUpload` requires `maxSizeMb`, and `VideoField` is its only user. Remove `MAX_VIDEO_MB`.
+- **Rule 17:** `VideoField` checks the limit, because replacing a video doesn't use `FileUpload`. `MAX_VIDEO_MB` and `maxSizeMb` are gone.
 - **Rule 19:** `VideoField`, the course page form and the profile forms show errors through `getApiErrorMessage`, so a text in `apiErrors` is enough. Check that each one really shows it.
 - **Rule 18:** `max_upload_size_exceeded` has the text "This file is too big." for all files. The video field needs its own.
 - **Rules 22 to 30:** follow `SignInLockCard`. `usedBytes` is in the API's answer but must not be sent back, and it must not count as a field in `hasChanges`.
@@ -214,10 +214,12 @@ Checked in the browser against a fake API. The points marked "real API" need the
 
 **PR 3**
 
-- [ ] A video of 300 MB is sent to the API for a link, refused, and no byte is uploaded. The message is the one of rule 18.
+- [ ] With a limit of 250 MB, a video of 300 MB is refused without a request for a link, and exactly 250 MB is accepted.
+- [ ] The limit is lowered after the page was opened: the API refuses the video, no byte is uploaded, and the message is the one of rule 18.
+- [ ] The limit can't be loaded: a video can still be uploaded.
 - [ ] After an admin raises the limit, the same video can be uploaded without a reload. (real API)
 - [ ] With a full storage, a video, a cover, a student's photo and a staff photo each show the message of rule 19. Text typed in the same form is still there and can be saved without the file.
-- [ ] The number "2 GB" is nowhere on the website.
+- [ ] The fixed limit "2 GB" is gone.
 
 **PR 3: two things at the same time**
 

@@ -28,7 +28,6 @@ export const vi: Messages = {
     choose: "Chọn tệp",
     orDrop: "hoặc thả tệp vào đây",
     wrongType: "Loại tệp này không được hỗ trợ.",
-    tooBig: (megabytes) => `Tệp không được lớn hơn ${megabytes} MB.`,
     remove: (name) => `Bỏ ${name}`,
     uploading: (name) => `Đang tải lên ${name}`,
   },
@@ -1850,8 +1849,12 @@ export const vi: Messages = {
     saveQuiz: "Lưu bài kiểm tra",
     video: "Video",
     videoOptional: "Video (không bắt buộc)",
-    videoHint: "MP4 hoặc WebM, tối đa 2 GB",
-    videoRefused: "Hãy chọn video MP4 hoặc WebM tối đa 2 GB.",
+    videoHint: "MP4 hoặc WebM",
+    videoHintWithLimit: (limit) => `MP4 hoặc WebM, tối đa ${limit}`,
+    videoWrongType: "Hãy chọn video MP4 hoặc WebM.",
+    videoTooBig: "Video này quá lớn. Hãy nén video hoặc chia nhỏ bài học.",
+    videoAboveLimit: (limit) =>
+      `Video này lớn hơn ${limit}. Hãy nén video hoặc chia nhỏ bài học.`,
     videoPrivate: "Chỉ học viên của khóa học này xem được.",
     videoReplace: "Thay video",
     videoRemove: "Gỡ video",
@@ -1989,6 +1992,8 @@ export const vi: Messages = {
       "Video chưa được lưu xong. Hãy thử lại sau giây lát.",
     media_type_not_allowed: "Loại tệp này không được phép.",
     max_upload_size_exceeded: "Tệp này quá lớn.",
+    media_storage_full:
+      "Bộ nhớ của trang web đã đầy nên hiện không thể tải tệp lên. Vui lòng báo cho quản trị viên.",
     coupon_code_duplicated: "Một mã giảm giá khác đã dùng mã này.",
     coupon_invalid_date_range:
       "Thời điểm kết thúc phải sau thời điểm bắt đầu.",

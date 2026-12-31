@@ -41,8 +41,6 @@ export const en = {
     choose: "Choose a file",
     orDrop: "or drop it here",
     wrongType: "This file type isn't supported.",
-    tooBig: (megabytes: number) =>
-      `The file must be ${megabytes} MB or smaller.`,
     remove: (name: string) => `Remove ${name}`,
     uploading: (name: string) => `Uploading ${name}`,
   },
@@ -1883,8 +1881,12 @@ export const en = {
     saveQuiz: "Save quiz",
     video: "Video",
     videoOptional: "Video (optional)",
-    videoHint: "MP4 or WebM, up to 2 GB",
-    videoRefused: "Choose an MP4 or WebM video of at most 2 GB.",
+    videoHint: "MP4 or WebM",
+    videoHintWithLimit: (limit: string) => `MP4 or WebM, up to ${limit}`,
+    videoWrongType: "Choose an MP4 or WebM video.",
+    videoTooBig: "This video is too big. Compress it or split the lesson.",
+    videoAboveLimit: (limit: string) =>
+      `This video is larger than ${limit}. Compress it or split the lesson.`,
     videoPrivate: "Only students of this course can watch it.",
     videoReplace: "Replace",
     videoRemove: "Remove",
@@ -2023,6 +2025,8 @@ export const en = {
       "The video has not arrived in the storage yet. Try again in a moment.",
     media_type_not_allowed: "This file type is not allowed.",
     max_upload_size_exceeded: "This file is too big.",
+    media_storage_full:
+      "The storage of the website is full, so nothing can be uploaded right now. Please tell an admin.",
     coupon_code_duplicated: "Another coupon has this code.",
     coupon_invalid_date_range: "The end must be after the start.",
     coupon_has_orders:
