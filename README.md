@@ -6,7 +6,9 @@ Web interface for an online learning platform: students find, buy and take cours
 
 ## Running the project
 
-Requires Node.js 22 or later and a running backend. Set the backend URL in `.env` with the `BACKEND_URL` variable.
+Requires Node.js 22 or later and a running backend. Copy the variables of [.env.example](.env.example) into `.env`.
+
+Students, instructors and admins each sign in on their own address: `http://localhost:3000`, `http://instructor.localhost:3000` and `http://admin.localhost:3000`. `UI_URL`, `UI_INSTRUCTOR_URL` and `UI_ADMIN_URL` must have the same values as in the API.
 
 ```bash
 npm install

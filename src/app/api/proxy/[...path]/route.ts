@@ -8,8 +8,10 @@ import {
 } from "@/lib/backendResponse";
 import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
+import { getSiteHeaders } from "@/lib/siteOrigin";
 
 const PROXY_PREFIX = "/api/proxy";
+const REGISTER_PATH = "/auth/register";
 
 async function readRequestBody(
   request: NextRequest
@@ -28,9 +30,13 @@ async function readRequestBody(
 async function forwardRequest(request: NextRequest): Promise<Response> {
   const { BACKEND_URL } = getServerEnv();
   const { pathname, search } = request.nextUrl;
-  const targetUrl = `${BACKEND_URL}${pathname.slice(PROXY_PREFIX.length)}${search}`;
+  const path = pathname.slice(PROXY_PREFIX.length);
+  const targetUrl = `${BACKEND_URL}${path}${search}`;
 
-  const headers = new Headers(getClientHeaders(request));
+  const headers = new Headers({
+    ...getClientHeaders(request),
+    ...(path === REGISTER_PATH && getSiteHeaders(request)),
+  });
   const contentType = request.headers.get("content-type");
   if (contentType) {
     headers.set("content-type", contentType);

@@ -5,6 +5,7 @@ import { readBackendResponse, toSnakeCase } from "@/lib/backendResponse";
 import { getClientHeaders } from "@/lib/clientHeaders";
 import { getServerEnv } from "@/lib/env";
 import { toLoginClientResponse } from "@/lib/loginResult";
+import { getSiteHeaders } from "@/lib/siteOrigin";
 import { API_ERROR_CODES } from "@/types/api";
 import { OAUTH_STATE_COOKIE, SOCIAL_PROVIDERS } from "@/utils/constants";
 
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
 
   const headers = new Headers({
     ...getClientHeaders(request),
+    ...getSiteHeaders(request),
     "Content-Type": "application/json",
   });
   if (state) {
