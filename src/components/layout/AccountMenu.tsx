@@ -20,11 +20,17 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/DropdownMenu";
 import { useMessages } from "@/i18n/LanguageProvider";
+import { useSite } from "@/providers/SiteProvider";
 import { authBffClient } from "@/services/axiosClient";
 import { useAuthStore } from "@/store/authStore";
 import { useUnsavedStore } from "@/store/unsavedStore";
 import type { AuthUser } from "@/types/auth";
-import { ADMIN_ROUTES, ROUTES, isAdminRole } from "@/utils/constants";
+import {
+  ADMIN_ROUTES,
+  ROUTES,
+  getSiteForRole,
+  isAdminRole,
+} from "@/utils/constants";
 
 interface AccountMenuProps {
   user: AuthUser;
@@ -43,6 +49,9 @@ export function AccountMenu({
   const { header } = useMessages();
   const name = `${user.firstName} ${user.lastName}`;
   const isStaff = isAdminRole(user.role);
+  const { addresses } = useSite();
+  // Staff can still be signed in on the student site, which has no staff area.
+  const staffSite = addresses[getSiteForRole(user.role)];
 
   const logoutMutation = useMutation({
     mutationFn: () => authBffClient.post("/logout"),
@@ -73,7 +82,9 @@ export function AccountMenu({
       }
     >
       <DropdownMenuItem asChild>
-        <GuardedLink href={isStaff ? ADMIN_ROUTES.PROFILE : ROUTES.PROFILE}>
+        <GuardedLink
+          href={isStaff ? `${staffSite}${ADMIN_ROUTES.PROFILE}` : ROUTES.PROFILE}
+        >
           <User className="h-4 w-4" />
           {header.profile}
         </GuardedLink>
@@ -81,12 +92,12 @@ export function AccountMenu({
       {isStaff ? (
         <DropdownMenuItem asChild>
           {isInStaffArea ? (
-            <GuardedLink href={ROUTES.HOME}>
+            <GuardedLink href={addresses.student}>
               <Eye className="h-4 w-4" />
               {header.goToWebsite}
             </GuardedLink>
           ) : (
-            <GuardedLink href={ROUTES.ADMIN}>
+            <GuardedLink href={`${staffSite}${ROUTES.ADMIN}`}>
               <ShieldCheck className="h-4 w-4" />
               {header.admin}
             </GuardedLink>

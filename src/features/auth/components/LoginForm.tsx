@@ -15,8 +15,9 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/authSchemas";
 import { useMessages } from "@/i18n/LanguageProvider";
+import { useSite } from "@/providers/SiteProvider";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
-import { ROUTES, withRedirect } from "@/utils/constants";
+import { ROUTES, SITES, withRedirect } from "@/utils/constants";
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -27,7 +28,13 @@ interface LoginFormProps {
 export function LoginForm({ redirectTo, returnedErrorCode }: LoginFormProps) {
   const messages = useMessages();
   const { auth, common } = messages;
+  const { site, addresses } = useSite();
+  const isStudentSite = site === SITES.STUDENT;
   const loginMutation = useLoginMutation(redirectTo);
+
+  const staffPage = redirectTo?.startsWith(ROUTES.ADMIN)
+    ? redirectTo
+    : undefined;
 
   const { control, handleSubmit, resetField } = useForm<LoginFormValues>({
     resolver: zodResolver(createLoginSchema(messages)),
@@ -40,15 +47,27 @@ export function LoginForm({ redirectTo, returnedErrorCode }: LoginFormProps) {
 
   return (
     <AuthCard
-      title={common.signIn}
-      text={auth.signInText}
+      title={auth.signInTitles[site]}
+      text={isStudentSite ? auth.signInText : auth.staffSignInText}
       footer={
-        <>
-          {auth.newHere}{" "}
-          <AuthLink href={withRedirect(ROUTES.REGISTER, redirectTo)}>
-            {auth.createAccount}
-          </AuthLink>
-        </>
+        isStudentSite ? (
+          <>
+            {auth.newHere}{" "}
+            <AuthLink href={withRedirect(ROUTES.REGISTER, redirectTo)}>
+              {auth.createAccount}
+            </AuthLink>
+            <span className="mt-2 block">
+              {auth.areYouInstructor}{" "}
+              <AuthLink
+                href={`${addresses.instructor}${withRedirect(ROUTES.LOGIN, staffPage)}`}
+              >
+                {auth.signInHere}
+              </AuthLink>
+            </span>
+          </>
+        ) : (
+          auth.staffForgotPassword
+        )
       }
     >
       {loginMutation.isError ? (
@@ -81,9 +100,11 @@ export function LoginForm({ redirectTo, returnedErrorCode }: LoginFormProps) {
             label={auth.password}
             autoComplete="current-password"
             labelAction={
-              <AuthLink href={ROUTES.FORGOT_PASSWORD}>
-                {auth.forgotLink}
-              </AuthLink>
+              isStudentSite && (
+                <AuthLink href={ROUTES.FORGOT_PASSWORD}>
+                  {auth.forgotLink}
+                </AuthLink>
+              )
             }
           />
           <SubmitButton isPending={loginMutation.isPending}>
@@ -92,7 +113,7 @@ export function LoginForm({ redirectTo, returnedErrorCode }: LoginFormProps) {
         </FieldGroup>
       </form>
 
-      <SocialSignIn />
+      {isStudentSite && <SocialSignIn />}
     </AuthCard>
   );
 }

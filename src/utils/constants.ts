@@ -8,6 +8,17 @@ export type Role = (typeof ROLES)[keyof typeof ROLES];
 
 export const ADMIN_ROLES: readonly string[] = [ROLES.ADMIN, ROLES.INSTRUCTOR];
 
+export const SITES = {
+  STUDENT: "student",
+  INSTRUCTOR: "instructor",
+  ADMIN: "admin",
+} as const;
+
+export type Site = (typeof SITES)[keyof typeof SITES];
+
+/** Without a slash at the end. */
+export type SiteAddresses = Record<Site, string>;
+
 export const AUTH_COOKIES = {
   TOKEN: "auth_token",
   ROLE: "auth_role",
@@ -30,6 +41,8 @@ export const ROUTES = {
   LOGIN: "/login",
   LOGIN_CODE: "/login/code",
   REGISTER: "/register",
+  VERIFY: "/verify",
+  OAUTH: "/oauth",
   FORGOT_PASSWORD: "/forgotpassword",
   FORBIDDEN: "/forbidden",
   ADMIN: "/admin",
@@ -55,6 +68,25 @@ export const GUEST_ONLY_PATHS = [
   ROUTES.LOGIN,
   ROUTES.LOGIN_CODE,
   ROUTES.REGISTER,
+] as const;
+
+/** The other pages are only on the student site, except for the lesson page. */
+export const STAFF_SITE_PREFIXES = [
+  ROUTES.ADMIN,
+  ROUTES.LOGIN,
+  ROUTES.FORBIDDEN,
+  ROUTES.CERTIFICATES,
+] as const;
+
+/** The route that leads to the page after it, on the student site. */
+export const STUDENT_SITE_REDIRECT = "/api/student-site";
+
+/** On the staff sites, these open the sign-in page. Only students can use them. */
+export const STUDENT_SIGN_IN_PREFIXES = [
+  ROUTES.REGISTER,
+  ROUTES.VERIFY,
+  ROUTES.FORGOT_PASSWORD,
+  ROUTES.OAUTH,
 ] as const;
 
 export const LEARNING_ROUTE_PATTERN = /^\/course\/[^/]+\/learning(\/|$)/;
@@ -229,6 +261,18 @@ export function isAdminRole(role: string | undefined): boolean {
   return role !== undefined && ADMIN_ROLES.includes(role);
 }
 
+/** Where an account with this role signs in. */
+export function getSiteForRole(role: string): Site {
+  switch (role) {
+    case ROLES.ADMIN:
+      return SITES.ADMIN;
+    case ROLES.INSTRUCTOR:
+      return SITES.INSTRUCTOR;
+    default:
+      return SITES.STUDENT;
+  }
+}
+
 export function getHomeRouteForRole(role: string | undefined): string {
   return isAdminRole(role) ? ROUTES.ADMIN : ROUTES.HOME;
 }
@@ -251,7 +295,7 @@ export function withRedirect(route: string, redirectTo?: string): string {
 
 export function verifyEmailRoute(email: string, redirectTo?: string): string {
   return withRedirect(
-    `/verify/${encodeURIComponent(email)}/register`,
+    `${ROUTES.VERIFY}/${encodeURIComponent(email)}/register`,
     redirectTo
   );
 }
