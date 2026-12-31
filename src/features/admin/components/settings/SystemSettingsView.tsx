@@ -1,13 +1,20 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Bell, Percent, ShieldCheck, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  HardDrive,
+  Percent,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
 import { LeaveGuard } from "@/components/LeaveGuard";
 import { SideNav } from "@/components/settings/SideNav";
 import { NotificationSettingsCard } from "@/features/admin/components/settings/NotificationSettingsCard";
 import { PasswordPolicyCard } from "@/features/admin/components/settings/PasswordPolicyCard";
 import { RevenueShareCard } from "@/features/admin/components/settings/RevenueShareCard";
 import { SignInLockCard } from "@/features/admin/components/settings/SignInLockCard";
+import { StorageCard } from "@/features/admin/components/settings/StorageCard";
 import {
   SYSTEM_SETTINGS_GROUPS,
   findSystemSettingsGroup,
@@ -21,6 +28,7 @@ const GROUP_ICONS: Record<SystemSettingsGroup, LucideIcon> = {
   security: ShieldCheck,
   share: Percent,
   notifications: Bell,
+  storage: HardDrive,
 };
 
 export function SystemSettingsView() {
@@ -67,6 +75,9 @@ export function SystemSettingsView() {
           </div>
           <div hidden={openGroup !== "notifications"}>
             <NotificationSettingsCard />
+          </div>
+          <div hidden={openGroup !== "storage"}>
+            <StorageCard />
           </div>
         </div>
       </div>

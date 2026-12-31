@@ -3,18 +3,29 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { axiosClient } from "@/services/axiosClient";
 import type {
+  MediaStorage,
+  MediaStorageLimits,
   NotificationSettings,
   PasswordPolicySettings,
   RevenueShareSettings,
   SignInLockSettings,
 } from "@/types/admin";
-import { PASSWORD_POLICY_QUERY_KEY } from "@/utils/constants";
+import {
+  MEDIA_STORAGE_QUERY_KEY,
+  PASSWORD_POLICY_QUERY_KEY,
+} from "@/utils/constants";
 
 interface SettingsGroups {
   "password-policy": PasswordPolicySettings;
   "account-lockout": SignInLockSettings;
   "revenue-share": RevenueShareSettings;
   notifications: NotificationSettings;
+  "media-storage": MediaStorage;
+}
+
+/** What is sent to save a group. The storage in use can only be read. */
+interface SettingsChanges extends Omit<SettingsGroups, "media-storage"> {
+  "media-storage": MediaStorageLimits;
 }
 
 const settingsKey = (group: keyof SettingsGroups) =>
@@ -42,7 +53,7 @@ export function useSaveSettingsMutation<TGroup extends keyof SettingsGroups>(
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (settings: SettingsGroups[TGroup]) => {
+    mutationFn: async (settings: SettingsChanges[TGroup]) => {
       const response = await axiosClient.put<SettingsGroups[TGroup]>(
         `/admin/settings/${group}`,
         settings
@@ -55,6 +66,12 @@ export function useSaveSettingsMutation<TGroup extends keyof SettingsGroups>(
         // Forms for a new password in this tab must use the new rules.
         void queryClient.invalidateQueries({
           queryKey: PASSWORD_POLICY_QUERY_KEY,
+        });
+      }
+      if (group === "media-storage") {
+        // The lesson editor in this tab must show the new video limit.
+        void queryClient.invalidateQueries({
+          queryKey: MEDIA_STORAGE_QUERY_KEY,
         });
       }
     },

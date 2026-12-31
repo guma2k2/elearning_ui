@@ -1580,11 +1580,13 @@ export const en = {
         security: "Security policy",
         share: "Revenue share",
         notifications: "Notifications",
+        storage: "Storage",
       },
       groupTexts: {
         security: "Password and sign-in rules for everyone.",
         share: "How the money of each sale is divided.",
         notifications: "Messages that the website sends by itself.",
+        storage: "Space for videos, images and files.",
       },
       loadFailed: "Unable to load these settings",
       wholeNumber: (min: number, max: number) =>
@@ -1663,6 +1665,20 @@ export const en = {
             receiver: "To all admins",
           },
         },
+      },
+      storage: {
+        title: "Storage",
+        text: "One limit for all videos, images and files of the website.",
+        usage: (used: string, total: string) => `${used} of ${total} used`,
+        hint: "Images and files from before this limit are not counted, so the real storage can be higher. Uploads that nobody uses count until they are deleted after about a day.",
+        fullTitle: "The storage is full",
+        fullText: "Nobody can upload anything until there is space again.",
+        total: "Total storage",
+        largestVideo: "Largest video",
+        videoAboveTotal: "This must not be more than the total storage.",
+        belowUsedTitle: "This leaves no space for uploads",
+        belowUsedText:
+          "Nothing is deleted, but nobody can upload until there is space again.",
       },
     },
     certificates: {

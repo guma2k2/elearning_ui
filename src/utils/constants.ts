@@ -100,6 +100,8 @@ export const MY_LEARNING_QUERY_KEY = ["student", "my-learning"] as const;
 
 export const PASSWORD_POLICY_QUERY_KEY = ["password-policy"] as const;
 
+export const MEDIA_STORAGE_QUERY_KEY = ["media-storage"] as const;
+
 export const TWO_STEP_QUERY_KEY = ["two-step"] as const;
 
 /** Start of the keys of all questions on the lesson page. */

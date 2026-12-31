@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MEDIA_STORAGE_QUERY_KEY } from "@/features/teach/api/mediaStorageApi";
 import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
+import { MEDIA_STORAGE_QUERY_KEY } from "@/utils/constants";
 import { readVideoDuration, uploadVideo } from "@/utils/media";
 
 export interface UploadedVideo {
