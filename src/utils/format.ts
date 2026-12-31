@@ -13,6 +13,15 @@ export function formatCurrency(price: number): string {
   return currencyFormatter.format(price);
 }
 
+export const BYTES_PER_GB = 1024 ** 3;
+
+/** Such as "12.4 GB", or "340 MB" below 1 GB. Rounds down, so that only a full storage looks full. */
+export function formatBytes(bytes: number, language: Language): string {
+  return bytes >= BYTES_PER_GB
+    ? `${(Math.floor((bytes / BYTES_PER_GB) * 10) / 10).toLocaleString(language)} GB`
+    : `${Math.floor(bytes / 1024 ** 2)} MB`;
+}
+
 /** Such as "250 MB" or "2 GB". */
 export function formatMegabytes(megabytes: number): string {
   return megabytes % 1024 === 0 ? `${megabytes / 1024} GB` : `${megabytes} MB`;

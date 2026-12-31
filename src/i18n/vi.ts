@@ -1538,11 +1538,13 @@ export const vi: Messages = {
         security: "Chính sách bảo mật",
         share: "Chia doanh thu",
         notifications: "Thông báo",
+        storage: "Dung lượng lưu trữ",
       },
       groupTexts: {
         security: "Quy tắc mật khẩu và đăng nhập cho mọi người.",
         share: "Cách chia tiền của mỗi lượt bán.",
         notifications: "Những tin mà trang web tự động gửi.",
+        storage: "Dung lượng cho video, hình ảnh và tệp.",
       },
       loadFailed: "Không thể tải các cài đặt này",
       wholeNumber: (min, max) => `Nhập một số nguyên từ ${min} đến ${max}.`,
@@ -1620,6 +1622,20 @@ export const vi: Messages = {
             receiver: "Gửi cho tất cả quản trị viên",
           },
         },
+      },
+      storage: {
+        title: "Dung lượng lưu trữ",
+        text: "Một giới hạn chung cho mọi video, hình ảnh và tệp của trang web.",
+        usage: (used, total) => `Đã dùng ${used} trên ${total}`,
+        hint: "Hình ảnh và tệp có từ trước khi đặt giới hạn này không được tính, nên dung lượng thực tế có thể cao hơn. Tệp tải lên mà không ai dùng vẫn được tính cho đến khi bị xóa sau khoảng một ngày.",
+        fullTitle: "Dung lượng lưu trữ đã đầy",
+        fullText: "Không ai có thể tải tệp lên cho đến khi có chỗ trống.",
+        total: "Tổng dung lượng",
+        largestVideo: "Dung lượng tối đa của video",
+        videoAboveTotal: "Số này không được lớn hơn tổng dung lượng.",
+        belowUsedTitle: "Sẽ không còn chỗ để tải tệp lên",
+        belowUsedText:
+          "Không có gì bị xóa, nhưng không ai có thể tải tệp lên cho đến khi có chỗ trống.",
       },
     },
     certificates: {
@@ -1993,7 +2009,7 @@ export const vi: Messages = {
     media_type_not_allowed: "Loại tệp này không được phép.",
     max_upload_size_exceeded: "Tệp này quá lớn.",
     media_storage_full:
-      "Bộ nhớ của trang web đã đầy nên hiện không thể tải tệp lên. Vui lòng báo cho quản trị viên.",
+      "Dung lượng lưu trữ của trang web đã đầy nên hiện không thể tải tệp lên. Vui lòng báo cho quản trị viên.",
     coupon_code_duplicated: "Một mã giảm giá khác đã dùng mã này.",
     coupon_invalid_date_range:
       "Thời điểm kết thúc phải sau thời điểm bắt đầu.",

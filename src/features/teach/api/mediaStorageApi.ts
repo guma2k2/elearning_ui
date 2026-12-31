@@ -3,8 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { axiosClient } from "@/services/axiosClient";
 import type { MediaStorage } from "@/types/admin";
-
-export const MEDIA_STORAGE_QUERY_KEY = ["media-storage"] as const;
+import { MEDIA_STORAGE_QUERY_KEY } from "@/utils/constants";
 
 /** Instructors can read it too. Only admins can change it. */
 export function useMediaStorageQuery() {

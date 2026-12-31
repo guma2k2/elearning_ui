@@ -183,8 +183,14 @@ export interface AdminOrder extends Order {
   reasonFailed: string | null;
 }
 
-export interface MediaStorage {
+export interface MediaStorageLimits {
+  /** For all videos, images and files together. */
+  maxTotalGb: number;
   maxVideoMb: number;
+}
+
+export interface MediaStorage extends MediaStorageLimits {
+  usedBytes: number;
 }
 
 export interface VideoUpload {
