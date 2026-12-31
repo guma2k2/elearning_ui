@@ -116,6 +116,10 @@ export function CoursePageForm({ course, isLocked }: CoursePageFormProps) {
                 { shouldFocus: true }
               );
             }
+            // Without the new cover, the rest can still be saved.
+            if (getApiErrorCode(reason) === API_ERROR_CODES.MEDIA_STORAGE_FULL) {
+              setCover(null);
+            }
           },
         }
       )

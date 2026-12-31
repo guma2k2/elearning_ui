@@ -3,8 +3,8 @@ import { axiosClient } from "@/services/axiosClient";
 import type { VideoUpload } from "@/types/admin";
 
 export const VIDEO_TYPES: readonly string[] = ["video/mp4", "video/webm"];
-export const MAX_VIDEO_MB = 2048;
 
+const BYTES_PER_MB = 1024 * 1024;
 const MAX_IMAGE_MB = 5;
 
 /** For the profile photo and the cover of a course. */
@@ -19,14 +19,14 @@ export interface ChosenPhoto {
   url: string;
 }
 
-export function isAllowedVideo({ type, size }: File): boolean {
-  return VIDEO_TYPES.includes(type) && size <= MAX_VIDEO_MB * 1024 * 1024;
+export function isLargerThan({ size }: File, megabytes: number): boolean {
+  return size > megabytes * BYTES_PER_MB;
 }
 
 /** Returns null for a file that is not allowed. */
 export function choosePhoto(file: File): ChosenPhoto | null {
   const isAllowed =
-    PHOTO_TYPES.includes(file.type) && file.size <= MAX_IMAGE_MB * 1024 * 1024;
+    PHOTO_TYPES.includes(file.type) && !isLargerThan(file, MAX_IMAGE_MB);
   return isAllowed ? { file, url: URL.createObjectURL(file) } : null;
 }
 

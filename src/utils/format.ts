@@ -13,6 +13,11 @@ export function formatCurrency(price: number): string {
   return currencyFormatter.format(price);
 }
 
+/** Such as "250 MB" or "2 GB". */
+export function formatMegabytes(megabytes: number): string {
+  return megabytes % 1024 === 0 ? `${megabytes / 1024} GB` : `${megabytes} MB`;
+}
+
 export function formatDuration(seconds: number): string {
   const wholeSeconds = Math.floor(seconds);
   const minutes = Math.floor(wholeSeconds / 60);

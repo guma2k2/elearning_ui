@@ -15,10 +15,9 @@ export interface FileUploadProps {
   hint: string;
   /** Media types, such as "video/mp4". */
   accept: readonly string[];
-  maxSizeMb: number;
   file: File | null;
   onFileChange: (file: File | null) => void;
-  /** Called with a message when a file has the wrong type or is too large. */
+  /** Called with a message when a file has the wrong type. */
   onReject: (message: string) => void;
   /** From 0 to 100 while the file uploads. */
   progress?: number;
@@ -29,7 +28,6 @@ export function FileUpload({
   label,
   hint,
   accept,
-  maxSizeMb,
   file,
   onFileChange,
   onReject,
@@ -45,8 +43,6 @@ export function FileUpload({
     if (!chosen) return;
     if (!accept.includes(chosen.type)) {
       onReject(fileUpload.wrongType);
-    } else if (chosen.size > maxSizeMb * BYTES_PER_MB) {
-      onReject(fileUpload.tooBig(maxSizeMb));
     } else {
       onFileChange(chosen);
     }

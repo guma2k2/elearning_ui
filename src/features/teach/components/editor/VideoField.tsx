@@ -4,11 +4,16 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
 import { FileUpload } from "@/components/ui/FileUpload";
+import { useMediaStorageQuery } from "@/features/teach/api/mediaStorageApi";
 import type { useVideoUpload } from "@/features/teach/hooks/useVideoUpload";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { getApiErrorMessage } from "@/types/api";
-import { formatDuration } from "@/utils/format";
-import { MAX_VIDEO_MB, VIDEO_TYPES, isAllowedVideo } from "@/utils/media";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
+import { formatDuration, formatMegabytes } from "@/utils/format";
+import { VIDEO_TYPES, isLargerThan } from "@/utils/media";
 
 interface VideoFieldProps extends ReturnType<typeof useVideoUpload> {
   hasVideo: boolean;
@@ -33,21 +38,38 @@ export function VideoField({
   cancel,
 }: VideoFieldProps) {
   const { apiErrors, common, editor } = useMessages();
-  const [isRefused, setIsRefused] = useState(false);
+  const { data: storage, refetch: refetchStorage } = useMediaStorageQuery();
+  const [refusal, setRefusal] = useState<string>();
   const isUploading = upload?.status === "running";
 
-  const startAllowed = (file: File | null) => {
+  const isTooBigForApi =
+    upload?.status === "stopped" &&
+    getApiErrorCode(upload.error) === API_ERROR_CODES.MAX_UPLOAD_SIZE_EXCEEDED;
+  const fieldError = refusal ?? (isTooBigForApi ? editor.videoTooBig : undefined);
+
+  const startAllowed = async (file: File | null) => {
     if (!file) return;
-    const isAllowed = isAllowedVideo(file);
-    setIsRefused(!isAllowed);
-    if (isAllowed) void start(file);
+    if (!VIDEO_TYPES.includes(file.type)) {
+      setRefusal(editor.videoWrongType);
+      return;
+    }
+    if (storage && isLargerThan(file, storage.maxVideoMb)) {
+      // An admin may have raised the limit since it was loaded.
+      const { maxVideoMb } = (await refetchStorage()).data ?? storage;
+      if (isLargerThan(file, maxVideoMb)) {
+        setRefusal(editor.videoAboveLimit(formatMegabytes(maxVideoMb)));
+        return;
+      }
+    }
+    setRefusal(undefined);
+    void start(file);
   };
 
   const handleReplace = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
     // Choosing the same file again has to count as a change.
     event.target.value = "";
-    startAllowed(file);
+    void startAllowed(file);
   };
 
   const renderField = () => {
@@ -89,7 +111,7 @@ export function VideoField({
               </div>
             )}
           </div>
-          {isRefused && <FieldError>{editor.videoRefused}</FieldError>}
+          {fieldError && <FieldError>{fieldError}</FieldError>}
         </div>
       );
     }
@@ -97,21 +119,24 @@ export function VideoField({
     return (
       <FileUpload
         label={editor.videoOptional}
-        hint={editor.videoHint}
+        hint={
+          storage
+            ? editor.videoHintWithLimit(formatMegabytes(storage.maxVideoMb))
+            : editor.videoHint
+        }
         accept={VIDEO_TYPES}
-        maxSizeMb={MAX_VIDEO_MB}
         file={isUploading ? upload.file : null}
         progress={isUploading ? upload.progress : undefined}
         onFileChange={startAllowed}
-        onReject={() => setIsRefused(true)}
-        error={isRefused ? editor.videoRefused : undefined}
+        onReject={() => setRefusal(editor.videoWrongType)}
+        error={fieldError}
       />
     );
   };
 
   return (
     <div className="space-y-3">
-      {upload?.status === "stopped" && (
+      {upload?.status === "stopped" && !isTooBigForApi && (
         <Alert
           variant="warning"
           title={editor.uploadStopped}

@@ -11,7 +11,11 @@ import {
 import { FieldGroup } from "@/components/ui/Field";
 import { useSubmitOnce } from "@/hooks/useSubmitOnce";
 import { useMessages } from "@/i18n/LanguageProvider";
-import { getApiErrorMessage } from "@/types/api";
+import {
+  API_ERROR_CODES,
+  getApiErrorCode,
+  getApiErrorMessage,
+} from "@/types/api";
 import type { AuthUser, ProfileUpdate } from "@/types/auth";
 import { splitDate } from "@/utils/format";
 import type { ChosenPhoto } from "@/utils/media";
@@ -79,7 +83,15 @@ export function ProfileSettings({
           ...(gender && { gender }),
           ...(dateOfBirth && splitDate(dateOfBirth)),
         },
-        { onSuccess: () => setChosenPhoto(null) }
+        {
+          onSuccess: () => setChosenPhoto(null),
+          onError: (reason) => {
+            // Without the new photo, the rest can still be saved.
+            if (getApiErrorCode(reason) === API_ERROR_CODES.MEDIA_STORAGE_FULL) {
+              setChosenPhoto(null);
+            }
+          },
+        }
       )
     );
   };

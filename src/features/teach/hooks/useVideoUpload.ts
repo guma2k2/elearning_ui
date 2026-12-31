@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { MEDIA_STORAGE_QUERY_KEY } from "@/features/teach/api/mediaStorageApi";
+import { API_ERROR_CODES, getApiErrorCode } from "@/types/api";
 import { readVideoDuration, uploadVideo } from "@/utils/media";
 
 export interface UploadedVideo {
@@ -14,6 +17,7 @@ type VideoUpload =
 /** Uploads a video as soon as it is chosen. Leaving the form stops it. */
 export function useVideoUpload(onUploaded: (video: UploadedVideo) => void) {
   const [upload, setUpload] = useState<VideoUpload | null>(null);
+  const queryClient = useQueryClient();
   const abortRef = useRef<AbortController | null>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -32,7 +36,14 @@ export function useVideoUpload(onUploaded: (video: UploadedVideo) => void) {
       setUpload(null);
       onUploaded({ id, duration });
     } catch (error) {
-      if (!signal.aborted) setUpload({ status: "stopped", file, error });
+      if (signal.aborted) return;
+      setUpload({ status: "stopped", file, error });
+      if (getApiErrorCode(error) === API_ERROR_CODES.MAX_UPLOAD_SIZE_EXCEEDED) {
+        // An admin has lowered the limit since it was loaded.
+        void queryClient.invalidateQueries({
+          queryKey: MEDIA_STORAGE_QUERY_KEY,
+        });
+      }
     }
   };
 

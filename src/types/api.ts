@@ -58,6 +58,8 @@ export const API_ERROR_CODES = {
   COURSE_UNDER_REVIEW: "course_under_review",
   COURSE_CONTENT_CHANGED: "course_content_changed",
   INVALID_ORDER_STATUS: "invalid_order_status",
+  MAX_UPLOAD_SIZE_EXCEEDED: "max_upload_size_exceeded",
+  MEDIA_STORAGE_FULL: "media_storage_full",
   VIDEO_NOT_FOUND: "video_not_found",
   CATEGORY_NOT_FOUND: "category_not_found",
   CATEGORY_NAME_DUPLICATED: "category_name_duplicated",
