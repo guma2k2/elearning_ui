@@ -997,7 +997,7 @@ export const vi: Messages = {
       categories: "Danh mục",
       students: "Học viên",
       certificates: "Chứng chỉ",
-      staff: "Nhân viên",
+      staff: "Giảng viên",
       settings: "Cài đặt hệ thống",
       profile: "Hồ sơ",
     },
@@ -1509,7 +1509,6 @@ export const vi: Messages = {
       search: "Tìm theo email",
       notFoundText: "Hãy thử email khác.",
       name: "Tên",
-      role: "Vai trò",
       you: "Đây là bạn",
       openProfile: "Mở hồ sơ của bạn",
       active: "Hoạt động",
@@ -1579,7 +1578,7 @@ export const vi: Messages = {
         resetTooLong: "Số này không được dài hơn thời gian khóa.",
         effect: "Điều sẽ xảy ra:",
         onEffect: (tries, minutes) =>
-          `Sau ${tries} lần sai mật khẩu, không ai có thể đăng nhập bằng email này và mật khẩu trong ${minutes} phút. Học viên có thể mở khóa bằng "Quên mật khẩu?", và bạn có thể mở khóa cho từng người trong Học viên hoặc Nhân viên.`,
+          `Sau ${tries} lần sai mật khẩu, không ai có thể đăng nhập bằng email này và mật khẩu trong ${minutes} phút. Học viên có thể mở khóa bằng "Quên mật khẩu?", và bạn có thể mở khóa cho từng người trong Học viên hoặc Giảng viên.`,
         offEffect:
           "Không có khóa, nhưng mọi người vẫn chỉ được thử 10 lần trong 15 phút.",
       },
@@ -1663,15 +1662,14 @@ export const vi: Messages = {
       notFound: "Không tìm thấy học viên nào",
     },
     staff: {
-      loadFailed: "Không thể tải danh sách tài khoản.",
-      none: "Chưa có tài khoản nào",
-      notFound: "Không tìm thấy tài khoản nào",
-      new: "Tài khoản mới",
-      newText: "Dành cho quản trị viên và giảng viên. Học viên tự đăng ký.",
+      loadFailed: "Không thể tải danh sách giảng viên.",
+      none: "Chưa có giảng viên nào",
+      notFound: "Không tìm thấy giảng viên nào",
+      new: "Giảng viên mới",
+      newText: "Học viên tự đăng ký.",
       editTitle: (name) => `Sửa ${name}`,
-      editText: (role) =>
-        `${role}. Khi đổi email hoặc mật khẩu, người này bị đăng xuất trên mọi thiết bị.`,
-      roleHint: "Bạn không thể đổi vai trò sau này.",
+      editText:
+        "Khi đổi email hoặc mật khẩu, người này bị đăng xuất trên mọi thiết bị.",
       genderRequired: "Hãy chọn giới tính.",
       dateOfBirthInvalid: "Hãy chọn một ngày từ năm 1900 đến hôm nay.",
       newPassword: "Mật khẩu mới (để trống nếu không đổi)",

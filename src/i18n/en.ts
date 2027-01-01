@@ -1013,7 +1013,7 @@ export const en = {
       categories: "Categories",
       students: "Students",
       certificates: "Certificates",
-      staff: "Staff",
+      staff: "Instructors",
       settings: "System settings",
       profile: "Profile",
     },
@@ -1549,7 +1549,6 @@ export const en = {
       search: "Search by email",
       notFoundText: "Try another email.",
       name: "Name",
-      role: "Role",
       you: "This is you",
       openProfile: "Open your profile",
       active: "Active",
@@ -1622,7 +1621,7 @@ export const en = {
         resetTooLong: "This must not be longer than the lock.",
         effect: "What happens:",
         onEffect: (tries: number, minutes: number) =>
-          `After ${tries} wrong passwords, nobody can sign in with this email and a password for ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Students can end the lock with "Forgot password?", and you can unlock one person in Students or Staff.`,
+          `After ${tries} wrong passwords, nobody can sign in with this email and a password for ${minutes} ${minutes === 1 ? "minute" : "minutes"}. Students can end the lock with "Forgot password?", and you can unlock one person in Students or Instructors.`,
         offEffect:
           "There is no lock, but people can still try only 10 times in 15 minutes.",
       },
@@ -1707,15 +1706,14 @@ export const en = {
       notFound: "No student found",
     },
     staff: {
-      loadFailed: "Unable to load the accounts.",
-      none: "No accounts yet",
-      notFound: "No account found",
-      new: "New account",
-      newText: "For admins and instructors. Students register themselves.",
+      loadFailed: "Unable to load the instructors.",
+      none: "No instructors yet",
+      notFound: "No instructor found",
+      new: "New instructor",
+      newText: "Students register themselves.",
       editTitle: (name: string) => `Edit ${name}`,
-      editText: (role: string) =>
-        `${role}. A new email or password signs them out on every device.`,
-      roleHint: "You can't change the role later.",
+      editText:
+        "A new email or password signs them out on every device.",
       genderRequired: "Choose a gender.",
       dateOfBirthInvalid: "Choose a date from 1900 until today.",
       newPassword: "New password (leave empty to keep it)",

@@ -86,7 +86,7 @@ The layout for phones is in `project/screens.css`.
 
 ### A. Menu, top bar and all lists
 
-1. The menu has Dashboard, Courses, Reviews, Orders, Coupons, Promotions, Categories, Students, Staff, Profile. Below 1024px it opens from a button.
+1. The menu has Dashboard, Courses, Reviews, Orders, Coupons, Promotions, Categories, Students, Instructors, Profile. Below 1024px it opens from a button.
 2. The top bar is the one of 005, rule 2.
 3. All admin pages follow the language of the admin. Dates, times and periods use the time zone of the account (004, rule 31), also in filters and forms. A form with times names the time zone.
 4. An instructor who opens an admin-only address gets the page "No access".
@@ -182,10 +182,10 @@ The layout for phones is in `project/screens.css`.
 
 ### J. Students and staff
 
-49. Both lists show photo or initials, name, email and status, and are searched by email. The staff list also shows the role.
+49. Both lists show photo or initials, name, email and status, and are searched by email. The staff page is called "Instructors" and asks the API for instructors only (`role=ROLE_INSTRUCTOR`). It shows no role.
 50. "Deactivate" asks first and says that the person is signed out on every device. "Activate" doesn't ask.
 51. The own row says "This is you" and has only "Open your profile".
-52. The form for staff has first and last name (at most 20 each), email (at most 50), role, gender, date of birth and password. The role is only in a new account, with the note that it can't be changed later. The password rules are loaded from the API and checked while typing. When editing, an empty password keeps the old one.
+52. The form for staff has first and last name (at most 20 each), email (at most 50), gender, date of birth and password. A new account is always an instructor. The password rules are loaded from the API and checked while typing. When editing, an empty password keeps the old one.
 53. New accounts are active. Saving an account changes neither its photo nor its status, also if another admin has just deactivated it.
 54. An email that is taken gives an error at its field. When editing, the form says that a new email or password signs the person out everywhere.
 55. An account with courses, answers, earnings or payouts can't be deleted. A message says to deactivate it instead.
