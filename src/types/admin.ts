@@ -43,8 +43,6 @@ export interface AdminUser {
 export interface StaffPayload {
   email?: string;
   password?: string;
-  /** Only for a new account. It cannot be changed later. */
-  role?: StaffRole;
   firstName: string;
   lastName: string;
   gender: string;

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { Messages } from "@/i18n/en";
 import type { PasswordPolicy } from "@/types/passwordPolicy";
-import { ROLES } from "@/utils/constants";
 import { createNewPasswordSchema } from "@/utils/passwordPolicy";
 import { createProfileSchema, getToday } from "@/utils/settingsSchemas";
 
@@ -13,7 +12,6 @@ export function createStaffSchema(
   const { admin, auth, password } = messages;
   return createProfileSchema(messages, true).extend({
     email: z.email(auth.emailInvalid).max(50, auth.emailTooLong),
-    role: z.enum([ROLES.INSTRUCTOR, ROLES.ADMIN]),
     gender: z.enum(["MALE", "FEMALE"], admin.staff.genderRequired),
     dateOfBirth: z
       .string()

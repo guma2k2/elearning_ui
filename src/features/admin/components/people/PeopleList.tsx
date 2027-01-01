@@ -20,15 +20,11 @@ import {
 import { RowMenu } from "@/features/admin/components/RowMenu";
 import { useMessages } from "@/i18n/LanguageProvider";
 import { useAuthStore } from "@/store/authStore";
-import { ADMIN_ROUTES, ROLES } from "@/utils/constants";
+import { ADMIN_ROUTES } from "@/utils/constants";
 import { isSameUser } from "@/utils/user";
 
-const COLUMNS: Record<AccountArea, string> = {
-  students:
-    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_132px_40px] md:gap-4",
-  users:
-    "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_96px_132px_40px] md:gap-4",
-};
+const COLUMNS =
+  "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_132px_40px] md:gap-4";
 
 interface PeopleListProps<TPerson extends Person> {
   area: AccountArea;
@@ -48,7 +44,7 @@ export function PeopleList<TPerson extends Person>({
   onEdit,
   onDelete,
 }: PeopleListProps<TPerson>) {
-  const { admin, auth, teach } = useMessages();
+  const { admin, auth } = useMessages();
   const texts = admin.people;
   const currentUser = useAuthStore((state) => state.user);
   const { mutate: activate, isPending } = useActivateMutation(area);
@@ -62,7 +58,7 @@ export function PeopleList<TPerson extends Person>({
     return (
       <li
         key={id}
-        className={`grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 py-3.5 ${COLUMNS[area]}`}
+        className={`grid grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 py-3.5 ${COLUMNS}`}
       >
         <div className="flex min-w-0 items-center gap-3">
           <PersonAvatar
@@ -93,11 +89,6 @@ export function PeopleList<TPerson extends Person>({
           <span className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
             {email}
           </span>
-          {"role" in person && (
-            <span>
-              {person.role === ROLES.ADMIN ? admin.role : teach.role}
-            </span>
-          )}
           <span className="flex flex-wrap gap-1">
             <Badge variant={active ? "success" : "secondary"}>
               {active ? texts.active : texts.deactivated}
@@ -172,11 +163,10 @@ export function PeopleList<TPerson extends Person>({
     <div>
       <div
         aria-hidden
-        className={`hidden border-b pb-3 text-xs text-muted-foreground md:grid ${COLUMNS[area]}`}
+        className={`hidden border-b pb-3 text-xs text-muted-foreground md:grid ${COLUMNS}`}
       >
         <span>{texts.name}</span>
         <span>{auth.email}</span>
-        {area === "users" && <span>{texts.role}</span>}
         <span>{admin.rows.status}</span>
       </div>
       <ul className="divide-y">{people.map(renderPerson)}</ul>

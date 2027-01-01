@@ -7,6 +7,7 @@ import { axiosClient } from "@/services/axiosClient";
 import type { AdminStudent, AdminUser, StaffPayload } from "@/types/admin";
 import { getApiErrorMessage, type PageResponse } from "@/types/api";
 import type { AuthUser } from "@/types/auth";
+import { ROLES } from "@/utils/constants";
 
 const PAGE_SIZE = 10;
 
@@ -37,6 +38,7 @@ export function usePeopleQuery<TPerson extends Person>(
             pageNum,
             pageSize: PAGE_SIZE,
             keyword: keyword || undefined,
+            role: area === "users" ? ROLES.INSTRUCTOR : undefined,
           },
         }
       );
@@ -122,7 +124,11 @@ export function useSaveStaffMutation(userId?: number) {
   return useMutation({
     mutationFn: async (payload: StaffPayload) => {
       if (!userId) {
-        return axiosClient.post("/admin/users", { ...payload, active: true });
+        return axiosClient.post("/admin/users", {
+          ...payload,
+          role: ROLES.INSTRUCTOR,
+          active: true,
+        });
       }
       // The API needs the status. Another admin may have just changed it.
       const { data: current } = await axiosClient.get<

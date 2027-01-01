@@ -105,7 +105,7 @@ The findings come from reading the design, the code, the guide and parts of the 
 
 ### D. System settings
 
-22. The menu gets "System settings" between "Staff" and "Profile". Instructors who open the address get "No access".
+22. The menu gets "System settings" between "Instructors" and "Profile". Instructors who open the address get "No access".
 23. The page has two cards with their own "Save changes": "Password policy" and "Sign-in lock". Saving one leaves what was typed in the other. "Saved." disappears at the next change.
 24. **Password policy:** "Default" or "Custom". Custom has minimum length, maximum length and four checkboxes. "People will see:" shows the resulting sentence while typing. Default means at least 8 characters.
 25. **Sign-in lock:** a switch. When on: wrong tries until the lock, minutes locked, and minutes until wrong tries are forgotten. "What happens:" explains it in one sentence. When off, it says that 10 tries in 15 minutes are still the limit.

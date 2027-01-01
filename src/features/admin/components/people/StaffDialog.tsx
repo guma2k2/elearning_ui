@@ -32,7 +32,6 @@ import {
   getApiErrorCode,
   getApiErrorMessage,
 } from "@/types/api";
-import { ROLES } from "@/utils/constants";
 import { splitDate } from "@/utils/format";
 import { getToday } from "@/utils/settingsSchemas";
 
@@ -45,7 +44,7 @@ interface StaffDialogProps {
 export function StaffDialog({ user, onClose }: StaffDialogProps) {
   const messages = useMessages();
   const { admin, apiErrors, auth, common, password: passwordTexts } = messages;
-  const { settings, teach } = messages;
+  const { settings } = messages;
   const texts = admin.staff;
   const { mutate, error, isPending } = useSaveStaffMutation(user?.id);
   const submitOnce = useSubmitOnce(isPending);
@@ -57,7 +56,6 @@ export function StaffDialog({ user, onClose }: StaffDialogProps) {
       firstName: user?.firstName ?? "",
       lastName: user?.lastName ?? "",
       email: user?.email ?? "",
-      role: user?.role ?? ROLES.INSTRUCTOR,
       gender: user ? user.gender || undefined : "FEMALE",
       dateOfBirth: user?.dateOfBirth ?? "",
       password: "",
@@ -74,7 +72,7 @@ export function StaffDialog({ user, onClose }: StaffDialogProps) {
   };
 
   const onSubmit = (values: StaffFormValues) => {
-    const { firstName, lastName, email, role, gender, dateOfBirth, password } =
+    const { firstName, lastName, email, gender, dateOfBirth, password } =
       values;
     submitOnce(() =>
       mutate(
@@ -86,7 +84,6 @@ export function StaffDialog({ user, onClose }: StaffDialogProps) {
           // Left out, the API keeps the saved one.
           ...(email !== user?.email && { email }),
           ...(password && { password }),
-          ...(!user && { role }),
         },
         {
           onSuccess: () => {
@@ -118,11 +115,7 @@ export function StaffDialog({ user, onClose }: StaffDialogProps) {
             : texts.new}
         </DialogTitle>
         <DialogDescription>
-          {user
-            ? texts.editText(
-                user.role === ROLES.ADMIN ? admin.role : teach.role
-              )
-            : texts.newText}
+          {user ? texts.editText : texts.newText}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -155,18 +148,6 @@ export function StaffDialog({ user, onClose }: StaffDialogProps) {
             maxLength={50}
             autoComplete="off"
           />
-          {!user && (
-            <FormSelect
-              control={control}
-              name="role"
-              label={admin.people.role}
-              description={texts.roleHint}
-              options={[
-                { value: ROLES.INSTRUCTOR, label: teach.role },
-                { value: ROLES.ADMIN, label: admin.role },
-              ]}
-            />
-          )}
           <div className="grid items-start gap-5 min-[480px]:grid-cols-2 min-[480px]:gap-4">
             <FormSelect
               control={control}
