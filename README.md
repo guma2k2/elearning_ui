@@ -22,6 +22,17 @@ npm run dev
 
 Coding rules are in [AGENTS.md](AGENTS.md) and [frontend-architecture.md](.agents/rules/frontend-architecture.md).
 
+### Docker
+
+The image runs the website with the Next.js Node server, as a non-root user on port 3000.
+
+```bash
+docker build -t elearning-ui .
+docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:8080/api/v1 elearning-ui
+```
+
+`BACKEND_URL` is not part of the image, so give it each time a container starts. Inside a container, `localhost` is the container itself. With Docker Desktop, `host.docker.internal` reaches a backend on the same computer.
+
 ---
 
 # Redesign workflow with Claude Design
