@@ -40,6 +40,8 @@ docker run -p 3000:3000 \
 
 These four variables are not part of the image, so give them each time a container starts. The three `UI_` addresses must have the same values as in the API. Without them, no page opens. Inside a container, `localhost` is the container itself. With Docker Desktop, `host.docker.internal` reaches a backend on the same computer.
 
+Every merge into `development` checks the code and pushes the image to Docker Hub as `<DOCKER_USERNAME>/elearning-fe`, for Intel/AMD and ARM. `latest` is the newest version, and `sha-<first 7 characters of the commit>` always means the same one. Pull requests into `development` are checked and built, but not pushed. The workflow, [ci.yml](.github/workflows/ci.yml), needs the repository secrets `DOCKER_USERNAME` and `DOCKER_ACCESS_TOKEN`.
+
 ---
 
 # Redesign workflow with Claude Design

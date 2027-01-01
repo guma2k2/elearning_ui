@@ -226,8 +226,8 @@ Checked in the browser against a fake API. The points marked "real API" need the
 
 ## Before it goes live
 
-- **The hosting must run the Node server all the time.** The `Dockerfile` in the repository still builds a static page for nginx (`/app/dist`), which this app doesn't produce. It has to be rewritten so that it runs `next start`.
-- The hosting needs Node 22 or later. The `Dockerfile` and `.github/workflows/ci.yml` use 20.
+- **The hosting must run the Node server all the time.** The image of the `Dockerfile` does this.
+- The hosting needs Node 22 or later. The `Dockerfile` and `.github/workflows/ci.yml` use 24.
 - The website's server must reach the API's `/ws`, and a proxy in front of the website must not hold back or cut long answers.
 - Set these variables of the API after PR 1, with the website's address in front:
 
