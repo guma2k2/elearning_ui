@@ -256,8 +256,8 @@ Rules 49 and 50 apply to every pull request. Rules 1 to 4 change shared types an
 ## Deployment
 
 - **Deploy the website and the API at the same time.** The old website does not work with the new API, nor the new website with the old one.
-- `.github/workflows` builds and pushes the Docker image `elearning-fe` as soon as a pull request into `main` is **opened**, before any merge. So open it only when the API is ready to be deployed.
-- **The `Dockerfile` does not fit this project.** It copies `/app/dist` into nginx, but `next build` writes to `.next`, and the website needs a Node.js server for its route handlers. It stays as it is for now, so the website cannot be deployed with this image. It has to be fixed before the deployment.
+- `.github/workflows/ci.yml` pushes the Docker image `elearning-fe` after every merge into `development`. It doesn't deploy it.
+- **The `Dockerfile` was fixed after this spec.** The image now runs the Next.js server on port 3000.
 - Nobody should turn on MFA until the website has the code screen (step 4). They could not log in to the website.
 - S3 must allow `PUT` from the website's domain (CORS). It is the `UiOrigin` parameter of `infra/aws/media-storage.yml` in the API repository. Without it, rule 34 fails even with correct code.
 

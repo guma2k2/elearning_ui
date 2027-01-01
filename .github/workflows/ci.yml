@@ -1,39 +1,119 @@
+name: CI
+
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "development" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "development" ]
+
+permissions:
+  contents: read
+
+# A new commit stops the older run of its pull request. Runs that push an image wait for each other.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout source
-        uses: actions/checkout@v3
-      
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: '24' # Use the appropriate Node.js version for your project
-      
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Check types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+      - name: Build the image without pushing it
+        run: docker build .
+
+  image:
+    if: github.event_name == 'push'
+    needs: check
+    strategy:
+      matrix:
+        # Not emulated, because sharp and Next.js install different files for each processor.
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    outputs:
+      amd64: ${{ steps.digest.outputs.amd64 }}
+      arm64: ${{ steps.digest.outputs.arm64 }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
-      
-      - name: Build Docker Image
-        uses: docker/build-push-action@v3
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Build the image and push it without a tag
+        id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
-          dockerfile: Dockerfile
-          push: false
-          tags: ${{ secrets.DOCKER_USERNAME }}/elearning-fe
-      
-      - name: Push to Docker Hub
-        uses: docker/build-push-action@v3
+          platforms: linux/${{ matrix.arch }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/elearning-fe,push-by-digest=true,name-canonical=true,push=true
+      - name: Keep the digest for the next job
+        id: digest
+        run: echo "${{ matrix.arch }}=${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: ${{ secrets.DOCKER_USERNAME }}/elearning-fe
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
         with:
-          context: .
-          dockerfile: Dockerfile
-          push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/elearning-fe
+          # The last step compares commits, so it needs the whole history.
+          fetch-depth: 0
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Join both platforms under the commit tag
+        run: |
+          echo "COMMIT_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          docker buildx imagetools create --tag "$IMAGE:sha-${GITHUB_SHA::7}" \
+            "$IMAGE@${{ needs.image.outputs.amd64 }}" \
+            "$IMAGE@${{ needs.image.outputs.arm64 }}"
+      - name: Move latest to this image
+        run: |
+          # Images from before this workflow have no revision label. They are always replaced.
+          config=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Image}}')
+          current=$(jq -r '[.. | objects | .["org.opencontainers.image.revision"] // empty] | first // empty' <<< "$config")
+          # An old run that is started again must not move latest back.
+          if [ -n "$current" ] && [ "$current" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$current"; then
+            echo "latest is already at the newer commit $current"
+            exit 0
+          fi
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$COMMIT_TAG"
